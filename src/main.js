@@ -1,0 +1,277 @@
+// 게임 화면 조립: 제주 들판 + 해녀 + 좀비·보스 + 소라 던지기·무기 + 경험치·레벨업 + 스테이지·점수 + 따라가는 카메라.
+import * as THREE from "three";
+import { loadAssets } from "./assets.js";
+import { createBossKit } from "./boss-kit.js";
+import { BRAND } from "./brand.js";
+import { createClams } from "./clams.js";
+import { GAME } from "./config.js";
+import { createEnemies } from "./enemies.js";
+import { showResult, updateHud } from "./hud.js";
+import { heightAt, mostOpenCell, slideMove } from "./grid.js";
+import { createInput } from "./input.js";
+import { createJejuMap } from "./jeju-map.js";
+import { createLevelUp } from "./levelup.js";
+import { createMinimap } from "./minimap.js";
+import { addXp, angleTo, findNearest } from "./logic.js";
+import { createPlayer } from "./player.js";
+import { createProjectiles } from "./projectiles.js";
+import { afterBossDefeated, bossCountdown, buildSummary, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
+import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
+import { createWeapons } from "./weapons/index.js";
+import { createSky } from "./world.js";
+import { createZombieKit } from "./zombie-kit.js";
+
+const $ = (id) => document.getElementById(id);
+document.title = BRAND.name;
+$("title").textContent = BRAND.name;
+$("help").textContent = BRAND.help;
+const say = (text, isError = false) => {
+  $("status").hidden = !text;
+  $("status").textContent = text;
+  $("status").classList.toggle("error", isError);
+};
+say(BRAND.loading);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+$("game").appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
+// 위에서 비스듬히 내려다보는 자리 (해녀 기준)
+const CAMERA_OFFSET = new THREE.Vector3(0, 7, 7.5);
+createSky(scene);
+const input = createInput(renderer.domElement, $("stick"), $("knob"));
+
+let assets;
+try {
+  assets = await loadAssets((done, total) => say(`${BRAND.loading} (${done}/${total})`));
+} catch (err) {
+  console.error(err);
+  say(`${BRAND.loadError}\n${err.message}`, true);
+  throw err;
+}
+
+const map = createJejuMap(scene, assets);
+const { grid } = map;
+const player = createPlayer(scene, assets.haenyeo);
+const bossKits = GAME.bosses.map((cfg, i) => createBossKit(assets[`boss${i + 1}`], cfg));
+const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits);
+const soras = createProjectiles(scene, grid); // 기본 공격 소라
+const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근
+const clams = createClams(scene); // 경험치 조개
+const levelUp = createLevelUp($("levelup"));
+const minimap = createMinimap($("minimap"), map);
+say("");
+
+// 게임 상태
+const start = mostOpenCell(grid); // 사방이 트인 곳에서 시작
+const state = {
+  pos: { x: start.x, z: start.z },
+  y: heightAt(grid, start.x, start.z),
+  hp: GAME.player.maxHp,
+  build: newBuild(GAME.player.maxHp), // 무기 수와 능력 배율 (upgrades.js)
+  level: 1,
+  xp: 0,
+  pendingLevels: 0, // 아직 고르지 않은 레벨업 수 (조개를 한꺼번에 먹으면 여러 번)
+  paused: false, // 레벨업 화면이 떠 있는 동안 멈춘다
+  time: 0, // 게임 전체에서 버틴 시간
+  kills: 0, // 보스 포함
+  stage: 1,
+  stageTime: 0, // 이번 스테이지가 시작하고 흐른 시간 (bossAt 이 되면 보스)
+  boss: null, // 지금 싸우는 보스 (없으면 null)
+  bossKills: 0,
+  spawnTimer: 1,
+  throwTimer: 0.5,
+  releaseIn: -1, // 던지기 동작 중 소라가 손을 떠날 때까지 남은 시간 (-1 = 없음)
+  aim: null, // 던질 때 겨냥한 적
+  hurtTimer: 0,
+  over: false,
+  won: false,
+};
+
+// 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
+if (location.hash === "#debug") window.game = { state, player, enemies, soras, weapons, clams, grid, camera, THREE, gainXp };
+
+addEventListener("keydown", (e) => {
+  if (e.repeat || state.over || state.paused) return;
+  if (e.code === "KeyH") player.hurt();
+  // 동작 확인용: 이번 스테이지 보스를 바로 부르기
+  if (e.code === "KeyB" && !state.boss) state.stageTime = Math.max(state.stageTime, GAME.stage.bossAt);
+});
+
+let toastTimer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 2000);
+}
+
+function movePlayer(dt) {
+  const dir = input.direction();
+  const moving = Math.hypot(dir.x, dir.z) > 0.05;
+  if (moving) {
+    const step = GAME.player.speed * state.build.moveSpeed * dt;
+    const next = slideMove(grid, state.pos, { x: state.pos.x + dir.x * step, z: state.pos.z + dir.z * step });
+    state.pos.x = next.x;
+    state.pos.z = next.z;
+    player.turnTo(Math.atan2(dir.x, dir.z), dt);
+  } else if (state.aim) {
+    player.turnTo(angleTo(state.pos, state.aim), dt); // 서 있을 땐 던질 적을 바라본다
+  }
+  state.y = heightAt(grid, state.pos.x, state.pos.z) ?? state.y;
+  player.setMoving(moving);
+  player.model.position.set(state.pos.x, state.y, state.pos.z);
+}
+
+// 기본 자동 공격: 일정 간격으로 가장 가까운 적에게 소라를 던진다
+function autoThrow(dt) {
+  state.throwTimer -= dt;
+  if (state.throwTimer <= 0) {
+    state.throwTimer += GAME.throw.interval / state.build.attackSpeed;
+    const alive = enemies.alive();
+    const near = findNearest(state.pos, alive);
+    state.aim = near.index >= 0 && near.dist <= GAME.throw.range ? alive[near.index] : null;
+    player.throw();
+    state.releaseIn = GAME.throw.release;
+  }
+  if (state.releaseIn < 0) return;
+  state.releaseIn -= dt;
+  if (state.releaseIn >= 0) return;
+  // 던지는 손은 오른손 — 해녀 기준 오른쪽(-x)을 지금 바라보는 방향으로 돌린 자리
+  const f = player.facing;
+  const hand = { x: state.pos.x - Math.cos(f) * 0.25, y: state.y + GAME.throw.handHeight, z: state.pos.z + Math.sin(f) * 0.25 };
+  const a = state.aim && state.aim.dying === 0 ? state.aim : null;
+  soras.launch(hand, f, a && { x: a.x, y: a.y + a.height * 0.55, z: a.z });
+}
+
+// 무기·소라가 맞힌 적에게 피해를 주고, 쓰러지면 조개를 떨어뜨린다
+function applyHits(hits) {
+  for (const { enemy, damage, dir } of hits) {
+    if (!enemies.hit(enemy, damage, dir)) continue;
+    state.kills++;
+    clams.drop(enemy.x, enemy.z, enemy.kind === "boss" ? GAME.clam.boss : 1);
+    if (enemy === state.boss) bossDefeated();
+  }
+}
+
+// 보스를 잡으면 다음 스테이지로. 마지막 보스였으면 승리
+function bossDefeated() {
+  state.boss = null;
+  state.bossKills++;
+  const next = afterBossDefeated(state.stage, GAME.stage.count);
+  if (next.won) return endGame(true);
+  state.stage = next.stage;
+  state.stageTime = 0;
+  toast(BRAND.stageStart(state.stage));
+}
+
+function endGame(won) {
+  state.over = true;
+  state.won = won;
+  showResult({
+    won,
+    time: state.time,
+    kills: state.kills,
+    score: scoreOf(state, GAME.score),
+    build: buildSummary(state.build, BRAND.choices, GAME.player.maxHp, GAME.weaponMaxLevel),
+  });
+}
+
+function gainXp(amount) {
+  const next = addXp(state, amount);
+  state.level = next.level;
+  state.xp = next.xp;
+  state.pendingLevels += next.gained;
+  if (next.gained > 0 && !state.paused) openLevelUp();
+}
+
+// 레벨업 화면을 띄우고 고른 것을 바로 빌드에 반영한다. 여러 레벨이 쌓였으면 차례로 하나씩
+async function openLevelUp() {
+  state.paused = true;
+  while (state.pendingLevels > 0 && !state.over) {
+    const max = GAME.weaponMaxLevel;
+    const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max), state.build);
+    const before = state.build.maxHp;
+    const final = isFinalPick(state.build, id, max);
+    state.build = applyChoice(state.build, id, GAME.upgrade, max);
+    state.hp += state.build.maxHp - before; // 최대 체력이 늘면 그만큼 채워 준다
+    state.pendingLevels--;
+    const info = BRAND.choices[id];
+    toast(`${info.icon} ${final ? info.final.name : info.name}!`);
+  }
+  state.paused = false;
+  clock.getDelta(); // 고르는 동안 흐른 시간을 다음 프레임에 몰아 넣지 않게
+}
+
+function spawn(dt) {
+  state.spawnTimer -= dt;
+  if (state.spawnTimer <= 0) {
+    state.spawnTimer += stageSpawnInterval(state.stage, state.stageTime, !!state.boss, GAME.spawn, GAME.stage);
+    enemies.spawnZombie(state.pos, stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage));
+  }
+  // 이번 스테이지 보스 차례. 둘레에 빈 땅이 없어 못 나왔으면 다음 프레임에 다시
+  if (!state.boss && state.stageTime >= GAME.stage.bossAt) {
+    const index = state.stage - 1;
+    state.boss = enemies.spawnBoss(state.pos, index);
+    if (state.boss) toast(BRAND.bossAppears(BRAND.bossNames[index]));
+  }
+}
+
+function takeDamage(dt) {
+  state.hurtTimer -= dt;
+  const dmg = enemies.touchDamage(state.pos, dt);
+  if (dmg <= 0) return;
+  state.hp = Math.max(0, state.hp - dmg);
+  if (state.hurtTimer <= 0) {
+    player.hurt();
+    state.hurtTimer = GAME.player.hurtCooldown;
+  }
+  if (state.hp <= 0) endGame(false);
+}
+
+$("retry").onclick = () => location.reload(); // 새로 고쳐서 처음부터
+
+camera.position.set(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
+const clock = new THREE.Clock();
+
+renderer.setAnimationLoop(() => {
+  // 탭을 오래 떠났다 돌아와도 순간이동하지 않게 한 프레임 시간을 자른다
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!state.over && !state.paused) {
+    state.time += dt;
+    state.stageTime += dt;
+    movePlayer(dt);
+    spawn(dt);
+    autoThrow(dt);
+    enemies.update(dt, state.pos);
+    const soraDamage = GAME.throw.damage * state.build.power;
+    applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
+    applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build }));
+    const eaten = clams.update(dt, state.time, state.pos);
+    takeDamage(dt);
+    if (eaten > 0 && !state.over) gainXp(eaten); // 피해 뒤에: 쓰러진 프레임에 레벨업 화면이 뜨지 않게
+    updateHud({
+      ...state,
+      maxHp: state.build.maxHp,
+      score: scoreOf(state, GAME.score),
+      countdown: bossCountdown(state.stageTime, GAME.stage.bossAt),
+    });
+    minimap.draw({ pos: state.pos, facing: player.facing, enemies: enemies.alive(), boss: state.boss, time: state.time });
+  }
+  if (!state.paused) player.update(dt);
+
+  // 카메라는 해녀를 살짝 늦게 따라간다 (딱 붙으면 화면이 덜컹거린다)
+  const want = new THREE.Vector3(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
+  camera.position.lerp(want, Math.min(1, dt * 6));
+  camera.lookAt(camera.position.x - CAMERA_OFFSET.x, camera.position.y - CAMERA_OFFSET.y + 0.6, camera.position.z - CAMERA_OFFSET.z);
+  renderer.render(scene, camera);
+});
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});

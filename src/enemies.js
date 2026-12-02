@@ -1,0 +1,127 @@
+// 적 무리(좀비 + 보스): 생기기 · 해녀 쫓아가기 · 맞으면 번쩍 · 쓰러지기.
+import * as THREE from "three";
+import { GAME } from "./config.js";
+import { heightAt, isWalkable, randomWalkableNear, slideMove } from "./grid.js";
+import { angleTo, separate, stepToward } from "./logic.js";
+
+const DYING_TIME = 0.6;
+const FLASH_TIME = 0.12;
+
+// bossKits: 스테이지 순서대로 보스 틀 다섯 (boss-kit.js)
+export function createEnemies(scene, grid, zombieKit, bossKits) {
+  const list = [];
+
+  function add(kind, body, at, stats) {
+    const holder = new THREE.Group(); // 방향·위치는 바깥 틀로, 모양 보정은 안쪽에 둔다
+    holder.add(body.object);
+    body.object.rotation.y = stats.yaw;
+    scene.add(holder);
+    const e = { kind, ...body, holder, x: at.x, z: at.z, y: heightAt(grid, at.x, at.z) ?? 0, flash: 0, dying: 0, ...stats };
+    e.maxHp = e.hp;
+    list.push(e);
+    return e;
+  }
+
+  // 해녀 둘레 화면 밖 땅 위에 좀비 하나. hp 는 스테이지 규칙(stage.js)이 정한다
+  function spawnZombie(center, hp) {
+    if (list.filter((e) => e.kind === "zombie").length >= GAME.zombie.max) return null;
+    const at = randomWalkableNear(grid, center, GAME.spawn.minRadius, GAME.spawn.maxRadius);
+    if (!at) return null;
+    const z = GAME.zombie;
+    return add("zombie", zombieKit.make(), at, {
+      hp,
+      speed: z.speed + Math.random() * z.speedJitter,
+      radius: z.radius,
+      height: z.height,
+      touchDamage: z.touchDamage,
+      yaw: z.yaw,
+    });
+  }
+
+  // index 번째(0부터) 보스
+  function spawnBoss(center, index) {
+    const at = randomWalkableNear(grid, center, GAME.spawn.minRadius, GAME.spawn.maxRadius, Math.random, 200);
+    if (!at) return null;
+    const b = GAME.bosses[index];
+    return add("boss", bossKits[index].make(), at, {
+      hp: b.hp,
+      speed: b.speed,
+      radius: b.radius,
+      height: b.height,
+      touchDamage: b.touchDamage,
+      yaw: 0, // 보스 방향 보정은 boss-kit.js 안에서 한다
+      index,
+    });
+  }
+
+  function remove(e) {
+    scene.remove(e.holder);
+    for (const m of e.materials) m.dispose();
+    list.splice(list.indexOf(e), 1);
+  }
+
+  const alive = () => list.filter((e) => e.dying === 0);
+
+  // 피해를 주고 조금 밀어낸다. 쓰러졌으면 true
+  function hit(e, damage, dir) {
+    if (e.dying > 0) return false;
+    e.hp -= damage;
+    e.flash = FLASH_TIME;
+    const push = e.kind === "boss" ? GAME.throw.knockback * 0.2 : GAME.throw.knockback;
+    Object.assign(e, slideMove(grid, e, { x: e.x + Math.sin(dir) * push, z: e.z + Math.cos(dir) * push }));
+    if (e.hp <= 0) {
+      e.dying = DYING_TIME;
+      return true;
+    }
+    return false;
+  }
+
+  function update(dt, player) {
+    const walkers = alive();
+    const before = walkers.map((e) => ({ x: e.x, z: e.z }));
+    for (const e of walkers) {
+      Object.assign(e, slideMove(grid, e, stepToward(e, player, e.speed * dt)));
+    }
+    // 서로 겹치지 않게 밀되, 밀려서 물·나무 칸에 들어가면 원래 자리로
+    separate(walkers, GAME.zombie.radius * 2);
+    walkers.forEach((e, i) => {
+      if (!isWalkable(grid, e.x, e.z)) Object.assign(e, before[i]);
+      // 해녀 몸을 뚫고 들어오지 않게
+      const d = Math.hypot(e.x - player.x, e.z - player.z);
+      const min = e.radius + GAME.player.radius;
+      if (d < min && d > 0) {
+        const pushed = { x: player.x + ((e.x - player.x) / d) * min, z: player.z + ((e.z - player.z) / d) * min };
+        if (isWalkable(grid, pushed.x, pushed.z)) Object.assign(e, pushed);
+      }
+    });
+
+    for (const e of [...list]) {
+      e.y = heightAt(grid, e.x, e.z) ?? e.y;
+      e.holder.position.set(e.x, e.y, e.z);
+      if (e.dying > 0) {
+        // 뒤로 넘어가며 땅으로 꺼진다
+        e.dying -= dt;
+        const k = Math.max(0, e.dying / DYING_TIME);
+        e.holder.rotation.x = -(1 - k) * 1.4;
+        e.holder.position.y = e.y - (1 - k) * 0.4;
+        if (e.dying <= 0) remove(e);
+        continue;
+      }
+      e.holder.rotation.y = angleTo(e, player);
+      e.mixer.update(dt);
+      e.flash = Math.max(0, e.flash - dt);
+      for (const m of e.materials) m.emissive?.setScalar(e.flash > 0 ? 0.7 : 0);
+    }
+  }
+
+  // 해녀에게 붙어 있는 적들이 이번 프레임에 주는 피해
+  function touchDamage(player, dt) {
+    let dmg = 0;
+    for (const e of alive()) {
+      if (Math.hypot(e.x - player.x, e.z - player.z) <= e.radius + GAME.player.radius + 0.1) dmg += e.touchDamage * dt;
+    }
+    return dmg;
+  }
+
+  return { list, alive, spawnZombie, spawnBoss, hit, update, touchDamage };
+}

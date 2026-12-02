@@ -1,0 +1,171 @@
+// 게임 규칙을 화면(three.js) 없이 계산하는 순수 함수들.
+// 왜 따로 두나: 브라우저를 띄우지 않고도 `npm test` 로 규칙을 확인하려고.
+// 위치는 모두 바닥 평면의 { x, z } 로 다룬다.
+
+export function distance(a, b) {
+  return Math.hypot(b.x - a.x, b.z - a.z);
+}
+
+// a 에서 b 를 바라보는 각도. 모델이 +z 를 보고 있으므로 rotation.y 에 그대로 넣으면 된다
+export function angleTo(a, b) {
+  return Math.atan2(b.x - a.x, b.z - a.z);
+}
+
+// 각도를 -π ~ π 사이로 접는다 (359° 와 1° 가 2° 차이로 계산되도록)
+export function wrapAngle(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+// from 에서 to 쪽으로 step 만큼 다가간 위치. 지나치지 않는다
+export function stepToward(from, to, step) {
+  const d = distance(from, to);
+  if (d <= step || d === 0) return { x: to.x, z: to.z };
+  return { x: from.x + ((to.x - from.x) / d) * step, z: from.z + ((to.z - from.z) / d) * step };
+}
+
+// 가장 가까운 것의 순서 번호와 거리. 없으면 index -1
+export function findNearest(pos, items) {
+  let index = -1;
+  let dist = Infinity;
+  items.forEach((item, i) => {
+    const d = distance(pos, item);
+    if (d < dist) {
+      dist = d;
+      index = i;
+    }
+  });
+  return { index, dist };
+}
+
+// target 이 origin 의 앞쪽 부채꼴(사거리 range, 반각 halfAngle) 안에 있나
+export function inCone(origin, facing, target, range, halfAngle) {
+  const d = distance(origin, target);
+  if (d > range) return false;
+  if (d < 0.5) return true; // 몸에 붙은 좀비는 방향과 상관없이 찔린다
+  return Math.abs(wrapAngle(angleTo(origin, target) - facing)) <= halfAngle;
+}
+
+// center 둘레 radius 거리의 아무 곳 (화면 밖에서 좀비가 걸어 들어오게)
+export function spawnPoint(center, radius, rand = Math.random) {
+  const a = rand() * Math.PI * 2;
+  return { x: center.x + Math.sin(a) * radius, z: center.z + Math.cos(a) * radius };
+}
+
+// 시간이 갈수록 좀비가 더 자주 나온다
+export function spawnInterval(seconds, cfg) {
+  return Math.max(cfg.minInterval, cfg.startInterval - seconds * cfg.rampPerSecond);
+}
+
+export function zombieHp(seconds, cfg) {
+  return Math.round(cfg.hp + (seconds / 60) * cfg.hpPerMinute);
+}
+
+// 다음 레벨까지 필요한 조개 수
+export function xpToNext(level) {
+  return 4 + level * 3;
+}
+
+// 조개를 먹은 뒤의 레벨과 경험치. 한 번에 여러 레벨이 오를 수도 있다
+export function addXp({ level, xp }, amount) {
+  let next = { level, xp: xp + amount, gained: 0 };
+  while (next.xp >= xpToNext(next.level)) {
+    next = { level: next.level + 1, xp: next.xp - xpToNext(next.level), gained: next.gained + 1 };
+  }
+  return next;
+}
+
+// from 에서 range 안에 있는 것 중 가까운 순으로 n 개 (같은 적을 여러 귤이 노리지 않게)
+export function nearestN(from, list, n, range = Infinity) {
+  return list
+    .map((item) => ({ item, d: distance(from, item) }))
+    .filter((o) => o.d <= range)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, n)
+    .map((o) => o.item);
+}
+
+// center 를 가운데로 spread 간격씩 부채꼴로 벌린 count 개의 방향
+export function fanAngles(count, center, spread) {
+  return Array.from({ length: count }, (_, i) => center + (i - (count - 1) / 2) * spread);
+}
+
+// start 에서 시작해 한 바퀴를 count 개로 고르게 나눈 방향 (사방으로 쏘기)
+export function circleAngles(count, start = 0) {
+  return Array.from({ length: count }, (_, i) => start + (i / count) * Math.PI * 2);
+}
+
+// 미니맵: size 픽셀 정사각형 가운데에 반지름 radius(m) 땅이 pad 픽셀 여백을 두고 들어가게
+export function minimapView(size, radius, pad = 4) {
+  return { cx: size / 2, cy: size / 2, scale: (size / 2 - pad) / radius };
+}
+
+// 땅 위 자리 { x, z } → 미니맵 픽셀 { x, y }. 화면처럼 북쪽(-z)이 위
+export function toMinimap(p, view) {
+  return { x: view.cx + p.x * view.scale, y: view.cy + p.z * view.scale };
+}
+
+// 겹친 것들을 서로 밀어낸다 (좀비가 한 점에 뭉치지 않게). items 를 직접 고친다
+export function separate(items, minDist) {
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = items[i];
+      const b = items[j];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const d = Math.hypot(dx, dz);
+      if (d >= minDist) continue;
+      // 완전히 겹치면 방향이 없으니 아무 쪽으로나 민다
+      const nx = d > 0 ? dx / d : 1;
+      const nz = d > 0 ? dz / d : 0;
+      const push = (minDist - d) / 2;
+      a.x -= nx * push;
+      a.z -= nz * push;
+      b.x += nx * push;
+      b.z += nz * push;
+    }
+  }
+  return items;
+}
+
+export function clamp(v, min, max) {
+  return Math.min(max, Math.max(min, v));
+}
+
+// 던진 물건의 t 초 뒤 위치 (포물선). dir 은 바닥 방향 각도
+export function arcPosition(start, dir, t, { speed, up, gravity }) {
+  return {
+    x: start.x + Math.sin(dir) * speed * t,
+    y: start.y + up * t - 0.5 * gravity * t * t,
+    z: start.z + Math.cos(dir) * speed * t,
+  };
+}
+
+// start 에서 target 으로 던질 때의 방향과 위로 던지는 세기 (수평 속도 speed 일 때 target 높이에 닿도록)
+export function aimArc(start, target, speed, gravity) {
+  const d = Math.hypot(target.x - start.x, target.z - start.z);
+  const time = Math.max(d / speed, 0.05);
+  return {
+    dir: Math.atan2(target.x - start.x, target.z - start.z),
+    up: (target.y - start.y + 0.5 * gravity * time * time) / time,
+    time,
+  };
+}
+
+// 씨앗(seed)이 같으면 늘 같은 순서로 나오는 0~1 난수 (mulberry32).
+// 왜: 맵 장식을 Math.random 으로 흩뿌리면 새로 고칠 때마다 모양이 바뀐다.
+export function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 초 → "02:05"
+export function formatTime(seconds) {
+  const s = Math.floor(seconds);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}

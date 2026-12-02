@@ -1,0 +1,79 @@
+// 레벨업 선택지 테스트. 실행: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { circleAngles, fanAngles, minimapView, nearestN, toMinimap } from "../src/logic.js";
+import { ALL_CHOICES, applyChoice, drawChoices, isFinalPick, isMaxed, newBuild, WEAPONS } from "../src/upgrades.js";
+import { seededRandom } from "../src/logic.js";
+
+const STEP = { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 };
+
+test("첫 레벨업(무기 없음)은 반드시 귤·문어·당근", () => {
+  assert.deepEqual(drawChoices(newBuild(100), () => 0.99), WEAPONS);
+});
+
+test("무기가 생긴 뒤에는 8개 중 서로 다른 3개를 고른다", () => {
+  const build = applyChoice(newBuild(100), "octopus", STEP);
+  const rand = seededRandom(7);
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const picks = drawChoices(build, rand);
+    assert.equal(picks.length, 3);
+    assert.equal(new Set(picks).size, 3);
+    picks.forEach((p) => seen.add(p));
+  }
+  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 8개가 다 나온다
+});
+
+test("무기는 겹쳐 가질 수 있다", () => {
+  let b = newBuild(100);
+  b = applyChoice(b, "carrot", STEP);
+  b = applyChoice(b, "carrot", STEP);
+  assert.equal(b.weapons.carrot, 2);
+  assert.equal(b.weapons.tangerine, 0);
+});
+
+test("최고 레벨: 마지막 한 번이 최종 강화, 그 뒤로는 그 무기가 선택지에 안 나온다", () => {
+  let b = newBuild(100);
+  for (let i = 0; i < 4; i++) b = applyChoice(b, "carrot", STEP, 5);
+  assert.equal(isFinalPick(b, "carrot", 5), true);
+  assert.equal(isFinalPick(b, "tangerine", 5), false);
+  assert.equal(isFinalPick(b, "power", 5), false);
+  b = applyChoice(b, "carrot", STEP, 5);
+  assert.equal(isMaxed(b, "carrot", 5), true);
+  assert.equal(applyChoice(b, "carrot", STEP, 5).weapons.carrot, 5, "최고 레벨을 넘지 않는다");
+  const rand = seededRandom(3);
+  for (let i = 0; i < 100; i++) assert.ok(!drawChoices(b, rand, 3, 5).includes("carrot"));
+});
+
+test("능력 선택은 정해진 만큼 오르고 원래 빌드는 그대로", () => {
+  const b = newBuild(100);
+  const up = applyChoice(applyChoice(b, "maxHp", STEP), "attackSpeed", STEP);
+  assert.equal(up.maxHp, 120);
+  assert.equal(up.attackSpeed, 1.15);
+  assert.equal(b.maxHp, 100);
+  assert.throws(() => applyChoice(b, "없는것", STEP));
+});
+
+test("nearestN 은 사거리 안에서 가까운 순으로 n 개", () => {
+  const list = [{ x: 5, z: 0 }, { x: 1, z: 0 }, { x: 20, z: 0 }, { x: 3, z: 0 }];
+  assert.deepEqual(nearestN({ x: 0, z: 0 }, list, 2, 10), [list[1], list[3]]);
+  assert.equal(nearestN({ x: 0, z: 0 }, list, 9, 10).length, 3);
+});
+
+test("circleAngles 는 한 바퀴를 고르게 나눈다", () => {
+  const a = circleAngles(4, 1);
+  assert.deepEqual(a.map((x) => +(x - 1).toFixed(6)), [0, +(Math.PI / 2).toFixed(6), +Math.PI.toFixed(6), +((Math.PI * 3) / 2).toFixed(6)]);
+});
+
+test("미니맵: 가운데는 한가운데, 북쪽(-z)은 위, 가장자리는 여백 안", () => {
+  const view = minimapView(160, 40, 4);
+  assert.deepEqual(toMinimap({ x: 0, z: 0 }, view), { x: 80, y: 80 });
+  assert.equal(toMinimap({ x: 0, z: -40 }, view).y, 4);
+  assert.equal(toMinimap({ x: 40, z: 0 }, view).x, 156);
+});
+
+test("fanAngles 는 가운데를 중심으로 고르게 벌린다", () => {
+  assert.deepEqual(fanAngles(1, 0.5, 0.2), [0.5]);
+  const three = fanAngles(3, 0, 0.2);
+  assert.ok(Math.abs(three[0] + 0.2) < 1e-9 && three[1] === 0 && Math.abs(three[2] - 0.2) < 1e-9);
+});

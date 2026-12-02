@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>에셋 보기</title>
+    <!-- 내려받은 GLB 를 게임에 넣기 전에 생김새·크기·동작을 확인하는 개발용 페이지.
+         열기: http://localhost:5180/tools/asset-viewer.html?file=boss_low_poly.glb -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #cfe9f2; font: 13px sans-serif; color: #234; }
+      #info { position: fixed; left: 10px; top: 8px; white-space: pre; background: #fffc; padding: 6px 8px; border-radius: 8px; max-height: 90vh; overflow: auto; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <div id="info">불러오는 중…</div>
+    <script type="module">
+      import * as THREE from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+      const file = new URLSearchParams(location.search).get("file");
+      const r = new THREE.WebGLRenderer({ antialias: true });
+      r.setSize(innerWidth, innerHeight);
+      document.body.appendChild(r.domElement);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xcfe9f2);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x889988, 2.5));
+      const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 5000);
+      const ctl = new OrbitControls(cam, r.domElement);
+      let mixer;
+      const clock = new THREE.Clock();
+
+      const gltf = await new GLTFLoader().loadAsync(`/public/models/${file}`);
+      const root = gltf.scene;
+      scene.add(root);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const far = Math.max(size.x, size.y, size.z);
+      cam.position.copy(center).add(new THREE.Vector3(far * 0.6, far * 0.5, far * 1.1));
+      ctl.target.copy(center);
+      ctl.update();
+      scene.add(new THREE.Box3Helper(box, 0xff5500));
+
+      const lines = [`${file}`, `크기 x ${size.x.toFixed(2)}  y ${size.y.toFixed(2)}  z ${size.z.toFixed(2)}`, `바닥 y ${box.min.y.toFixed(2)}`];
+      for (const a of gltf.animations) lines.push(`동작 "${a.name}" ${a.duration.toFixed(2)}초, 트랙 ${a.tracks.length}개`);
+      lines.push("", "맨 위 자식들:");
+      const top = root.children.length === 1 ? root.children[0] : root;
+      const walk = (o, depth) => {
+        if (depth > 4) return;
+        const b = new THREE.Box3().setFromObject(o);
+        const c = b.getCenter(new THREE.Vector3());
+        if (o.isSkinnedMesh || o.isMesh || depth < 4)
+          lines.push(`${"  ".repeat(depth)}${o.type} "${o.name}" 가운데 (${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}) 높이 ${(b.max.y - b.min.y).toFixed(1)}`);
+        o.children.forEach((ch) => walk(ch, depth + 1));
+      };
+      walk(top, 0);
+      document.getElementById("info").textContent = lines.join("\n");
+
+      if (gltf.animations.length) {
+        mixer = new THREE.AnimationMixer(root);
+        mixer.clipAction(gltf.animations[0]).play();
+      }
+      window.asset = { gltf, root, mixer, THREE };
+      r.setAnimationLoop(() => {
+        mixer?.update(clock.getDelta());
+        r.render(scene, cam);
+      });
+    </script>
+  </body>
+</html>

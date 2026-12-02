@@ -1,0 +1,55 @@
+// 게임에 쓰는 GLB 들을 한꺼번에 불러온다. 하나 끝날 때마다 onProgress(끝난 수, 전체 수).
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+export const ASSET_FILES = {
+  haenyeo: "/public/models/haenyeo.glb",
+  zombies: "/public/models/polyart_zombies_with_animations_free_pack.glb",
+  // 보스는 나오는 순서대로 (파일 이름 앞 번호)
+  boss1: "/public/models/boss/1mr.bull.glb",
+  boss2: "/public/models/boss/2boss_low_poly.glb",
+  boss3: "/public/models/boss/3low-poly_banana-monster.glb",
+  boss4: "/public/models/boss/4low_poly_scp-939.glb",
+  boss5: "/public/models/boss/5low-poly_dragon.glb",
+  hareubang: "/public/models/hareubang.glb",
+  palm: "/public/models/palm_a.glb",
+  nature: "/public/models/low_poly_nature.glb", // 바위·덤불 조각을 이름으로 떼어 쓴다
+  fruits: "/public/models/low-poly_stylized_fruits_collection.glb", // 귤 무기 (Orange 조각)
+  veges: "/public/models/low-poly_veges.glb", // 당근 무기 (pSphere2 조각)
+};
+
+// 옛 방식 재질(KHR_materials_pbrSpecularGlossiness)의 색 그림을 되살린다.
+// 왜: three.js 는 이 확장을 더는 읽지 않아서, 그런 파일(5번 용)은 색 없이 하얗게 나온다.
+async function restoreSpecGloss(gltf) {
+  const defs = gltf.parser.json.materials ?? [];
+  const meshes = [];
+  gltf.scene.traverse((o) => o.isMesh && meshes.push(o));
+  for (const mesh of meshes) {
+    for (const material of [mesh.material].flat()) {
+      const index = gltf.parser.associations.get(material)?.materials;
+      const diffuse = defs[index]?.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture;
+      if (material.map || !diffuse) continue;
+      const texture = await gltf.parser.getDependency("texture", diffuse.index);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      material.map = texture;
+      material.needsUpdate = true;
+    }
+  }
+}
+
+export async function loadAssets(onProgress) {
+  const loader = new GLTFLoader();
+  const entries = Object.entries(ASSET_FILES);
+  let done = 0;
+  const loaded = await Promise.all(
+    entries.map(async ([key, url]) => {
+      const gltf = await loader.loadAsync(url).catch((err) => {
+        throw new Error(`${url} 을(를) 불러오지 못했어요: ${err.message}`);
+      });
+      await restoreSpecGloss(gltf);
+      onProgress?.(++done, entries.length);
+      return [key, gltf];
+    }),
+  );
+  return Object.fromEntries(loaded);
+}

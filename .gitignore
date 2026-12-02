@@ -1,0 +1,17 @@
+# 설치한 라이브러리 (npm install 로 다시 받는다)
+node_modules/
+
+# 비밀 값·개인 설정
+.env
+.env.*
+!.env.example
+
+# 운영체제·편집기 찌꺼기
+.DS_Store
+Thumbs.db
+*.log
+
+# 다른 게임의 캐릭터·맵을 옮긴 에셋은 게임에 쓰지 않고 저장소에도 올리지 않는다 (docs/architecture.md)
+public/models/wuhu_island_-_wii_sports_resort.glb
+public/models/animal_crossing_new_leaf_octopus.glb
+public/models/half-life_scientists.glb

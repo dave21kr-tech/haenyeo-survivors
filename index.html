@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>할망 해녀 서바이벌</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- 설치한 three.js 를 브라우저가 찾을 수 있게 이름 → 파일 위치를 알려 준다 -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="game"></div>
+    <header id="hud">
+      <h1 id="title"></h1>
+      <div class="bar-row"><div id="hp"><div id="hp-fill"></div></div><span id="hp-text"></span></div>
+      <div class="bar-row"><div id="xp"><div id="xp-fill"></div></div><span id="level"></span></div>
+      <ul id="chips">
+        <li id="chip-stage"></li>
+        <li id="chip-boss"></li>
+        <li id="chip-kills"></li>
+        <li id="chip-score"></li>
+        <li id="chip-time"></li>
+      </ul>
+      <p id="help"></p>
+    </header>
+    <canvas id="minimap" aria-label="미니맵"></canvas>
+    <div id="boss" hidden>
+      <p id="boss-name"></p>
+      <div id="boss-hp"><div id="boss-fill"></div></div>
+    </div>
+    <p id="status"></p>
+    <p id="toast" hidden></p>
+    <div id="levelup" hidden>
+      <h2 id="levelup-title"></h2>
+      <p id="levelup-hint"></p>
+      <div id="levelup-cards"></div>
+    </div>
+    <div id="result" hidden>
+      <h2 id="result-title"></h2>
+      <dl id="result-lines"></dl>
+      <ul id="result-build"></ul>
+      <button id="retry">다시 하기</button>
+    </div>
+    <div id="stick" hidden><div id="knob"></div></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

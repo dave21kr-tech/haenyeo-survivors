@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>해녀 모델 미리보기</title>
+<style>html,body{margin:0;height:100%;background:#cfe9f2;font-family:sans-serif}#info{position:fixed;left:12px;top:10px;color:#234}#btns{position:fixed;left:12px;bottom:14px;display:flex;gap:8px}button{font-size:15px;padding:8px 14px;border:0;border-radius:10px;background:#fff;color:#234;cursor:pointer}button.on{background:#f08a2c;color:#fff}</style></head>
+<body><div id="info">해녀 할머니 · 삼각형 3168개 · 마우스로 돌려보기</div><div id="btns"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xcfe9f2);
+const c = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 50); c.position.set(1.1, 1.0, 2.6);
+const o = new OrbitControls(c, r.domElement); o.target.set(0, 0.62, 0); o.update();
+s.add(new THREE.HemisphereLight(0xffffff, 0x88a0a8, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(2, 4, 3); s.add(d);
+const g = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshStandardMaterial({ color: 0xd9c9a3 })); g.rotation.x = -Math.PI / 2; s.add(g);
+// 동작 이름 → 버튼. 찌르기·맞기는 한 번만 하고 다시 서 있기로 돌아간다
+const ONCE = ["Throw", "Hit"];
+const LABEL = { Idle: "서 있기", Walk: "걷기", Throw: "소라 던지기", Hit: "맞기" };
+let mixer, current;
+new GLTFLoader().load("/public/models/haenyeo.glb", (gltf) => {
+  s.add(gltf.scene); window.model = gltf.scene;
+  mixer = new THREE.AnimationMixer(gltf.scene);
+  const actions = Object.fromEntries(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+  window.actions = actions;
+  const play = (name) => {
+    const next = actions[name];
+    if (ONCE.includes(name)) { next.setLoop(THREE.LoopOnce); next.clampWhenFinished = false; }
+    next.reset().play();
+    if (current && current !== next) current.crossFadeTo(next, 0.12, false);
+    current = next;
+    document.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.name === name));
+  };
+  window.play = play;
+  mixer.addEventListener("finished", (e) => { if (e.action === current) play("Idle"); });
+  for (const name of Object.keys(actions)) {
+    const b = document.createElement("button"); b.textContent = LABEL[name] ?? name; b.dataset.name = name;
+    b.onclick = () => play(name); document.getElementById("btns").appendChild(b);
+  }
+  play("Idle");
+});
+const clock = new THREE.Clock();
+r.setAnimationLoop(() => { mixer?.update(clock.getDelta()); r.render(s, c); });
+addEventListener("resize", () => { c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
+</script></body></html>

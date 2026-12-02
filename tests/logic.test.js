@@ -1,0 +1,109 @@
+// 게임 규칙 테스트. 실행: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  addXp,
+  aimArc,
+  arcPosition,
+  angleTo,
+  findNearest,
+  formatTime,
+  inCone,
+  seededRandom,
+  separate,
+  spawnInterval,
+  spawnPoint,
+  stepToward,
+  wrapAngle,
+  xpToNext,
+} from "../src/logic.js";
+
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
+
+test("stepToward 는 정해진 만큼만 다가가고 지나치지 않는다", () => {
+  assert.deepEqual(stepToward({ x: 0, z: 0 }, { x: 10, z: 0 }, 3), { x: 3, z: 0 });
+  assert.deepEqual(stepToward({ x: 0, z: 0 }, { x: 1, z: 0 }, 3), { x: 1, z: 0 });
+});
+
+test("findNearest 는 가장 가까운 것을, 없으면 -1 을 준다", () => {
+  const r = findNearest({ x: 0, z: 0 }, [{ x: 5, z: 0 }, { x: 0, z: 2 }, { x: -3, z: 0 }]);
+  assert.equal(r.index, 1);
+  assert.equal(r.dist, 2);
+  assert.equal(findNearest({ x: 0, z: 0 }, []).index, -1);
+});
+
+test("angleTo 는 +z 쪽을 0 으로, +x 쪽을 π/2 로 본다", () => {
+  near(angleTo({ x: 0, z: 0 }, { x: 0, z: 1 }), 0);
+  near(angleTo({ x: 0, z: 0 }, { x: 1, z: 0 }), Math.PI / 2);
+  near(wrapAngle(Math.PI * 2 + 0.1), 0.1);
+});
+
+test("inCone: 앞은 찔리고 뒤나 사거리 밖은 안 찔린다", () => {
+  const o = { x: 0, z: 0 };
+  assert.equal(inCone(o, 0, { x: 0, z: 1.5 }, 2, Math.PI / 3), true);
+  assert.equal(inCone(o, 0, { x: 0, z: -1.5 }, 2, Math.PI / 3), false);
+  assert.equal(inCone(o, 0, { x: 0, z: 2.5 }, 2, Math.PI / 3), false);
+  assert.equal(inCone(o, 0, { x: 0, z: -0.3 }, 2, Math.PI / 3), true, "몸에 붙으면 뒤라도 찔린다");
+});
+
+test("spawnPoint 는 중심에서 정확히 반지름만큼 떨어진다", () => {
+  const p = spawnPoint({ x: 2, z: 3 }, 10, () => 0.37);
+  near(Math.hypot(p.x - 2, p.z - 3), 10);
+});
+
+test("spawnInterval 은 줄어들다가 최솟값에서 멈춘다", () => {
+  const cfg = { startInterval: 1, minInterval: 0.2, rampPerSecond: 0.01 };
+  near(spawnInterval(0, cfg), 1);
+  near(spawnInterval(50, cfg), 0.5);
+  near(spawnInterval(1000, cfg), 0.2);
+});
+
+test("addXp 는 넘친 경험치로 여러 레벨을 올린다", () => {
+  assert.deepEqual(addXp({ level: 1, xp: 0 }, 1), { level: 1, xp: 1, gained: 0 });
+  const need = xpToNext(1) + xpToNext(2);
+  assert.deepEqual(addXp({ level: 1, xp: 0 }, need + 2), { level: 3, xp: 2, gained: 2 });
+});
+
+test("separate 는 겹친 둘을 최소 거리만큼 벌린다", () => {
+  const items = [{ x: 0, z: 0 }, { x: 0.2, z: 0 }];
+  separate(items, 1);
+  near(items[1].x - items[0].x, 1);
+  const same = separate([{ x: 1, z: 1 }, { x: 1, z: 1 }], 0.5);
+  near(Math.hypot(same[1].x - same[0].x, same[1].z - same[0].z), 0.5);
+});
+
+test("arcPosition 은 앞으로 날아가며 올라갔다 떨어진다", () => {
+  const opt = { speed: 10, up: 4, gravity: 10 };
+  const start = { x: 0, y: 1, z: 0 };
+  assert.deepEqual(arcPosition(start, 0, 0, opt), start);
+  const p = arcPosition(start, 0, 0.4, opt);
+  near(p.x, 0);
+  near(p.z, 4);
+  near(p.y, 1 + 1.6 - 0.8);
+  near(arcPosition(start, Math.PI / 2, 1, opt).x, 10);
+});
+
+test("aimArc 로 던지면 도착 시간에 정확히 목표 자리·높이에 닿는다", () => {
+  const start = { x: 1, y: 2, z: 1 };
+  const target = { x: 7, y: 1.5, z: 9 };
+  const opt = { speed: 10, gravity: 9 };
+  const arc = aimArc(start, target, opt.speed, opt.gravity);
+  const p = arcPosition(start, arc.dir, arc.time, { ...opt, up: arc.up });
+  near(p.x, 7);
+  near(p.z, 9);
+  near(p.y, 1.5);
+});
+
+test("seededRandom 은 씨앗이 같으면 같은 수열, 값은 0~1", () => {
+  const a = seededRandom(7);
+  const b = seededRandom(7);
+  const xs = Array.from({ length: 50 }, () => a());
+  assert.deepEqual(xs, Array.from({ length: 50 }, () => b()));
+  assert.ok(xs.every((x) => x >= 0 && x < 1));
+  assert.notEqual(seededRandom(8)(), seededRandom(7)());
+});
+
+test("formatTime 은 분:초 두 자리", () => {
+  assert.equal(formatTime(0), "00:00");
+  assert.equal(formatTime(125.9), "02:05");
+});

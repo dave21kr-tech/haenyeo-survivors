@@ -1,0 +1,415 @@
+/* 색은 여기서만 정한다 */
+:root {
+  --ink: #1f3440;
+  --paper: rgba(255, 255, 255, 0.82);
+  --accent: #f08a2c;
+  --danger: #c8443a;
+  --radius: 12px;
+  --xp: #3fb6d9;
+  --gold: #ffc83d;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #bfe3f0;
+  color: var(--ink);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+#game,
+#game canvas {
+  position: fixed;
+  inset: 0;
+  touch-action: none; /* 폰에서 끌 때 화면이 스크롤되지 않게 */
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  right: 182px; /* 오른쪽 위 미니맵 자리는 비워 둔다 */
+  pointer-events: none;
+}
+#hud h1 {
+  margin: 0;
+  font-size: 20px;
+}
+#hud p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+/* 도움말은 처음에만 보이고 사라진다 */
+#help {
+  transition: opacity 1s;
+}
+#help.gone {
+  opacity: 0 !important;
+}
+
+/* 막대 옆에 숫자 */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar-row span {
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 스테이지·보스 시간·처치·점수·시간 알약 */
+#chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#chips li {
+  padding: 3px 10px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+#chips li.alert {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* 미니맵 */
+#minimap {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  width: 150px;
+  height: 150px;
+  border: 3px solid var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+#status {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 14px 20px;
+  max-width: calc(100% - 64px);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: center;
+}
+#status.error {
+  color: var(--danger);
+}
+
+/* 화면을 누른 자리에 나타나는 가상 조이스틱 */
+#stick {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+#stick[hidden] {
+  display: none;
+}
+#knob {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+/* 체력 막대 */
+#hp {
+  margin-top: 8px;
+  flex: 0 1 240px; /* 좁은 화면에서는 옆 숫자 자리를 남기고 줄어든다 */
+  height: 12px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+#hp-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--danger);
+  transition: width 0.15s;
+}
+/* 경험치 막대 (조개 색) */
+#xp {
+  margin-top: 4px;
+  flex: 0 1 240px;
+  height: 6px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+#xp-fill {
+  height: 100%;
+  width: 0;
+  background: var(--xp);
+}
+
+/* 화면 위 가운데 보스 체력 */
+#boss {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 50vw);
+  text-align: center;
+  pointer-events: none;
+}
+#boss[hidden] {
+  display: none;
+}
+#boss-name {
+  margin: 0 0 4px;
+  font-weight: bold;
+  color: var(--danger);
+  text-shadow: 0 1px 0 #fff;
+}
+#boss-hp {
+  height: 14px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+#boss-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--danger);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background: var(--danger);
+  color: #fff;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+#result {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  background: rgba(31, 52, 64, 0.55);
+  color: #fff;
+}
+#result[hidden] {
+  display: none;
+}
+#result h2 {
+  margin: 0;
+  font-size: 28px;
+}
+#result button {
+  justify-self: center;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* 레벨업: 게임을 멈추고 카드 3장 중 하나를 고른다 */
+#levelup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(31, 52, 64, 0.55);
+  color: #fff;
+}
+#levelup[hidden] {
+  display: none;
+}
+#levelup h2 {
+  margin: 0;
+  font-size: 28px;
+}
+#levelup p {
+  margin: 0 0 8px;
+  opacity: 0.85;
+}
+#levelup-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.card {
+  width: 180px;
+  padding: 14px 12px;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+.card .icon {
+  display: block;
+  font-size: 36px;
+}
+.card strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 17px;
+}
+.card small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.card .tag {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+}
+.card .key {
+  float: left;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* 결과 화면 */
+#result-lines {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  margin: 0 auto;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+#result-lines dt {
+  text-align: right;
+  opacity: 0.8;
+}
+#result-lines dd {
+  margin: 0;
+  text-align: left;
+  font-weight: bold;
+}
+#result-build {
+  margin: 4px auto 6px;
+  padding: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+
+/* 최종 강화 카드: 금빛으로 빛나며 반짝임이 카드 위를 지나간다 */
+.card.final {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--gold);
+  background: linear-gradient(160deg, #fff8dc, var(--paper) 60%);
+  animation: final-glow 1.2s ease-in-out infinite alternate;
+}
+.card.final::after {
+  content: "";
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: rotate(20deg);
+  animation: final-shine 2s ease-in-out infinite;
+  pointer-events: none;
+}
+.card.final .tag {
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: bold;
+}
+@keyframes final-glow {
+  from {
+    box-shadow: 0 0 8px 2px rgba(255, 200, 61, 0.55);
+  }
+  to {
+    box-shadow: 0 0 26px 8px rgba(255, 200, 61, 0.95);
+  }
+}
+@keyframes final-shine {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+/* 움직임을 줄이도록 설정한 사람에게는 빛만 두고 움직이지 않게 */
+@media (prefers-reduced-motion: reduce) {
+  .card.final,
+  .card.final::after {
+    animation: none;
+  }
+  .card.final {
+    box-shadow: 0 0 18px 6px rgba(255, 200, 61, 0.8);
+  }
+}
+
+/* 폰처럼 좁은 화면: 미니맵을 줄이고, 보스 체력은 아래로 내린다 */
+@media (max-width: 640px) {
+  #hud {
+    right: 118px;
+  }
+  #hud h1 {
+    font-size: 16px;
+  }
+  #minimap {
+    width: 96px;
+    height: 96px;
+  }
+  #chips li {
+    font-size: 12px;
+    padding: 2px 8px;
+  }
+  #boss {
+    top: auto;
+    bottom: 16px;
+    width: calc(100% - 32px);
+  }
+}

@@ -1,0 +1,47 @@
+// 레벨업 화면: 선택지 카드 3장을 보여 주고, 고른 선택지 id 를 Promise 로 돌려준다.
+// 마우스·터치로 누르거나 1·2·3 키로 고른다.
+import { BRAND } from "./brand.js";
+import { GAME } from "./config.js";
+import { isFinalPick, WEAPONS } from "./upgrades.js";
+
+export function createLevelUp(root) {
+  const cards = root.querySelector("#levelup-cards");
+  root.querySelector("#levelup-title").textContent = BRAND.levelUp;
+  root.querySelector("#levelup-hint").textContent = BRAND.levelUpHint;
+
+  function card(id, n, build) {
+    // 고르면 최고 레벨이 되는 무기는 바뀐 공격 방식을 보여 주고 카드를 빛나게 한다
+    const final = isFinalPick(build, id, GAME.weaponMaxLevel);
+    const info = final ? { ...BRAND.choices[id], ...BRAND.choices[id].final } : BRAND.choices[id];
+    const b = document.createElement("button");
+    b.className = final ? "card final" : "card";
+    const tag = WEAPONS.includes(id) ? `<span class="tag">${BRAND.weaponTag(build.weapons[id], GAME.weaponMaxLevel)}</span>` : "";
+    b.innerHTML = `<span class="key">${n}</span><span class="icon">${info.icon}</span><strong>${info.name}</strong><small>${info.desc}</small>${tag}`;
+    return b;
+  }
+
+  // choices: 선택지 id 배열, build: 지금 빌드(무기를 몇 개 가졌는지 보여 주려고)
+  function open(choices, build) {
+    return new Promise((resolve) => {
+      cards.replaceChildren();
+      const done = (id) => {
+        removeEventListener("keydown", onKey);
+        root.hidden = true;
+        resolve(id);
+      };
+      const onKey = (e) => {
+        const i = Number(e.key) - 1;
+        if (i >= 0 && i < choices.length) done(choices[i]);
+      };
+      choices.forEach((id, i) => {
+        const b = card(id, i + 1, build);
+        b.onclick = () => done(id);
+        cards.appendChild(b);
+      });
+      addEventListener("keydown", onKey);
+      root.hidden = false;
+    });
+  }
+
+  return { open };
+}

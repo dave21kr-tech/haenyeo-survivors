@@ -1,0 +1,45 @@
+// 스테이지·점수 규칙 (순수 함수). three.js 없이 `npm test` 로 확인한다.
+import { spawnInterval, zombieHp } from "./logic.js";
+
+// 이번 스테이지에서 새로 나오는 좀비의 체력. 스테이지 안에서도 시간이 갈수록 조금씩 단단해진다
+export function stageZombieHp(stage, secondsInStage, zombieCfg, stageCfg) {
+  return Math.round(zombieHp(secondsInStage, zombieCfg) * (1 + (stage - 1) * stageCfg.zombieHpPerStage));
+}
+
+// 다음 좀비까지의 간격. 스테이지가 오르면 조금 더 자주, 보스와 싸우는 동안은 덜 자주
+export function stageSpawnInterval(stage, secondsInStage, bossAlive, spawnCfg, stageCfg) {
+  const base = spawnInterval(secondsInStage, spawnCfg) * Math.max(0.5, 1 - (stage - 1) * stageCfg.spawnFasterPerStage);
+  return Math.max(spawnCfg.minInterval, base) * (bossAlive ? stageCfg.spawnSlowerWithBoss : 1);
+}
+
+// 보스까지 남은 초 (이미 나왔으면 0)
+export function bossCountdown(secondsInStage, bossAt) {
+  return Math.max(0, bossAt - secondsInStage);
+}
+
+// 보스를 잡은 뒤의 다음 상태: 마지막 스테이지였으면 승리, 아니면 다음 스테이지를 처음부터
+export function afterBossDefeated(stage, count) {
+  return stage >= count ? { stage, won: true } : { stage: stage + 1, won: false };
+}
+
+// 점수 = 버틴 시간 + 처치 보너스 (보스는 따로 크게)
+export function scoreOf({ time, kills, bossKills }, cfg) {
+  return Math.floor(time) * cfg.perSecond + (kills - bossKills) * cfg.perKill + bossKills * cfg.perBoss;
+}
+
+// 결과 화면의 빌드 요약 한 줄씩. labels: brand.js 의 choices (이름·아이콘), baseHp: 처음 최대 체력,
+// maxLevel: 무기 최고 레벨 (닿았으면 바뀐 이름으로)
+export function buildSummary(build, labels, baseHp, maxLevel = Infinity) {
+  const lines = [];
+  for (const [id, n] of Object.entries(build.weapons)) {
+    if (n <= 0) continue;
+    const name = n >= maxLevel && labels[id].final ? labels[id].final.name : labels[id].name;
+    lines.push(`${labels[id].icon} ${name} Lv.${n}`);
+  }
+  for (const id of ["power", "moveSpeed", "size", "attackSpeed"]) {
+    const up = Math.round((build[id] - 1) * 100);
+    if (up > 0) lines.push(`${labels[id].icon} ${labels[id].name} +${up}%`);
+  }
+  if (build.maxHp > baseHp) lines.push(`${labels.maxHp.icon} ${labels.maxHp.name} ${build.maxHp}`);
+  return lines;
+}

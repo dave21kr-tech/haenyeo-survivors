@@ -1,0 +1,49 @@
+// 레벨업 선택지 규칙 (순수 함수). 화면·three.js 없이 테스트한다.
+// "빌드" = 해녀가 지금 가진 무기 수와 능력 배율을 담은 값. 고를 때마다 새 빌드를 만든다.
+
+export const WEAPONS = ["tangerine", "octopus", "carrot"];
+export const STAT_UPS = ["power", "moveSpeed", "size", "maxHp", "attackSpeed"];
+export const ALL_CHOICES = [...STAT_UPS, ...WEAPONS];
+
+export function newBuild(maxHp) {
+  return {
+    weapons: { tangerine: 0, octopus: 0, carrot: 0 }, // 같은 무기를 여러 번 고르면 수가 늘어난다
+    power: 1, // 모든 무기 피해 배율
+    moveSpeed: 1,
+    size: 1, // 투사체·문어 크기와 맞는 범위 배율
+    maxHp,
+    attackSpeed: 1, // 클수록 자주 쏜다 (간격 ÷ attackSpeed)
+  };
+}
+
+export const hasWeapon = (build) => WEAPONS.some((w) => build.weapons[w] > 0);
+
+// 무기 레벨 = 그 무기를 고른 횟수. 최고 레벨(maxLevel)에 닿으면 공격 방식이 바뀐다
+export const isMaxed = (build, id, maxLevel) => WEAPONS.includes(id) && build.weapons[id] >= maxLevel;
+
+// 이 선택지를 고르면 최고 레벨이 되나 (레벨업 카드를 빛나게 할지)
+export const isFinalPick = (build, id, maxLevel) => WEAPONS.includes(id) && build.weapons[id] === maxLevel - 1;
+
+// 무기가 하나도 없으면(= 첫 레벨업) 귤·문어·당근, 그 뒤로는 남은 선택지 중 무작위 3개.
+// 최고 레벨에 닿은 무기는 더 나오지 않는다
+export function drawChoices(build, rand = Math.random, count = 3, maxLevel = Infinity) {
+  if (!hasWeapon(build)) return [...WEAPONS];
+  const pool = ALL_CHOICES.filter((id) => !isMaxed(build, id, maxLevel));
+  // 피셔-예이츠 섞기: 앞에서부터 count 개만 섞으면 된다
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(rand() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
+// 고른 것을 반영한 새 빌드. step 은 config 의 GAME.upgrade (한 번 고를 때 오르는 양)
+export function applyChoice(build, id, step, maxLevel = Infinity) {
+  if (WEAPONS.includes(id)) {
+    const level = Math.min(maxLevel, build.weapons[id] + 1);
+    return { ...build, weapons: { ...build.weapons, [id]: level } };
+  }
+  if (id === "maxHp") return { ...build, maxHp: build.maxHp + step.maxHp };
+  if (STAT_UPS.includes(id)) return { ...build, [id]: build[id] + step[id] };
+  throw new Error(`모르는 선택지: ${id}`);
+}

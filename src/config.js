@@ -1,0 +1,84 @@
+// 게임의 손맛을 정하는 숫자들. 난이도를 고칠 때는 이 파일만 보면 된다.
+export const GAME = {
+  player: { speed: 3.6, maxHp: 100, radius: 0.35, hurtCooldown: 0.5 },
+  // 기본 자동 공격: 소라 던지기. release 는 던지기 동작에서 소라가 손을 떠나는 순간(초)
+  throw: {
+    interval: 0.9,
+    release: 0.26,
+    speed: 12, // 수평으로 날아가는 빠르기
+    gravity: 9,
+    handHeight: 1.05,
+    range: 11, // 이 안에 적이 있으면 가장 가까운 적을 겨냥
+    damage: 20,
+    knockback: 0.35,
+  },
+  zombie: {
+    height: 1.5,
+    hp: 30,
+    hpPerMinute: 20, // 시간이 갈수록 단단해진다
+    speed: 1.0,
+    speedJitter: 0.4,
+    radius: 0.33,
+    touchDamage: 10, // 붙어 있는 동안 초당 피해
+    max: 60, // 뼈 동작 좀비가 많으면 무거워서 60마리까지
+    yaw: 0, // 모델이 바라보는 방향 보정
+  },
+  // 스테이지: 각 스테이지가 시작하고 bossAt 초 뒤에 그 스테이지 보스가 나온다. 보스를 잡으면 다음 스테이지.
+  // 다섯째(마지막) 보스를 잡으면 승리. 난이도는 스테이지마다 조금씩만 오른다.
+  stage: {
+    count: 5,
+    bossAt: 120,
+    zombieHpPerStage: 0.3, // 스테이지가 하나 오를 때마다 좀비 체력 +30%
+    spawnFasterPerStage: 0.08, // 스테이지가 하나 오를 때마다 좀비가 8% 더 자주
+    spawnSlowerWithBoss: 1.6, // 보스와 싸우는 동안은 좀비가 덜 나온다 (간격 × 1.6)
+  },
+  // 점수 = 버틴 초 × perSecond + 좀비 × perKill + 보스 × perBoss
+  score: { perSecond: 10, perKill: 10, perBoss: 1000 },
+  // 보스 다섯. 순서대로 1~5 스테이지에 나온다. 파일은 public/models/boss/ 의 앞 번호 순서.
+  // yaw = 모델이 앞(+z)을 보게 돌리는 값(화면을 보며 머리 뼈 위치로 확인), back = 몸을 뒤로 물리는 거리,
+  // motion = boss-kit.js 의 동작 방법
+  bosses: [
+    { height: 3.6, yaw: 0, hp: 700, speed: 1.0, radius: 0.8, touchDamage: 25, motion: "clip", rootMotion: 20 },
+    {
+      height: 3.2, yaw: 0, hp: 1300, speed: 0.9, radius: 0.9, touchDamage: 30, motion: "mixamo",
+      // T 자로 벌린 팔을 내려 앞으로 내미는 회전. 손이 해녀 쪽을 향하는지 숫자로 확인한 값
+      armL: [0, 0.7, 1.0], armR: [0, -0.7, -1.0],
+    },
+    { height: 2.6, yaw: 0, hp: 2100, speed: 1.1, radius: 0.9, touchDamage: 30, motion: "waddle" },
+    { height: 2.6, yaw: -Math.PI / 2, hp: 3200, speed: 1.35, radius: 1.0, touchDamage: 35, motion: "waddle" },
+    { height: 3.6, yaw: Math.PI, back: 2.2, hp: 5000, speed: 0.9, radius: 1.3, touchDamage: 40, motion: "clip" },
+  ],
+  spawn: { minRadius: 10, maxRadius: 15, startInterval: 1.2, minInterval: 0.35, rampPerSecond: 0.005 },
+  // 좀비가 떨어뜨리는 경험치 조개. 보스는 boss 개를 한꺼번에 떨어뜨린다
+  clam: { magnet: 2.4, pickup: 0.55, pullSpeed: 9, boss: 12 },
+  // 레벨업에서 한 번 고를 때 오르는 양 (power·moveSpeed·size·attackSpeed 는 배율에 더하는 값)
+  upgrade: { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 },
+  // 무기 최고 레벨. 이 레벨이 되면 공격 방식이 바뀌고(evolved), 그 무기는 더 고를 수 없다
+  weaponMaxLevel: 5,
+  // 무기. 같은 무기를 또 고르면 레벨이 올라 한 번에 그만큼 더 쏜다.
+  // evolved = 최고 레벨에서 바뀌는 값
+  weapons: {
+    // 귤: 빠르게 연달아 곧게 던진다. 가까운 적부터 한 개씩 (귤이 여럿이면 서로 다른 적을)
+    tangerine: {
+      interval: 0.7, damage: 9, speed: 15, range: 10, radius: 0.22, size: 0.3,
+      // 귤 폭풍: 아주 빠르게 쏘는 대신 한 알의 피해는 낮다. volley = 한 번에 던지는 수
+      evolved: { interval: 0.1, damage: 4, volley: 3 },
+    },
+    // 문어: 해녀 둘레를 한 바퀴 휘둘러 닿는 적을 모두 친다. swing = 한 바퀴 도는 시간(눈에 잘 보이게 천천히),
+    // reach = 해녀에서 문어까지, hit = 문어 둘레 맞는 범위
+    octopus: {
+      interval: 2.8, swing: 1.2, damage: 20, reach: 1.6, hit: 0.95, size: 0.75,
+      // 문어 회오리: 쉬지 않고 계속 돈다. lap = 한 바퀴 시간, rehit = 같은 적을 다시 칠 수 있을 때까지(초)
+      evolved: { count: 4, lap: 2.4, damage: 14, rehit: 0.6 },
+    },
+    // 당근: 바라보는 쪽으로 곧게 날아가며 닿는 적을 모두 꿰뚫는다. 여럿이면 spread(라디안) 간격 부채꼴
+    carrot: {
+      interval: 2.2, damage: 24, speed: 12, range: 15, radius: 0.28, size: 0.8, spread: 0.22,
+      // 당근 불꽃놀이: 사방으로 count 개를 고르게 쏜다
+      evolved: { count: 16 },
+    },
+  },
+  // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),
+  // 땅 격자 한 칸 크기, 장식 배치 씨앗(바꾸면 꽃밭·야자나무 자리가 바뀜)
+  map: { radius: 36, shore: 27, beach: 6, cell: 0.5, seed: 2026 },
+};
