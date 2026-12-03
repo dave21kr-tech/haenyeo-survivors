@@ -131,6 +131,12 @@ export function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v));
 }
 
+// 화면이 세로로 길수록(폰·앱) 카메라를 뒤로 물리는 배율. 가로 화면은 1.
+// 왜: 세로 화면은 좌우가 좁아 옆에서 오는 좀비가 늦게 보인다. 너무 멀어지지 않게 max 로 막는다
+export function cameraZoom(aspect, max) {
+  return clamp(1 / aspect, 1, max);
+}
+
 // 던진 물건의 t 초 뒤 위치 (포물선). dir 은 바닥 방향 각도
 export function arcPosition(start, dir, t, { speed, up, gravity }) {
   return {

@@ -85,3 +85,22 @@
 - 오른쪽 위 미니맵: 바다·검은 모래 해변·풀밭·돌담, 돌하르방(회색)·등대(빨강), 좀비(작은 점), 보스(두근거리는 빨간 원), 해녀(바라보는 쪽을 가리키는 주황 세모). 북쪽이 위라서 화면과 방향이 같습니다.
 - 땅 모양은 처음에 한 번만 그려 두고, 매 프레임 점만 덧그립니다.
 - 폭 640px 이하(폰)에서는 미니맵을 줄이고 보스 체력 막대를 화면 아래로 내립니다.
+
+## 안드로이드 앱 (app/)
+
+게임을 고치지 않고 Flutter 앱 안의 웹뷰로 그대로 띄운다.
+
+- `npm run app:www` → `tools/build-app-www.mjs` 가 `index.html`, `src/`, 쓰는 모델(.glb), three.js 와 쓰는 addon 만 `app/assets/www/` 로 복사한다. (만들어지는 파일이라 git 에 올리지 않는다)
+- `app/lib/game_server.dart` 가 앱 안에서 `http://localhost:8080` 작은 서버를 열어 그 파일들을 내준다.
+  왜: 안드로이드 웹뷰는 `file://` 주소에서 ES 모듈(import map)을 막는다.
+- `app/lib/game_page.dart` 는 `webview_flutter` 로 그 주소를 연다. 불러오는 중·오류(다시 시도) 화면이 있다.
+- 평문 http 는 `res/xml/network_security_config.xml` 에서 localhost 에만 허용한다.
+- 빌드 설정: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. (`flutter_inappwebview` 는 AGP 9 와 맞지 않아 쓰지 않는다)
+
+실행:
+
+```
+npm run app:www
+cd app
+flutter run
+```

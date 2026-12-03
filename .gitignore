@@ -15,3 +15,9 @@ Thumbs.db
 public/models/wuhu_island_-_wii_sports_resort.glb
 public/models/animal_crossing_new_leaf_octopus.glb
 public/models/half-life_scientists.glb
+
+# 앱(app/)에 넣는 게임 파일은 npm run app:www 로 만들어지는 복사본이다 (약 20MB)
+app/assets/www/
+
+# 안드로이드 Gradle 빌드 결과
+app/android/build/

@@ -1,7 +1,7 @@
 // 레벨업 선택지 테스트. 실행: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { circleAngles, fanAngles, minimapView, nearestN, toMinimap } from "../src/logic.js";
+import { cameraZoom, circleAngles, fanAngles, minimapView, nearestN, toMinimap } from "../src/logic.js";
 import { ALL_CHOICES, applyChoice, drawChoices, isFinalPick, isMaxed, newBuild, WEAPONS } from "../src/upgrades.js";
 import { seededRandom } from "../src/logic.js";
 
@@ -76,4 +76,10 @@ test("fanAngles 는 가운데를 중심으로 고르게 벌린다", () => {
   assert.deepEqual(fanAngles(1, 0.5, 0.2), [0.5]);
   const three = fanAngles(3, 0, 0.2);
   assert.ok(Math.abs(three[0] + 0.2) < 1e-9 && three[1] === 0 && Math.abs(three[2] - 0.2) < 1e-9);
+});
+
+test("cameraZoom: 가로 화면은 그대로, 세로 화면은 물리되 max 를 넘지 않는다", () => {
+  assert.equal(cameraZoom(16 / 9, 1.6), 1);
+  assert.equal(cameraZoom(0.8, 1.6), 1.25);
+  assert.equal(cameraZoom(0.45, 1.6), 1.6);
 });

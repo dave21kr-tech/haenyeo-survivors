@@ -12,7 +12,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, findNearest } from "./logic.js";
+import { addXp, angleTo, cameraZoom, findNearest } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
@@ -40,7 +40,10 @@ $("game").appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
 // 위에서 비스듬히 내려다보는 자리 (해녀 기준)
-const CAMERA_OFFSET = new THREE.Vector3(0, 7, 7.5);
+const CAMERA_BASE = new THREE.Vector3(0, 7, 7.5);
+const CAMERA_OFFSET = new THREE.Vector3();
+const fitCamera = () => CAMERA_OFFSET.copy(CAMERA_BASE).multiplyScalar(cameraZoom(innerWidth / innerHeight, GAME.camera.portraitMaxZoom));
+fitCamera();
 createSky(scene);
 const input = createInput(renderer.domElement, $("stick"), $("knob"));
 
@@ -273,5 +276,6 @@ renderer.setAnimationLoop(() => {
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  fitCamera();
   renderer.setSize(innerWidth, innerHeight);
 });

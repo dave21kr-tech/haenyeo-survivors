@@ -33,6 +33,7 @@ export const GAME = {
     spawnSlowerWithBoss: 1.6, // 보스와 싸우는 동안은 좀비가 덜 나온다 (간격 × 1.6)
   },
   // 점수 = 버틴 초 × perSecond + 좀비 × perKill + 보스 × perBoss
+  camera: { portraitMaxZoom: 1.6 }, // 세로 화면에서 카메라를 최대 몇 배까지 물릴지
   score: { perSecond: 10, perKill: 10, perBoss: 1000 },
   // 보스 다섯. 순서대로 1~5 스테이지에 나온다. 파일은 public/models/boss/ 의 앞 번호 순서.
   // yaw = 모델이 앞(+z)을 보게 돌리는 값(화면을 보며 머리 뼈 위치로 확인), back = 몸을 뒤로 물리는 거리,

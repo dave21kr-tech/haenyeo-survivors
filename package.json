@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --test tests/",
-    "model": "node tools/make-haenyeo.mjs"
+    "model": "node tools/make-haenyeo.mjs",
+    "app:www": "node tools/build-app-www.mjs"
   },
   "keywords": [],
   "author": "",
