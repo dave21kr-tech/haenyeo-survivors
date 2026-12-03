@@ -21,3 +21,6 @@ app/assets/www/
 
 # 안드로이드 Gradle 빌드 결과
 app/android/build/
+
+# Vercel 배포용으로 만들어지는 폴더 (npm run build)
+dist/

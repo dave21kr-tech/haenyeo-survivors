@@ -1,11 +1,13 @@
 // 웹 게임 파일을 Flutter 앱 에셋(app/assets/www)으로 복사한다. 실행: npm run app:www
+// 폴더 이름을 주면 거기로 복사한다: npm run build → dist (Vercel 배포용, vercel.json)
 // 왜 복사하나: 앱은 이 폴더를 앱 속 작은 서버로 띄운다. 게임에 쓰는 파일만 골라 넣어 앱 크기를 줄인다.
 // (Flutter 에셋 목록은 하위 폴더를 따로 적어야 해서, 새 폴더가 생기면 app/pubspec.yaml 에도 더한다)
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 
 const root = join(import.meta.dirname, "..");
-const out = join(root, "app", "assets", "www");
+const outRel = process.argv[2] ?? "app/assets/www";
+const out = join(root, outRel);
 rmSync(out, { recursive: true, force: true });
 
 const copy = (rel) => {
@@ -44,4 +46,4 @@ while (todo.size) {
   for (const m of text.matchAll(/from '(\.{1,2}\/[^']+)'/g)) todo.add(posix.normalize(posix.join(posix.dirname(rel), m[1])));
 }
 
-console.log(`app/assets/www 에 복사함: 모델 ${models.length}개, three addons ${done.size}개 (${[...done].join(", ")})`);
+console.log(`${outRel} 에 복사함: 모델 ${models.length}개, three addons ${done.size}개 (${[...done].join(", ")})`);

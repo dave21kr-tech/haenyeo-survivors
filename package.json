@@ -6,7 +6,8 @@
     "start": "node tools/serve.mjs",
     "test": "node --test tests/",
     "model": "node tools/make-haenyeo.mjs",
-    "app:www": "node tools/build-app-www.mjs"
+    "app:www": "node tools/build-app-www.mjs",
+    "build": "node tools/build-app-www.mjs dist"
   },
   "keywords": [],
   "author": "",

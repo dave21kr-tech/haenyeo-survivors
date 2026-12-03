@@ -104,3 +104,8 @@ npm run app:www
 cd app
 flutter run
 ```
+
+## 웹 배포 (Vercel)
+
+`vercel.json` 이 `npm run build` 로 `dist/` 를 만들고 그 폴더를 그대로 올린다. (앱용 복사 스크립트와 같은 것, 폴더만 다르다)
+GitHub 의 main 에 푸시하면 Vercel 이 다시 배포한다.
