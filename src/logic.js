@@ -128,6 +128,13 @@ export function separate(items, minDist) {
 }
 
 // 마우스 휠 한 칸으로 바뀐 시야 배율. 아래로 굴리면(deltaY > 0) 넓게, 위로 굴리면 좁게. min~max 안에서
+// 엔딩 카메라 자리: 해녀 기준으로 얼마나 떨어져 있나 (t: 엔딩이 시작되고 흐른 초)
+// 해녀 앞(+z)에서 좌우로 천천히 오가며 비춘다
+export function endingCamera(t, cfg) {
+  const a = Math.sin(t * cfg.orbitSpeed) * cfg.orbit;
+  return { x: Math.sin(a) * cfg.back, y: cfg.height, z: Math.cos(a) * cfg.back };
+}
+
 export function wheelZoom(zoom, deltaY, { min, max, step }) {
   if (deltaY === 0) return zoom;
   return clamp(zoom * (deltaY > 0 ? 1 + step : 1 / (1 + step)), min, max);

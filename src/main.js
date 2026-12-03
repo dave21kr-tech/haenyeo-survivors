@@ -9,6 +9,7 @@ import { createBulteoks } from "./bulteok.js";
 import { insideHut, steerTarget } from "./bulteok-rules.js";
 import { createEnemies } from "./enemies.js";
 import { createEnemyShots } from "./enemy-shots.js";
+import { createFireworks } from "./fireworks.js";
 import { createBossPatterns } from "./boss-patterns.js";
 import { showResult, updateHud } from "./hud.js";
 import { heightAt, mostOpenCell, slideMove } from "./grid.js";
@@ -16,7 +17,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, cameraZoom, clamp, findNearest, pickPattern, pinchZoom, wheelZoom } from "./logic.js";
+import { addXp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
@@ -114,6 +115,7 @@ const bossPatterns = createBossPatterns(scene, grid, enemyShots, summonMinion);
 const soras = createProjectiles(scene, grid); // 기본 공격 소라
 const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근
 const clams = createClams(scene); // 경험치 조개
+const fireworks = createFireworks(scene, GAME.ending.fireworks); // 엔딩 폭죽
 const levelUp = createLevelUp($("levelup"));
 const minimap = createMinimap($("minimap"), map);
 say("");
@@ -144,12 +146,13 @@ const state = {
   fightTalkAt: 0, // 싸우는 중 말풍선을 마지막으로 띄운 때
   over: false,
   won: false,
+  ending: null, // 이긴 뒤 엔딩 { t, shown } — 춤·폭죽을 보여 주다가 결과 화면
 };
 
 storyDone.then(() => (state.paused = false));
 
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
-if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp };
+if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
 
 addEventListener("keydown", (e) => {
   if (e.repeat || state.over || state.paused) return;
@@ -247,8 +250,35 @@ function bossDefeated() {
 function endGame(won) {
   state.over = true;
   state.won = won;
+  if (won) return startEnding();
+  showFinalResult();
+}
+
+// 이겼을 때: 남은 적은 모두 쓰러지고, 해녀를 가까이 비추며 춤 + 폭죽. 잠시 뒤 결과 화면
+function startEnding() {
+  state.ending = { t: 0, shown: false };
+  for (const e of enemies.alive()) enemies.hit(e, Infinity, angleTo(state.pos, e));
+  enemyShots.clear();
+  bossPatterns.update(0, null, state.pos); // 하던 패턴의 바닥 경고를 치운다
+  player.dance(state.y);
+  document.body.classList.add("ending"); // 체력 막대·미니맵 등을 숨긴다 (style.css)
+}
+
+function updateEnding(dt) {
+  const end = state.ending;
+  end.t += dt;
+  enemies.update(dt, state.pos); // 쓰러지는 동작만 마저 (살아 있는 적은 없다)
+  fireworks.update(dt, { x: state.pos.x, y: state.y, z: state.pos.z });
+  speech.update(dt, { x: state.pos.x, y: state.y + GAME.speech.headHeight, z: state.pos.z });
+  if (!end.shown && end.t >= GAME.ending.resultDelay) {
+    end.shown = true;
+    showFinalResult();
+  }
+}
+
+function showFinalResult() {
   showResult({
-    won,
+    won: state.won,
     time: state.time,
     kills: state.kills,
     score: scoreOf(state, GAME.score),
@@ -369,12 +399,21 @@ renderer.setAnimationLoop(() => {
     talkInFight();
     speech.update(dt, { x: state.pos.x, y: state.y + GAME.speech.headHeight, z: state.pos.z });
   }
+  if (state.ending) updateEnding(dt);
   if (!state.paused) player.update(dt);
 
-  // 카메라는 해녀를 살짝 늦게 따라간다 (딱 붙으면 화면이 덜컹거린다)
-  const want = new THREE.Vector3(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
-  camera.position.lerp(want, Math.min(1, dt * 6));
-  camera.lookAt(camera.position.x - CAMERA_OFFSET.x, camera.position.y - CAMERA_OFFSET.y + 0.6, camera.position.z - CAMERA_OFFSET.z);
+  if (state.ending) {
+    // 엔딩: 멀리서 해녀 앞으로 천천히 다가가 머리 쪽을 본다
+    const c = GAME.ending.camera;
+    const o = endingCamera(state.ending.t, c);
+    camera.position.lerp(new THREE.Vector3(state.pos.x + o.x, state.y + o.y, state.pos.z + o.z), Math.min(1, dt * c.ease));
+    camera.lookAt(state.pos.x, state.y + c.lookY, state.pos.z);
+  } else {
+    // 카메라는 해녀를 살짝 늦게 따라간다 (딱 붙으면 화면이 덜컹거린다)
+    const want = new THREE.Vector3(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
+    camera.position.lerp(want, Math.min(1, dt * 6));
+    camera.lookAt(camera.position.x - CAMERA_OFFSET.x, camera.position.y - CAMERA_OFFSET.y + 0.6, camera.position.z - CAMERA_OFFSET.z);
+  }
   renderer.render(scene, camera);
 });
 

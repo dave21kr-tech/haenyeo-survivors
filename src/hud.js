@@ -52,5 +52,6 @@ export function showResult({ won, time, kills, score, build }) {
     }),
   );
   $("boss").hidden = true;
+  $("result").classList.toggle("won", won); // 이겼으면 춤·폭죽이 보이게 화면을 덜 가린다
   $("result").hidden = false;
 }

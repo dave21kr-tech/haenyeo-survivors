@@ -608,3 +608,37 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+
+/* 엔딩: 춤·폭죽이 잘 보이게 게임 정보를 숨기고, 결과는 아래쪽에 옅게 */
+body.ending #hud,
+body.ending #minimap,
+body.ending #boss,
+body.ending #stick,
+body.ending #toast {
+  display: none;
+}
+/* 이겼을 때 결과는 왼쪽 위 작은 상자로 — 가운데서 춤추는 해녀를 가리지 않게 */
+#result.won {
+  inset: 12px auto auto 12px;
+  max-width: min(260px, calc(100% - 24px));
+  padding: 14px 18px;
+  gap: 6px;
+  border-radius: var(--radius);
+  background: rgba(31, 52, 64, 0.78);
+  text-align: left;
+}
+#result.won h2 {
+  font-size: 20px;
+}
+#result.won #result-lines {
+  margin: 0;
+  font-size: 15px;
+}
+#result.won #result-build {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+#result.won button {
+  justify-self: start;
+}

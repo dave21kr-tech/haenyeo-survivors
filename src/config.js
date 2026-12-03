@@ -124,6 +124,26 @@ export const GAME = {
   // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),
   // 땅 격자 한 칸 크기, 장식 배치 씨앗(바꾸면 꽃밭·야자나무 자리가 바뀜)
   map: { radius: 36, shore: 27, beach: 6, cell: 0.5, seed: 2026 },
+  // 마지막 보스를 잡은 뒤 엔딩: 해녀를 가까이 비추고 춤 + 폭죽, resultDelay 초 뒤 결과 화면
+  ending: {
+    resultDelay: 5,
+    // 카메라: 해녀 앞 back 만큼, height 높이에서 lookY 를 본다 (살짝 올려다봐서 뒤 하늘의 폭죽이 보이게).
+    // 좌우로 orbit 라디안만큼 천천히 돈다
+    camera: { back: 3.6, height: 1.1, lookY: 1.5, orbit: 0.45, orbitSpeed: 0.5, ease: 2.5 },
+    fireworks: {
+      every: 0.5, // 평균 몇 초마다 하나 쏘나
+      rise: 0.9, // 솟아오르는 시간
+      height: [3.5, 5], // 터지는 높이 (해녀 발 기준)
+      behind: 4, // 해녀 뒤로 이만큼 떨어진 곳부터 (카메라는 해녀 앞에 있다)
+      spread: 4, // 좌우·뒤로 얼마나 넓게
+      count: 80, // 한 번 터질 때 불꽃 조각 수
+      speed: 3,
+      gravity: 1.8,
+      life: 1.6,
+      size: 0.6,
+      colors: [0xff3b3b, 0xffb000, 0x1f7be0, 0x2fbf4a, 0xe03bc4, 0x8a4dff],
+    },
+  },
   // 해안가 불턱 셋 (bulteok.js). 둥근 돌담에 입구는 한쪽(door: 각도, +z=남쪽이 0, 동쪽 π/2, 서쪽 -π/2)
   bulteok: {
     radius: 2.4, // 돌담 반지름

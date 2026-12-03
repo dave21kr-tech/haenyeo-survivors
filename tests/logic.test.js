@@ -2,8 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextCut } from "../src/story.js";
+import { burstDirections } from "../src/fireworks.js";
 import {
   addXp,
+  endingCamera,
   aimArc,
   arcPosition,
   angleTo,
@@ -157,4 +159,22 @@ test("nextCut: 한 컷씩 넘기고 마지막 다음이면 끝", () => {
   assert.deepEqual(nextCut(0, 4), { index: 1, done: false });
   assert.deepEqual(nextCut(2, 4), { index: 3, done: false });
   assert.deepEqual(nextCut(3, 4), { index: 3, done: true });
+});
+
+test("endingCamera: 처음엔 해녀 바로 앞, 좌우로 orbit 안에서만 돈다", () => {
+  const cfg = { back: 3, height: 1.5, orbit: 0.5, orbitSpeed: 1 };
+  assert.deepEqual(endingCamera(0, cfg), { x: 0, y: 1.5, z: 3 });
+  for (let t = 0; t < 10; t += 0.37) {
+    const o = endingCamera(t, cfg);
+    assert.ok(Math.abs(Math.hypot(o.x, o.z) - 3) < 1e-9); // 거리는 늘 back
+    assert.ok(Math.abs(Math.atan2(o.x, o.z)) <= 0.5 + 1e-9);
+  }
+});
+
+test("burstDirections: 길이 1인 방향들이 위아래·사방으로 고르게", () => {
+  const dirs = burstDirections(80);
+  assert.equal(dirs.length, 80);
+  for (const d of dirs) assert.ok(Math.abs(Math.hypot(d.x, d.y, d.z) - 1) < 1e-9);
+  const avg = dirs.reduce((s, d) => ({ x: s.x + d.x / 80, y: s.y + d.y / 80, z: s.z + d.z / 80 }), { x: 0, y: 0, z: 0 });
+  assert.ok(Math.hypot(avg.x, avg.y, avg.z) < 0.05); // 한쪽으로 몰리지 않았다
 });

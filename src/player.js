@@ -52,6 +52,11 @@ export function createPlayer(scene, gltf) {
     once[name] = a;
   }
 
+  // 엔딩 춤: 모델에 춤 동작이 없어서, 서 있기 동작 위에 팔·몸통·머리를 코드로 더 돌린다
+  const part = (name) => model.getObjectByName(name);
+  const bones = { head: part("Head"), armL: part("ArmL"), armR: part("ArmR") };
+  let dancing = null; // { t, baseY } — 춤추는 중이면
+
   let moving = false;
   let walkMix = 0; // 0 = 서 있기, 1 = 걷기
   const taken = { body: 0, armL: 0, armR: 0 }; // 부위를 한 번 동작이 얼마나 차지했나
@@ -73,6 +78,20 @@ export function createPlayer(scene, gltf) {
       if (shot) once[shot].setEffectiveWeight(taken[layer]);
     }
     mixer.update(dt);
+    if (dancing) danceStep(dt);
+  }
+
+  // 카메라 쪽을 보고 깡충깡충 뛰며 팔을 번갈아 흔들고 고개를 까딱인다 (몸통은 흔들거나 돌리지 않는다)
+  function danceStep(dt) {
+    const t = (dancing.t += dt);
+    const beat = t * Math.PI * 2; // 1초에 두 번 뛴다 (|sin| 은 반 바퀴마다 한 번)
+    model.position.y = dancing.baseY + Math.abs(Math.sin(beat)) * 0.22;
+    model.rotation.y = 0; // +z = 카메라 쪽
+    const wave = Math.sin(beat * 1.5);
+    // 왼팔은 +x 쪽에 붙어 있어 z축으로 + 만큼 돌리면 바깥·위로 든다 (오른팔은 반대)
+    bones.armL?.rotateZ(1.9 + wave * 0.6);
+    bones.armR?.rotateZ(-(1.9 - wave * 0.6));
+    bones.head?.rotateX(Math.sin(beat) * 0.12);
   }
 
   return {
@@ -87,6 +106,11 @@ export function createPlayer(scene, gltf) {
     turnTo(angle, dt, speed = 14) {
       facing = wrapAngle(facing + wrapAngle(angle - facing) * Math.min(1, dt * speed));
       model.rotation.y = facing;
+    },
+    // 엔딩 춤 시작 (멈춰 서서 춘다). baseY: 서 있는 땅 높이
+    dance(baseY) {
+      moving = false;
+      dancing = { t: 0, baseY };
     },
     throw: () => play("Throw"),
     hurt: () => play("Hit"),
