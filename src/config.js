@@ -1,6 +1,6 @@
 // 게임의 손맛을 정하는 숫자들. 난이도를 고칠 때는 이 파일만 보면 된다.
 export const GAME = {
-  player: { speed: 3.6, maxHp: 100, radius: 0.35, hurtCooldown: 0.5 },
+  player: { speed: 2.7, maxHp: 100, radius: 0.35, hurtCooldown: 0.5 },
   // 기본 자동 공격: 소라 던지기. release 는 던지기 동작에서 소라가 손을 떠나는 순간(초)
   throw: {
     interval: 0.9,
@@ -39,16 +39,42 @@ export const GAME = {
   // yaw = 모델이 앞(+z)을 보게 돌리는 값(화면을 보며 머리 뼈 위치로 확인), back = 몸을 뒤로 물리는 거리,
   // motion = boss-kit.js 의 동작 방법
   bosses: [
-    { height: 3.6, yaw: 0, hp: 700, speed: 1.0, radius: 0.8, touchDamage: 25, motion: "clip", rootMotion: 20 },
+    { height: 3.6, yaw: 0, hp: 700, speed: 1.0, radius: 0.8, touchDamage: 25, motion: "clip", rootMotion: 20, patterns: ["charge"] },
     {
       height: 3.2, yaw: 0, hp: 1300, speed: 0.9, radius: 0.9, touchDamage: 30, motion: "mixamo",
       // T 자로 벌린 팔을 내려 앞으로 내미는 회전. 손이 해녀 쪽을 향하는지 숫자로 확인한 값
       armL: [0, 0.7, 1.0], armR: [0, -0.7, -1.0],
+      patterns: ["fan"],
     },
-    { height: 2.6, yaw: 0, hp: 2100, speed: 1.1, radius: 0.9, touchDamage: 30, motion: "waddle" },
-    { height: 2.6, yaw: -Math.PI / 2, hp: 3200, speed: 1.35, radius: 1.0, touchDamage: 35, motion: "waddle" },
-    { height: 3.6, yaw: Math.PI, back: 2.2, hp: 5000, speed: 0.9, radius: 1.3, touchDamage: 40, motion: "clip" },
+    { height: 2.6, yaw: 0, hp: 2100, speed: 1.1, radius: 0.9, touchDamage: 30, motion: "waddle", patterns: ["crack"] },
+    { height: 2.6, yaw: -Math.PI / 2, hp: 3200, speed: 1.35, radius: 1.0, touchDamage: 35, motion: "waddle", patterns: ["charge", "ring", "summon"] },
+    { height: 3.6, yaw: Math.PI, back: 2.2, hp: 5000, speed: 0.9, radius: 1.3, touchDamage: 40, motion: "clip", patterns: ["charge", "crack", "fan", "summon"] },
   ],
+  // 좀비 말고 스테이지가 오르면 섞여 나오는 몬스터. from 스테이지부터 나오고 그 뒤로도 계속 나온다.
+  // weight = 뽑힐 비율(좀비는 zombieWeight), hpMul = 그 스테이지 좀비 체력의 몇 배,
+  // clip = 쓸 동작 이름(없으면 motion 방법으로), yaw = 앞(+z)을 보게 돌리는 값. 파일은 public/models/monster/
+  zombieWeight: 10,
+  monsters: [
+    { id: "owl", from: 2, weight: 4, hpMul: 0.3, speed: 2.6, height: 0.6, radius: 0.22, touchDamage: 8, yaw: Math.PI, motion: "waddle", matte: true },
+    { id: "golem", from: 3, weight: 2, hpMul: 3.5, speed: 0.7, height: 2.2, radius: 0.6, touchDamage: 20, yaw: 0, motion: "clip", clip: "root|Walk", rootMotion: 0 },
+    {
+      id: "spitter", from: 4, weight: 2, hpMul: 1.2, speed: 1.1, height: 1.6, radius: 0.4, touchDamage: 10, yaw: 0,
+      motion: "clip", clip: "Armature|niet basic", rootMotion: 0,
+      // 원거리: keep 거리까지만 다가가 멈추고 every 초마다 침을 뱉는다
+      ranged: { keep: 6, range: 9, every: 2.2, speed: 7, damage: 12, life: 2.5 },
+    },
+    { id: "gorilla", from: 5, weight: 2, hpMul: 3, speed: 2.4, height: 1.8, radius: 0.55, touchDamage: 18, yaw: 0, motion: "clip", clip: "gorillishRUN", rootMotion: 0 },
+  ],
+  // 보스 패턴 숫자 (boss-patterns.js). 보스마다 쓰는 패턴은 위 bosses[i].patterns
+  bossPatterns: {
+    firstDelay: 2.5, // 보스가 나오고 첫 패턴까지
+    every: 3.5, // 패턴 사이에 걸어오며 쉬는 초
+    charge: { warn: 1, length: 10, width: 1.8, speed: 15, damage: 25 }, // 붉은 경고선 warn 초 → 돌진
+    crack: { warn: 1.5, radius: 2, count: 3, spread: 4, damage: 30 }, // 해녀 자리 + 둘레에 경고 원 count 개
+    fan: { volleys: 3, gap: 0.45, count: 7, spread: 0.2, speed: 8, damage: 10, life: 3, size: 1.4, color: 0xff7a1a },
+    ring: { waves: 2, gap: 0.7, count: 16, speed: 6, damage: 10, life: 3.5, size: 1.4, color: 0xd04bff },
+    summon: { cast: 0.8, count: 4, kinds: ["zombie", "spitter"], radius: 3 }, // 근접·원거리 부하를 번갈아
+  },
   spawn: { minRadius: 10, maxRadius: 15, startInterval: 1.2, minInterval: 0.35, rampPerSecond: 0.005 },
   // 좀비가 떨어뜨리는 경험치 조개. 보스는 boss 개를 한꺼번에 떨어뜨린다
   clam: { magnet: 2.4, pickup: 0.55, pullSpeed: 9, boss: 12 },

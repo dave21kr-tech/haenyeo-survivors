@@ -127,6 +127,21 @@ export function separate(items, minDist) {
   return items;
 }
 
+// 점 p 에서 선분 a-b 까지 가장 가까운 거리 (돌진 경고선 안에 있나 볼 때)
+export function distToSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const len2 = dx * dx + dz * dz;
+  const t = len2 === 0 ? 0 : clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / len2, 0, 1);
+  return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
+}
+
+// 보스가 쓸 다음 패턴. 같은 패턴이 두 번 이어지지 않게 (하나뿐이면 그것)
+export function pickPattern(list, last, rand = Math.random) {
+  const pool = list.length > 1 ? list.filter((p) => p !== last) : list;
+  return pool[Math.floor(rand() * pool.length)];
+}
+
 export function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v));
 }

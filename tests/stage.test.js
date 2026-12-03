@@ -1,7 +1,7 @@
 // 스테이지·점수 규칙 테스트. 실행: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { afterBossDefeated, bossCountdown, buildSummary, scoreOf, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
+import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
 import { applyChoice, newBuild } from "../src/upgrades.js";
 
 const ZOMBIE = { hp: 30, hpPerMinute: 20 };
@@ -51,4 +51,28 @@ test("빌드 요약은 가진 무기와 오른 능력만 보여 준다", () => {
   assert.equal(buildSummary(b, labels, 100).at(-1), "* maxHp 120");
   const named = { ...{ tangerine: { icon: "🍊", name: "귤", final: { name: "귤 폭풍" } } } };
   assert.equal(buildSummary({ ...newBuild(100), weapons: { tangerine: 5 } }, named, 100, 5)[0], "🍊 귤 폭풍 Lv.5");
+});
+
+const MONSTERS = [
+  { id: "owl", from: 2, weight: 3 },
+  { id: "golem", from: 3, weight: 2 },
+  { id: "spitter", from: 4, weight: 2 },
+  { id: "gorilla", from: 5, weight: 1 },
+];
+
+test("몬스터는 자기 스테이지부터 나오고 그 뒤로도 계속 나온다", () => {
+  const ids = (stage) => enemyPool(stage, MONSTERS, 10).map((p) => p.id);
+  assert.deepEqual(ids(1), ["zombie"]);
+  assert.deepEqual(ids(2), ["zombie", "owl"]);
+  assert.deepEqual(ids(3), ["zombie", "owl", "golem"]);
+  assert.deepEqual(ids(4), ["zombie", "owl", "golem", "spitter"]);
+  assert.deepEqual(ids(5), ["zombie", "owl", "golem", "spitter", "gorilla"]);
+});
+
+test("pickEnemy 는 비율대로 뽑는다", () => {
+  const pool = [{ id: "a", weight: 3 }, { id: "b", weight: 1 }];
+  assert.equal(pickEnemy(pool, () => 0), "a");
+  assert.equal(pickEnemy(pool, () => 0.74), "a");
+  assert.equal(pickEnemy(pool, () => 0.76), "b");
+  assert.equal(pickEnemy(pool, () => 0.999), "b");
 });

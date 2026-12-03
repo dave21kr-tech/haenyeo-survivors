@@ -77,11 +77,13 @@ function waddler(object) {
   };
 }
 
-// gltf: 불러온 보스 GLB, cfg: config.js 의 GAME.bosses[i]
+// gltf: 불러온 보스 GLB, cfg: config.js 의 GAME.bosses[i] (몬스터 GAME.monsters[i] 도 같은 틀로 만든다)
+// cfg.clip 이 있으면 그 이름의 동작을, 없으면 첫 동작을 쓴다
 export function createBossKit(gltf, cfg) {
   gltf.scene.updateMatrixWorld(true);
   const template = normalize(cloneSkinned(gltf.scene), cfg.height);
-  const clip = cfg.motion === "clip" && gltf.animations[0] ? inPlace(gltf.animations[0], gltf.scene, cfg.rootMotion ?? Infinity) : null;
+  const source = cfg.clip ? gltf.animations.find((a) => a.name === cfg.clip) : gltf.animations[0];
+  const clip = cfg.motion === "clip" && source ? inPlace(source, gltf.scene, cfg.rootMotion ?? Infinity) : null;
 
   function make() {
     const inner = cloneSkinned(template);
@@ -95,6 +97,8 @@ export function createBossKit(gltf, cfg) {
       if (!o.isMesh) return;
       o.frustumCulled = false; // 뼈로 움직이는 모델은 경계 상자가 틀려 화면 끝에서 사라질 수 있다
       o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+      // matte: 금속 재질은 비출 주변 그림(환경맵)이 없으면 까맣게 나와서 금속성을 끈다 (부엉이)
+      if (cfg.matte) for (const m of [o.material].flat()) m.metalness = 0;
       materials.push(...[o.material].flat());
     });
     let mixer;

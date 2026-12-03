@@ -11,6 +11,11 @@ export const ASSET_FILES = {
   boss3: "/public/models/boss/3low-poly_banana-monster.glb",
   boss4: "/public/models/boss/4low_poly_scp-939.glb",
   boss5: "/public/models/boss/5low-poly_dragon.glb",
+  // 스테이지가 오르면 섞여 나오는 몬스터 (config.js 의 GAME.monsters id 와 같은 이름)
+  owl: "/public/models/monster/2fast_owl.glb",
+  golem: "/public/models/monster/3tank_golem.glb",
+  spitter: "/public/models/monster/4range_reptisect.glb",
+  gorilla: "/public/models/monster/5fast_and_tank_gorillish_-_animated.glb",
   hareubang: "/public/models/hareubang.glb",
   palm: "/public/models/palm_a.glb",
   nature: "/public/models/low_poly_nature.glb", // 바위·덤불 조각을 이름으로 떼어 쓴다

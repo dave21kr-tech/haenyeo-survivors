@@ -107,3 +107,18 @@ test("formatTime 은 분:초 두 자리", () => {
   assert.equal(formatTime(0), "00:00");
   assert.equal(formatTime(125.9), "02:05");
 });
+
+import { distToSegment, pickPattern } from "../src/logic.js";
+
+test("distToSegment: 선분 옆·끝 너머·위", () => {
+  const a = { x: 0, z: 0 }, b = { x: 10, z: 0 };
+  assert.equal(distToSegment({ x: 5, z: 2 }, a, b), 2);
+  assert.equal(distToSegment({ x: 13, z: 4 }, a, b), 5);
+  assert.equal(distToSegment({ x: 3, z: 0 }, a, b), 0);
+  assert.equal(distToSegment({ x: 3, z: 4 }, a, a), 5);
+});
+
+test("pickPattern: 같은 패턴이 이어지지 않는다", () => {
+  for (let i = 0; i < 50; i++) assert.notEqual(pickPattern(["a", "b", "c"], "b", Math.random), "b");
+  assert.equal(pickPattern(["only"], "only"), "only");
+});

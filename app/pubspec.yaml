@@ -65,6 +65,7 @@ flutter:
     - assets/www/src/weapons/
     - assets/www/public/models/
     - assets/www/public/models/boss/
+    - assets/www/public/models/monster/
     - assets/www/node_modules/three/build/
     - assets/www/node_modules/three/examples/jsm/loaders/
     - assets/www/node_modules/three/examples/jsm/utils/

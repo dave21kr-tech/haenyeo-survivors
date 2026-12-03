@@ -12,6 +12,23 @@ export function stageSpawnInterval(stage, secondsInStage, bossAlive, spawnCfg, s
   return Math.max(spawnCfg.minInterval, base) * (bossAlive ? stageCfg.spawnSlowerWithBoss : 1);
 }
 
+// 이번 스테이지에 나올 수 있는 적과 뽑힐 비율. 몬스터는 from 스테이지부터 나오고 그 뒤로도 계속 나온다.
+// monsters: config.js 의 GAME.monsters, zombieWeight: 좀비가 뽑힐 비율
+export function enemyPool(stage, monsters, zombieWeight) {
+  return [{ id: "zombie", weight: zombieWeight }, ...monsters.filter((m) => stage >= m.from).map((m) => ({ id: m.id, weight: m.weight }))];
+}
+
+// 비율대로 하나 뽑는다 (rand 는 0~1)
+export function pickEnemy(pool, rand = Math.random) {
+  const total = pool.reduce((sum, p) => sum + p.weight, 0);
+  let r = rand() * total;
+  for (const p of pool) {
+    r -= p.weight;
+    if (r < 0) return p.id;
+  }
+  return pool[pool.length - 1].id;
+}
+
 // 보스까지 남은 초 (이미 나왔으면 0)
 export function bossCountdown(secondsInStage, bossAt) {
   return Math.max(0, bossAt - secondsInStage);

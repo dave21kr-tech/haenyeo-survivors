@@ -6,6 +6,8 @@ import { BRAND } from "./brand.js";
 import { createClams } from "./clams.js";
 import { GAME } from "./config.js";
 import { createEnemies } from "./enemies.js";
+import { createEnemyShots } from "./enemy-shots.js";
+import { createBossPatterns } from "./boss-patterns.js";
 import { showResult, updateHud } from "./hud.js";
 import { heightAt, mostOpenCell, slideMove } from "./grid.js";
 import { createInput } from "./input.js";
@@ -15,7 +17,7 @@ import { createMinimap } from "./minimap.js";
 import { addXp, angleTo, cameraZoom, findNearest } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
-import { afterBossDefeated, bossCountdown, buildSummary, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
+import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
 import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSky } from "./world.js";
@@ -60,7 +62,16 @@ const map = createJejuMap(scene, assets);
 const { grid } = map;
 const player = createPlayer(scene, assets.haenyeo);
 const bossKits = GAME.bosses.map((cfg, i) => createBossKit(assets[`boss${i + 1}`], cfg));
-const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits);
+const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, createBossKit(assets[cfg.id], cfg)]));
+const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits);
+const enemyShots = createEnemyShots(scene);
+// 보스가 부하를 부를 때: 지금 스테이지 좀비 체력으로 보스 둘레에
+const summonMinion = (kind, at) => {
+  const hp = stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage);
+  const around = { min: 1.5, max: GAME.bossPatterns.summon.radius };
+  return kind === "zombie" ? enemies.spawnZombie(at, hp, around) : enemies.spawnMonster(at, kind, hp, around);
+};
+const bossPatterns = createBossPatterns(scene, grid, enemyShots, summonMinion);
 const soras = createProjectiles(scene, grid); // 기본 공격 소라
 const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근
 const clams = createClams(scene); // 경험치 조개
@@ -95,7 +106,7 @@ const state = {
 };
 
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
-if (location.hash === "#debug") window.game = { state, player, enemies, soras, weapons, clams, grid, camera, THREE, gainXp };
+if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp };
 
 addEventListener("keydown", (e) => {
   if (e.repeat || state.over || state.paused) return;
@@ -213,7 +224,11 @@ function spawn(dt) {
   state.spawnTimer -= dt;
   if (state.spawnTimer <= 0) {
     state.spawnTimer += stageSpawnInterval(state.stage, state.stageTime, !!state.boss, GAME.spawn, GAME.stage);
-    enemies.spawnZombie(state.pos, stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage));
+    // 스테이지가 오를수록 몬스터가 섞여 나온다 (config.js 의 GAME.monsters)
+    const hp = stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage);
+    const id = pickEnemy(enemyPool(state.stage, GAME.monsters, GAME.zombieWeight));
+    if (id === "zombie") enemies.spawnZombie(state.pos, hp);
+    else enemies.spawnMonster(state.pos, id, hp);
   }
   // 이번 스테이지 보스 차례. 둘레에 빈 땅이 없어 못 나왔으면 다음 프레임에 다시
   if (!state.boss && state.stageTime >= GAME.stage.bossAt) {
@@ -225,7 +240,7 @@ function spawn(dt) {
 
 function takeDamage(dt) {
   state.hurtTimer -= dt;
-  const dmg = enemies.touchDamage(state.pos, dt);
+  const dmg = enemies.touchDamage(state.pos, dt) + enemyShots.update(dt, state.pos) + bossPatterns.update(dt, state.boss, state.pos);
   if (dmg <= 0) return;
   state.hp = Math.max(0, state.hp - dmg);
   if (state.hurtTimer <= 0) {
@@ -249,7 +264,7 @@ renderer.setAnimationLoop(() => {
     movePlayer(dt);
     spawn(dt);
     autoThrow(dt);
-    enemies.update(dt, state.pos);
+    enemies.update(dt, state.pos, (e) => enemyShots.fire(e, state.pos));
     const soraDamage = GAME.throw.damage * state.build.power;
     applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
     applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build }));

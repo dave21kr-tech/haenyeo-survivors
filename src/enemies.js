@@ -1,4 +1,4 @@
-// 적 무리(좀비 + 보스): 생기기 · 해녀 쫓아가기 · 맞으면 번쩍 · 쓰러지기.
+// 적 무리(좀비 + 몬스터 + 보스): 생기기 · 해녀 쫓아가기 · 맞으면 번쩍 · 쓰러지기.
 import * as THREE from "three";
 import { GAME } from "./config.js";
 import { heightAt, isWalkable, randomWalkableNear, slideMove } from "./grid.js";
@@ -7,8 +7,8 @@ import { angleTo, separate, stepToward } from "./logic.js";
 const DYING_TIME = 0.6;
 const FLASH_TIME = 0.12;
 
-// bossKits: 스테이지 순서대로 보스 틀 다섯 (boss-kit.js)
-export function createEnemies(scene, grid, zombieKit, bossKits) {
+// bossKits: 스테이지 순서대로 보스 틀 다섯 (boss-kit.js), monsterKits: { id: 틀 } (GAME.monsters)
+export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits) {
   const list = [];
 
   function add(kind, body, at, stats) {
@@ -23,9 +23,16 @@ export function createEnemies(scene, grid, zombieKit, bossKits) {
   }
 
   // 해녀 둘레 화면 밖 땅 위에 좀비 하나. hp 는 스테이지 규칙(stage.js)이 정한다
-  function spawnZombie(center, hp) {
-    if (list.filter((e) => e.kind === "zombie").length >= GAME.zombie.max) return null;
-    const at = randomWalkableNear(grid, center, GAME.spawn.minRadius, GAME.spawn.maxRadius);
+  // 보스가 아닌 적 수 (좀비·몬스터를 합쳐 GAME.zombie.max 까지)
+  const crowd = () => list.filter((e) => e.kind !== "boss").length;
+
+  // around = { min, max }: center 둘레 이 거리 안에 (보스가 부하를 부를 때). 없으면 화면 밖
+  const spawnPlace = (center, around) =>
+    randomWalkableNear(grid, center, around?.min ?? GAME.spawn.minRadius, around?.max ?? GAME.spawn.maxRadius);
+
+  function spawnZombie(center, hp, around) {
+    if (crowd() >= GAME.zombie.max) return null;
+    const at = spawnPlace(center, around);
     if (!at) return null;
     const z = GAME.zombie;
     return add("zombie", zombieKit.make(), at, {
@@ -35,6 +42,24 @@ export function createEnemies(scene, grid, zombieKit, bossKits) {
       height: z.height,
       touchDamage: z.touchDamage,
       yaw: z.yaw,
+    });
+  }
+
+  // 몬스터 하나. zombieHp = 지금 좀비 체력 (몬스터는 그 hpMul 배)
+  function spawnMonster(center, id, zombieHp, around) {
+    if (crowd() >= GAME.zombie.max) return null;
+    const at = spawnPlace(center, around);
+    if (!at) return null;
+    const m = GAME.monsters.find((x) => x.id === id);
+    return add(id, monsterKits[id].make(), at, {
+      hp: Math.round(zombieHp * m.hpMul),
+      speed: m.speed,
+      radius: m.radius,
+      height: m.height,
+      touchDamage: m.touchDamage,
+      yaw: 0, // 방향 보정은 boss-kit.js 안에서 한다
+      ranged: m.ranged,
+      shootTimer: m.ranged ? m.ranged.every * Math.random() : 0,
     });
   }
 
@@ -76,10 +101,22 @@ export function createEnemies(scene, grid, zombieKit, bossKits) {
     return false;
   }
 
-  function update(dt, player) {
+  // shoot(e): 원거리 몬스터가 침을 뱉을 때 부른다 (enemy-shots.js)
+  function update(dt, player, shoot) {
     const walkers = alive();
     const before = walkers.map((e) => ({ x: e.x, z: e.z }));
     for (const e of walkers) {
+      if (e.hold) continue; // 보스가 패턴을 쓰는 동안은 boss-patterns.js 가 움직인다
+      const d = Math.hypot(e.x - player.x, e.z - player.z);
+      if (e.ranged) {
+        // 원거리 몬스터는 keep 거리에서 멈춰 쏜다. 너무 붙으면 붙어서 때린다(다른 적과 같다)
+        e.shootTimer -= dt;
+        if (d <= e.ranged.range && e.shootTimer <= 0) {
+          e.shootTimer = e.ranged.every;
+          shoot?.(e);
+        }
+        if (d <= e.ranged.keep) continue;
+      }
       Object.assign(e, slideMove(grid, e, stepToward(e, player, e.speed * dt)));
     }
     // 서로 겹치지 않게 밀되, 밀려서 물·나무 칸에 들어가면 원래 자리로
@@ -107,7 +144,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits) {
         if (e.dying <= 0) remove(e);
         continue;
       }
-      e.holder.rotation.y = angleTo(e, player);
+      e.holder.rotation.y = e.face ?? angleTo(e, player); // face: 돌진하는 쪽을 보게 (boss-patterns.js)
       e.mixer.update(dt);
       e.flash = Math.max(0, e.flash - dt);
       for (const m of e.materials) m.emissive?.setScalar(e.flash > 0 ? 0.7 : 0);
@@ -123,5 +160,5 @@ export function createEnemies(scene, grid, zombieKit, bossKits) {
     return dmg;
   }
 
-  return { list, alive, spawnZombie, spawnBoss, hit, update, touchDamage };
+  return { list, alive, spawnZombie, spawnMonster, spawnBoss, hit, update, touchDamage };
 }
