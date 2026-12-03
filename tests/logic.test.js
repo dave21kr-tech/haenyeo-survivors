@@ -1,6 +1,7 @@
 // 게임 규칙 테스트. 실행: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { nextCut } from "../src/story.js";
 import {
   addXp,
   aimArc,
@@ -150,4 +151,10 @@ test("canSpeak: 중요한 말은 바로, 나머지는 말풍선이 사라지고 
   assert.equal(canSpeak(false, 6, 5, 4, 3), false, "간격이 짧다");
   assert.equal(canSpeak(false, 8, 5, 4, 3), true);
   assert.equal(canSpeak(false, 0, 0, -Infinity, 3), true, "처음");
+});
+
+test("nextCut: 한 컷씩 넘기고 마지막 다음이면 끝", () => {
+  assert.deepEqual(nextCut(0, 4), { index: 1, done: false });
+  assert.deepEqual(nextCut(2, 4), { index: 3, done: false });
+  assert.deepEqual(nextCut(3, 4), { index: 3, done: true });
 });

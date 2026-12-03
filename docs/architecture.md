@@ -22,6 +22,7 @@
 | 적 | `src/zombie-kit.js`, `src/boss-kit.js`, `src/enemies.js` | 좀비·보스 5종 모양과 동작, 무리 관리 |
 | 무기 | `src/projectiles.js`(기본 공격 소라), `src/weapons/`(귤·문어·당근) | 발사체 비행과 명중 |
 | 경험치 | `src/clams.js`, `src/levelup.js` | 조개 떨어뜨리기·줍기, 레벨업 카드 화면 |
+| 첫 화면 | `src/story.js`, `public/story/` | 4컷 만화 이야기 (한 컷씩 넘기기 → 게임 시작). 그림은 `cut1~4.jpg` |
 | 조립 | `src/main.js` | 위 것들을 이어 붙이고 매 프레임 돌리기 |
 | 화면 정보 | `index.html`, `src/style.css`, `src/hud.js`, `src/minimap.js` | 체력·경험치, 스테이지·보스까지 남은 시간·처치·점수, 보스 체력, 미니맵, 결과 화면 |
 

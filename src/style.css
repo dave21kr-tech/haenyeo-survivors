@@ -451,3 +451,160 @@ body {
     width: calc(100% - 32px);
   }
 }
+
+/* 첫 화면 4컷 만화 (story.js) */
+#story {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center; /* 세로 폰에서도 그림 칸이 그림 높이만큼만, 가운데로 */
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #0d1f2b;
+  color: #fff;
+}
+#story[hidden] {
+  display: none;
+}
+#story-panel {
+  position: relative;
+  width: min(100%, 900px);
+  max-height: calc(100vh - 130px); /* 가로 화면에서는 버튼 자리를 남기고 줄어든다 */
+  border: 3px solid #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #16364a;
+  cursor: pointer;
+  /* 나레이션 상자는 그림 위 칸에 — 그림을 가리지 않게 */
+  display: flex;
+  flex-direction: column;
+}
+#story-img {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain; /* 그림이 잘리지 않게 */
+}
+#story.empty #story-img {
+  visibility: hidden; /* 그림이 아직 없을 때: 빈 칸 + 나레이션 */
+}
+#story.empty #story-panel {
+  background: linear-gradient(180deg, #16364a, #0f4f6b 60%, #1f6b5a);
+}
+#story-text {
+  order: -1; /* 그림보다 위 */
+  margin: 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff8e6;
+  color: var(--ink);
+  font-size: clamp(15px, 2.4vw, 20px);
+  line-height: 1.5;
+}
+#story-dots {
+  display: flex;
+  gap: 8px;
+}
+#story-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+#story-dots i.on {
+  background: var(--gold);
+}
+#story-buttons {
+  display: flex;
+  gap: 10px;
+}
+#story-buttons button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+#story-skip {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+#story-next {
+  background: var(--accent);
+  color: #fff;
+}
+#story.last #story-skip,
+#story:not(.last) #story-howto {
+  display: none; /* 건너뛰기는 1~3컷, 게임 방법은 마지막 컷에만 */
+}
+#story-howto {
+  background: #fff;
+  color: var(--ink);
+}
+#story.last #story-buttons button {
+  padding: 14px 28px;
+  font-size: 19px;
+}
+
+/* 게임 방법 화면 (만화 위에 겹친다) */
+#howto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  background: #0d1f2b;
+}
+#howto[hidden] {
+  display: none;
+}
+#howto h2 {
+  margin: 0;
+  color: var(--gold);
+}
+#howto-list {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: min(100%, 640px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto; /* 폰 세로 화면에서 넘치면 스크롤 */
+  list-style: none;
+}
+#howto-list li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.08);
+}
+#howto-list .icon {
+  grid-row: span 2;
+  font-size: 26px;
+  text-align: center;
+}
+#howto-list small {
+  opacity: 0.85;
+  line-height: 1.45;
+}
+#howto-start {
+  padding: 12px 32px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}

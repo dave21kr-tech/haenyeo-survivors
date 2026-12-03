@@ -23,6 +23,7 @@ import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, s
 import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSpeech } from "./speech.js";
+import { playStory } from "./story.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
 
@@ -36,6 +37,8 @@ const say = (text, isError = false) => {
   $("status").classList.toggle("error", isError);
 };
 say(BRAND.loading);
+// 첫 화면 4컷 만화. 보는 동안 모델을 불러오고, 다 보면 게임이 움직인다
+const storyDone = playStory($("story"), BRAND.story, BRAND.howto);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -125,7 +128,7 @@ const state = {
   level: 1,
   xp: 0,
   pendingLevels: 0, // 아직 고르지 않은 레벨업 수 (조개를 한꺼번에 먹으면 여러 번)
-  paused: false, // 레벨업 화면이 떠 있는 동안 멈춘다
+  paused: true, // 첫 화면 만화·레벨업 화면이 떠 있는 동안 멈춘다
   time: 0, // 게임 전체에서 버틴 시간
   kills: 0, // 보스 포함
   stage: 1,
@@ -142,6 +145,8 @@ const state = {
   over: false,
   won: false,
 };
+
+storyDone.then(() => (state.paused = false));
 
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
 if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp };

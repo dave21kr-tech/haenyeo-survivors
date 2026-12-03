@@ -20,6 +20,7 @@ const copy = (rel) => {
 // 1) 화면과 게임 코드
 copy("index.html");
 copy("src");
+copy("public/story"); // 첫 화면 4컷 만화 그림
 
 // 2) 게임이 불러오는 모델만 (assets.js 의 주소 목록에서 찾는다)
 const assetList = readFileSync(join(root, "src", "assets.js"), "utf8");
