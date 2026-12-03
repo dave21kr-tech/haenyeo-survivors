@@ -4,19 +4,16 @@ import { GAME } from "./config.js";
 import { angleTo } from "./logic.js";
 
 const HIT_EXTRA = 0.2; // 해녀 몸 반지름에 더하는 맞는 범위
+const SHOT_COLOR = 0xff2a2a; // 적 탄은 모두 빨강 — 해녀 무기·조개와 한눈에 구분되게
 
 export function createEnemyShots(scene) {
   const geometry = new THREE.SphereGeometry(0.16, 8, 6);
-  const materials = new Map(); // 색마다 재질 하나 (침은 연두, 보스 탄은 cfg.color)
-  const materialOf = (color) => {
-    if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4, roughness: 0.4 }));
-    return materials.get(color);
-  };
+  const material = new THREE.MeshStandardMaterial({ color: SHOT_COLOR, emissive: SHOT_COLOR, emissiveIntensity: 0.5, roughness: 0.4 });
   const list = []; // { mesh, x, z, dir, cfg, t }
 
-  // from {x,y,z} 에서 dir 방향으로 한 발. cfg = { speed, damage, life, size?, color? }
+  // from {x,y,z} 에서 dir 방향으로 한 발. cfg = { speed, damage, life, size? }
   function fireDir(from, dir, cfg) {
-    const mesh = new THREE.Mesh(geometry, materialOf(cfg.color ?? 0x8be04e));
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.scale.setScalar(cfg.size ?? 1);
     mesh.position.set(from.x, from.y, from.z);
     scene.add(mesh);

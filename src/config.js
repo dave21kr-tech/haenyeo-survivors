@@ -76,7 +76,7 @@ export const GAME = {
       id: "spitter", from: 4, weight: 2, hpMul: 1.2, speed: 1.1, height: 1.6, radius: 0.4, touchDamage: 10, yaw: 0,
       motion: "clip", clip: "Armature|niet basic", rootMotion: 0,
       // 원거리: keep 거리까지만 다가가 멈추고 every 초마다 침을 뱉는다
-      ranged: { keep: 6, range: 9, every: 2.2, speed: 7, damage: 12, life: 2.5 },
+      ranged: { keep: 6, range: 9, every: 2.2, speed: 3.5, damage: 12, life: 5, size: 0.7 },
     },
     { id: "gorilla", from: 5, weight: 2, hpMul: 3, speed: 2.4, height: 1.8, radius: 0.55, touchDamage: 18, yaw: 0, motion: "clip", clip: "gorillishRUN", rootMotion: 0 },
   ],
@@ -86,8 +86,8 @@ export const GAME = {
     every: 3.5, // 패턴 사이에 걸어오며 쉬는 초
     charge: { warn: 1, length: 10, width: 1.8, speed: 15, damage: 25 }, // 붉은 경고선 warn 초 → 돌진
     crack: { warn: 1.5, radius: 2, count: 3, spread: 4, damage: 30 }, // 해녀 자리 + 둘레에 경고 원 count 개
-    fan: { volleys: 3, gap: 0.45, count: 7, spread: 0.2, speed: 8, damage: 10, life: 3, size: 1.4, color: 0xff7a1a },
-    ring: { waves: 2, gap: 0.7, count: 16, speed: 6, damage: 10, life: 3.5, size: 1.4, color: 0xd04bff },
+    fan: { volleys: 3, gap: 0.45, count: 7, spread: 0.2, speed: 4, damage: 10, life: 6, size: 0.98 },
+    ring: { waves: 2, gap: 0.7, count: 16, speed: 3, damage: 10, life: 7, size: 0.98 },
     summon: { cast: 0.8, count: 4, kinds: ["zombie", "spitter"], radius: 3 }, // 근접·원거리 부하를 번갈아
   },
   spawn: { minRadius: 10, maxRadius: 15, startInterval: 1.2, minInterval: 0.35, rampPerSecond: 0.005 },
