@@ -122,3 +122,22 @@ test("pickPattern: 같은 패턴이 이어지지 않는다", () => {
   for (let i = 0; i < 50; i++) assert.notEqual(pickPattern(["a", "b", "c"], "b", Math.random), "b");
   assert.equal(pickPattern(["only"], "only"), "only");
 });
+
+import { pinchZoom, wheelZoom } from "../src/logic.js";
+
+test("pinchZoom: 벌리면 좁게, 오므리면 넓게, 범위 안에서", () => {
+  const cfg = { min: 0.7, max: 2 };
+  assert.equal(pinchZoom(1, 100, 200, cfg), 0.7);
+  assert.equal(pinchZoom(1, 200, 100, cfg), 2);
+  assert.equal(pinchZoom(1, 100, 125, cfg), 0.8);
+  assert.equal(pinchZoom(1.2, 0, 100, cfg), 1.2);
+});
+
+test("wheelZoom: 아래로 굴리면 넓게, 위로 굴리면 좁게, 범위 안에서", () => {
+  const cfg = { min: 0.7, max: 2, step: 0.1 };
+  assert.ok(Math.abs(wheelZoom(1, 100, cfg) - 1.1) < 1e-9);
+  assert.ok(Math.abs(wheelZoom(1.1, -100, cfg) - 1) < 1e-9);
+  assert.equal(wheelZoom(1.95, 100, cfg), 2);
+  assert.equal(wheelZoom(0.72, -100, cfg), 0.7);
+  assert.equal(wheelZoom(1.3, 0, cfg), 1.3);
+});

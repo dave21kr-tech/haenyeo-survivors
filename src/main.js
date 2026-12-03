@@ -14,7 +14,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, cameraZoom, findNearest } from "./logic.js";
+import { addXp, angleTo, cameraZoom, clamp, findNearest, pinchZoom, wheelZoom } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
@@ -41,13 +41,43 @@ $("game").appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
+createSky(scene); // 안개(fog)를 만들므로 카메라 맞추기(fitCamera)보다 먼저
 // 위에서 비스듬히 내려다보는 자리 (해녀 기준)
 const CAMERA_BASE = new THREE.Vector3(0, 7, 7.5);
 const CAMERA_OFFSET = new THREE.Vector3();
-const fitCamera = () => CAMERA_OFFSET.copy(CAMERA_BASE).multiplyScalar(cameraZoom(innerWidth / innerHeight, GAME.camera.portraitMaxZoom));
+let wheelView = 1; // 마우스 휠로 넓히거나 좁힌 배율
+const FOG = { near: scene.fog?.near, far: scene.fog?.far };
+const fitCamera = () => {
+  const base = cameraZoom(innerWidth / innerHeight, GAME.camera.portraitMaxZoom) * GAME.camera.view;
+  // 카메라 높이가 maxHeight 를 넘지 않게. 휠 배율도 같이 묶어야 다시 좁힐 때 헛도는 구간이 없다
+  const cap = GAME.camera.maxHeight / CAMERA_BASE.y;
+  wheelView = clamp(wheelView, GAME.camera.wheel.min, Math.max(GAME.camera.wheel.min, cap / base));
+  const zoom = Math.min(base * wheelView, cap);
+  CAMERA_OFFSET.copy(CAMERA_BASE).multiplyScalar(zoom);
+  // 카메라가 멀어진 만큼 안개도 뒤로 물려야 바닥이 뿌옇게 묻히지 않는다
+  if (scene.fog) {
+    scene.fog.near = FOG.near * zoom;
+    scene.fog.far = FOG.far * zoom;
+  }
+};
 fitCamera();
-createSky(scene);
-const input = createInput(renderer.domElement, $("stick"), $("knob"));
+// 마우스 휠: 아래로 굴리면 넓게, 위로 굴리면 좁게 (페이지가 스크롤되지 않게 막는다)
+addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    wheelView = wheelZoom(wheelView, e.deltaY, GAME.camera.wheel);
+    fitCamera();
+  },
+  { passive: false },
+);
+// 폰: 두 손가락 핀치로 휠과 같은 시야 배율을 바꾼다
+const input = createInput(renderer.domElement, $("stick"), $("knob"), {
+  onPinch: (before, now) => {
+    wheelView = pinchZoom(wheelView, before, now, GAME.camera.wheel);
+    fitCamera();
+  },
+});
 
 let assets;
 try {
@@ -180,6 +210,9 @@ function bossDefeated() {
   state.stage = next.stage;
   state.stageTime = 0;
   toast(BRAND.stageStart(state.stage));
+  // 보스를 잡은 상으로 레벨업 카드를 고른다 (레벨 숫자는 그대로, 고르는 기회만 더한다)
+  state.pendingLevels += GAME.stage.bossRewardPicks;
+  if (!state.paused) openLevelUp();
 }
 
 function endGame(won) {

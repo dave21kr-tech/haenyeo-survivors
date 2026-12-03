@@ -31,9 +31,15 @@ export const GAME = {
     zombieHpPerStage: 0.3, // 스테이지가 하나 오를 때마다 좀비 체력 +30%
     spawnFasterPerStage: 0.08, // 스테이지가 하나 오를 때마다 좀비가 8% 더 자주
     spawnSlowerWithBoss: 1.6, // 보스와 싸우는 동안은 좀비가 덜 나온다 (간격 × 1.6)
+    bossRewardPicks: 1, // 보스를 잡으면 레벨업 카드를 몇 번 고르게 할지 (마지막 보스는 바로 승리)
   },
   // 점수 = 버틴 초 × perSecond + 좀비 × perKill + 보스 × perBoss
-  camera: { portraitMaxZoom: 1.6 }, // 세로 화면에서 카메라를 최대 몇 배까지 물릴지
+  camera: {
+    portraitMaxZoom: 1.6, // 세로 화면에서 카메라를 최대 몇 배까지 물릴지
+    view: 1.5, // 기본 시야 배율 (처음 7·7.5 거리의 몇 배로 물릴지)
+    wheel: { min: 0.7, max: 2, step: 0.1 }, // 마우스 휠·핀치로 바꾸는 배율 범위 (기본 시야에 곱한다)
+    maxHeight: 15, // 카메라가 해녀 위로 올라갈 수 있는 가장 높은 곳 (시야를 아무리 넓혀도 여기까지)
+  },
   score: { perSecond: 10, perKill: 10, perBoss: 1000 },
   // 보스 다섯. 순서대로 1~5 스테이지에 나온다. 파일은 public/models/boss/ 의 앞 번호 순서.
   // yaw = 모델이 앞(+z)을 보게 돌리는 값(화면을 보며 머리 뼈 위치로 확인), back = 몸을 뒤로 물리는 거리,
@@ -55,7 +61,7 @@ export const GAME = {
   // clip = 쓸 동작 이름(없으면 motion 방법으로), yaw = 앞(+z)을 보게 돌리는 값. 파일은 public/models/monster/
   zombieWeight: 10,
   monsters: [
-    { id: "owl", from: 2, weight: 4, hpMul: 0.3, speed: 2.6, height: 0.6, radius: 0.22, touchDamage: 8, yaw: Math.PI, motion: "waddle", matte: true },
+    { id: "owl", from: 2, weight: 4, hpMul: 0.3, speed: 3, height: 0.6, radius: 0.22, touchDamage: 8, yaw: Math.PI, motion: "waddle", matte: true },
     { id: "golem", from: 3, weight: 2, hpMul: 3.5, speed: 0.7, height: 2.2, radius: 0.6, touchDamage: 20, yaw: 0, motion: "clip", clip: "root|Walk", rootMotion: 0 },
     {
       id: "spitter", from: 4, weight: 2, hpMul: 1.2, speed: 1.1, height: 1.6, radius: 0.4, touchDamage: 10, yaw: 0,

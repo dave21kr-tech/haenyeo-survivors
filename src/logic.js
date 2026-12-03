@@ -127,6 +127,19 @@ export function separate(items, minDist) {
   return items;
 }
 
+// 마우스 휠 한 칸으로 바뀐 시야 배율. 아래로 굴리면(deltaY > 0) 넓게, 위로 굴리면 좁게. min~max 안에서
+export function wheelZoom(zoom, deltaY, { min, max, step }) {
+  if (deltaY === 0) return zoom;
+  return clamp(zoom * (deltaY > 0 ? 1 + step : 1 / (1 + step)), min, max);
+}
+
+// 두 손가락 핀치: 손가락 사이가 before → now 로 바뀌었을 때의 시야 배율.
+// 벌리면(now > before) 가까이(좁게), 오므리면 멀리(넓게) — 지도 앱과 같은 느낌
+export function pinchZoom(zoom, before, now, { min, max }) {
+  if (before <= 0 || now <= 0) return zoom;
+  return clamp(zoom * (before / now), min, max);
+}
+
 // 점 p 에서 선분 a-b 까지 가장 가까운 거리 (돌진 경고선 안에 있나 볼 때)
 export function distToSegment(p, a, b) {
   const dx = b.x - a.x;
