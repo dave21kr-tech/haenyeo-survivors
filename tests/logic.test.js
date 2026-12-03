@@ -141,3 +141,13 @@ test("wheelZoom: 아래로 굴리면 넓게, 위로 굴리면 좁게, 범위 안
   assert.equal(wheelZoom(0.72, -100, cfg), 0.7);
   assert.equal(wheelZoom(1.3, 0, cfg), 1.3);
 });
+
+import { canSpeak } from "../src/speech.js";
+
+test("canSpeak: 중요한 말은 바로, 나머지는 말풍선이 사라지고 gap 이 지나야", () => {
+  assert.equal(canSpeak(true, 1, 5, 0.5, 3), true);
+  assert.equal(canSpeak(false, 1, 5, 0.5, 3), false, "아직 떠 있다");
+  assert.equal(canSpeak(false, 6, 5, 4, 3), false, "간격이 짧다");
+  assert.equal(canSpeak(false, 8, 5, 4, 3), true);
+  assert.equal(canSpeak(false, 0, 0, -Infinity, 3), true, "처음");
+});

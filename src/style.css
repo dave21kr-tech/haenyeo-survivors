@@ -201,6 +201,44 @@ body {
   background: var(--danger);
 }
 
+/* 해녀 머리 위 말풍선. 위치(left·top)는 speech.js 가 매 프레임 정한다 */
+#bubble {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font-weight: bold;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+#bubble::after {
+  /* 아래로 뾰족한 꼬리 */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+#bubble[hidden] {
+  display: none;
+}
+#bubble.pop {
+  animation: bubble-pop 0.25s ease-out;
+}
+@keyframes bubble-pop {
+  from {
+    transform: translate(-50%, -100%) scale(0.6);
+    opacity: 0;
+  }
+}
+
 #toast {
   position: fixed;
   left: 50%;

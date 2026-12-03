@@ -1,6 +1,6 @@
 // 문어 무기: 일정 간격으로 문어가 나타나 해녀 둘레를 한 바퀴 휘두르며, 문어에 닿은 적을 모두 친다.
 // 문어가 여럿이면 둘레에 고르게 나눠 서서 함께 돈다. 한 번 휘두를 때 같은 적은 한 번만 맞는다.
-// 최고 레벨(문어 회오리)에는 쉬지 않고 계속 돌고, 같은 적은 rehit 초마다 다시 맞는다.
+// 최고 레벨(파란고리문어)에는 쉬지 않고 계속 돌고, 같은 적은 rehit 초마다 다시 맞는다.
 import { makeOctopus } from "./models.js";
 import { weaponConfig } from "./weapon-config.js";
 
@@ -87,6 +87,8 @@ export function createOctopusWeapon(scene) {
     clock += dt;
     const cfg = weaponConfig("octopus", ctx.build);
     ensure(cfg.evolved ? cfg.count : count, cfg.size);
+    // 최고 레벨(파란고리문어)에는 몸이 파랗게 변한다. 바뀔 때 한 번만 칠한다
+    if (cfg.color !== undefined) for (const o of octopi) if (o.skin.color.getHex() !== cfg.color) o.skin.color.setHex(cfg.color);
     if (cfg.evolved) whirl(dt, ctx, cfg, hits);
     else swing(dt, ctx, cfg, count, hits);
     return hits;

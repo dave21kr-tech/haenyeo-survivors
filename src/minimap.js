@@ -10,6 +10,7 @@ const COLORS = {
   wall: "#2b2927",
   hareubang: "#9a958c",
   lighthouse: "#d9483b",
+  bulteok: "#ff8a2a",
   zombie: "rgba(40, 30, 30, 0.75)",
   boss: "#e0332b",
   player: "#f08a2c",
@@ -61,6 +62,21 @@ export function createMinimap(canvas, map) {
   g.stroke();
   for (const l of map.landmarks) {
     const p = at(l);
+    if (l.kind === "bulteok") {
+      // 불턱: 주황 동그라미, 입구 쪽은 비워 그린다 (화면 각도 = 땅 각도를 캔버스 각도로)
+      const r = Math.max(3.5, l.r * view.scale);
+      const door = Math.PI / 2 - l.door; // 땅(+z=0, 시계 반대) → 캔버스(+x=0, 시계)
+      g.strokeStyle = COLORS.bulteok;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(p.x, p.y, r, door + 0.6, door - 0.6 + Math.PI * 2);
+      g.stroke();
+      g.fillStyle = COLORS.bulteok;
+      g.beginPath();
+      g.arc(p.x, p.y, 1.3, 0, Math.PI * 2);
+      g.fill();
+      continue;
+    }
     g.fillStyle = l.kind === "lighthouse" ? COLORS.lighthouse : COLORS.hareubang;
     g.beginPath();
     g.arc(p.x, p.y, l.kind === "lighthouse" ? 3 : 2.5, 0, Math.PI * 2);

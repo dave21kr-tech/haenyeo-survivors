@@ -8,7 +8,8 @@ const DYING_TIME = 0.6;
 const FLASH_TIME = 0.12;
 
 // bossKits: 스테이지 순서대로 보스 틀 다섯 (boss-kit.js), monsterKits: { id: 틀 } (GAME.monsters)
-export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits) {
+// noSpawn(p): 적이 생겨나면 안 되는 자리인가 (불턱 안)
+export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noSpawn = () => false) {
   const list = [];
 
   function add(kind, body, at, stats) {
@@ -27,8 +28,13 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits) {
   const crowd = () => list.filter((e) => e.kind !== "boss").length;
 
   // around = { min, max }: center 둘레 이 거리 안에 (보스가 부하를 부를 때). 없으면 화면 밖
-  const spawnPlace = (center, around) =>
-    randomWalkableNear(grid, center, around?.min ?? GAME.spawn.minRadius, around?.max ?? GAME.spawn.maxRadius);
+  const spawnPlace = (center, around) => {
+    for (let i = 0; i < 5; i++) {
+      const at = randomWalkableNear(grid, center, around?.min ?? GAME.spawn.minRadius, around?.max ?? GAME.spawn.maxRadius);
+      if (at && !noSpawn(at)) return at;
+    }
+    return null;
+  };
 
   function spawnZombie(center, hp, around) {
     if (crowd() >= GAME.zombie.max) return null;
@@ -102,7 +108,8 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits) {
   }
 
   // shoot(e): 원거리 몬스터가 침을 뱉을 때 부른다 (enemy-shots.js)
-  function update(dt, player, shoot) {
+  // steer(e): 해녀 대신 향할 자리 (불턱 입구를 거쳐 오게). 없으면 해녀에게 곧장
+  function update(dt, player, shoot, steer) {
     const walkers = alive();
     const before = walkers.map((e) => ({ x: e.x, z: e.z }));
     for (const e of walkers) {
@@ -117,7 +124,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits) {
         }
         if (d <= e.ranged.keep) continue;
       }
-      Object.assign(e, slideMove(grid, e, stepToward(e, player, e.speed * dt)));
+      Object.assign(e, slideMove(grid, e, stepToward(e, steer ? steer(e) : player, e.speed * dt)));
     }
     // 서로 겹치지 않게 밀되, 밀려서 물·나무 칸에 들어가면 원래 자리로
     separate(walkers, GAME.zombie.radius * 2);

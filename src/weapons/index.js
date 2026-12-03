@@ -25,7 +25,7 @@ export function createWeapons(scene, models) {
   };
 
   // 귤: 가까운 적부터 하나씩. 귤이 적보다 많으면 앞의 적을 다시 노린다.
-  // 최고 레벨(귤 폭풍)에는 volley 개씩 아주 빠르게
+  // 최고 레벨(파치 미깡)에는 volley 개씩 아주 빠르게
   function throwTangerines({ pos, y, enemies, build }) {
     const cfg = weaponConfig("tangerine", build);
     const count = cfg.evolved ? cfg.volley : build.weapons.tangerine;
@@ -46,7 +46,7 @@ export function createWeapons(scene, models) {
     return true;
   }
 
-  // 당근: 바라보는 쪽으로 부채꼴, 꿰뚫기. 최고 레벨(당근 불꽃놀이)에는 사방으로
+  // 당근: 바라보는 쪽으로 부채꼴, 꿰뚫기. 최고 레벨(구좌 햇 홍당무)에는 사방으로
   function throwCarrots({ pos, y, facing, build }) {
     const cfg = weaponConfig("carrot", build);
     const dirs = cfg.evolved ? circleAngles(cfg.count, facing) : fanAngles(build.weapons.carrot, facing, cfg.spread);

@@ -33,6 +33,15 @@ export const GAME = {
     spawnSlowerWithBoss: 1.6, // 보스와 싸우는 동안은 좀비가 덜 나온다 (간격 × 1.6)
     bossRewardPicks: 1, // 보스를 잡으면 레벨업 카드를 몇 번 고르게 할지 (마지막 보스는 바로 승리)
   },
+  // 해녀 말풍선 (speech.js). 초 단위
+  speech: {
+    duration: 2.2, // 말풍선이 떠 있는 시간
+    gap: 3, // 말 사이 최소 간격 (보스 등장·승리는 무시하고 바로)
+    fightEvery: 14, // 적이 가까이 있을 때 싸움 말을 하는 간격
+    fightRange: 6, // 이 거리 안에 적이 있으면 싸우는 중
+    hurtEvery: 8, // 맞았을 때 말하는 간격
+    headHeight: 2.1, // 말풍선을 띄울 높이 (해녀 발 기준)
+  },
   // 점수 = 버틴 초 × perSecond + 좀비 × perKill + 보스 × perBoss
   camera: {
     portraitMaxZoom: 1.6, // 세로 화면에서 카메라를 최대 몇 배까지 물릴지
@@ -94,24 +103,40 @@ export const GAME = {
     // 귤: 빠르게 연달아 곧게 던진다. 가까운 적부터 한 개씩 (귤이 여럿이면 서로 다른 적을)
     tangerine: {
       interval: 0.7, damage: 9, speed: 15, range: 10, radius: 0.22, size: 0.3,
-      // 귤 폭풍: 아주 빠르게 쏘는 대신 한 알의 피해는 낮다. volley = 한 번에 던지는 수
+      // 파치 미깡: 아주 빠르게 쏘는 대신 한 알의 피해는 낮다. volley = 한 번에 던지는 수
       evolved: { interval: 0.1, damage: 4, volley: 3 },
     },
     // 문어: 해녀 둘레를 한 바퀴 휘둘러 닿는 적을 모두 친다. swing = 한 바퀴 도는 시간(눈에 잘 보이게 천천히),
     // reach = 해녀에서 문어까지, hit = 문어 둘레 맞는 범위
     octopus: {
       interval: 2.8, swing: 1.2, damage: 20, reach: 1.6, hit: 0.95, size: 0.75,
-      // 문어 회오리: 쉬지 않고 계속 돈다. lap = 한 바퀴 시간, rehit = 같은 적을 다시 칠 수 있을 때까지(초)
-      evolved: { count: 4, lap: 2.4, damage: 14, rehit: 0.6 },
+      // 파란고리문어: 쉬지 않고 계속 돈다. lap = 한 바퀴 시간, rehit = 같은 적을 다시 칠 수 있을 때까지(초)
+      // color = 최고 레벨에서 바뀌는 문어 몸 색 (파란색)
+      evolved: { color: 0x2f7be0, count: 4, lap: 2.4, damage: 14, rehit: 0.6 },
     },
     // 당근: 바라보는 쪽으로 곧게 날아가며 닿는 적을 모두 꿰뚫는다. 여럿이면 spread(라디안) 간격 부채꼴
     carrot: {
       interval: 2.2, damage: 24, speed: 12, range: 15, radius: 0.28, size: 0.8, spread: 0.22,
-      // 당근 불꽃놀이: 사방으로 count 개를 고르게 쏜다
+      // 구좌 햇 홍당무: 사방으로 count 개를 고르게 쏜다
       evolved: { count: 16 },
     },
   },
   // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),
   // 땅 격자 한 칸 크기, 장식 배치 씨앗(바꾸면 꽃밭·야자나무 자리가 바뀜)
   map: { radius: 36, shore: 27, beach: 6, cell: 0.5, seed: 2026 },
+  // 해안가 불턱 셋 (bulteok.js). 둥근 돌담에 입구는 한쪽(door: 각도, +z=남쪽이 0, 동쪽 π/2, 서쪽 -π/2)
+  bulteok: {
+    radius: 2.4, // 돌담 반지름
+    wall: 0.5, // 돌담 두께 (이만큼은 걸을 수 없다)
+    gap: 1.2, // 입구 너비 (각도)
+    around: 1.5, // 적이 담을 돌아갈 때 담에서 떨어지는 거리
+    passBy: 1.9, // 적이 입구에서 이만큼 가까우면 해녀에게 곧장
+    spots: [
+      { x: -15, z: -21.5, door: -Math.PI / 2 }, // 서쪽 불턱: 입구가 서쪽
+      { x: 0, z: -21.5, door: 0 }, // 가운데 불턱: 입구가 남쪽(풀밭 쪽)
+      { x: 15, z: -21.5, door: Math.PI / 2 }, // 동쪽 불턱: 입구가 동쪽
+    ],
+    // 모닥불에 구워지는 군고구마. first 초 뒤 처음, 먹으면 every 초 뒤 다시. 최대 체력의 ratio 만큼 회복
+    heal: { first: 10, every: 25, ratio: 0.5, pickup: 0.7, offset: 0.9 },
+  },
 };

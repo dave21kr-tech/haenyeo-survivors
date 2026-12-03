@@ -97,5 +97,5 @@ export function makeOctopus(size) {
     tentacles.push(leg);
   }
   g.scale.setScalar(size);
-  return { object: g, tentacles };
+  return { object: g, tentacles, skin }; // skin: 최고 레벨에서 색을 바꾸려고 (파란고리문어)
 }

@@ -5,6 +5,8 @@ import { createBossKit } from "./boss-kit.js";
 import { BRAND } from "./brand.js";
 import { createClams } from "./clams.js";
 import { GAME } from "./config.js";
+import { createBulteoks } from "./bulteok.js";
+import { insideHut, steerTarget } from "./bulteok-rules.js";
 import { createEnemies } from "./enemies.js";
 import { createEnemyShots } from "./enemy-shots.js";
 import { createBossPatterns } from "./boss-patterns.js";
@@ -14,12 +16,13 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, cameraZoom, clamp, findNearest, pinchZoom, wheelZoom } from "./logic.js";
+import { addXp, angleTo, cameraZoom, clamp, findNearest, pickPattern, pinchZoom, wheelZoom } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
 import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
+import { createSpeech } from "./speech.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
 
@@ -90,10 +93,13 @@ try {
 
 const map = createJejuMap(scene, assets);
 const { grid } = map;
+const bulteoks = createBulteoks(scene, grid, GAME.bulteok); // 돌담 칸을 막으므로 다른 것보다 먼저
+map.landmarks.push(...bulteoks.huts.map((h) => ({ kind: "bulteok", x: h.x, z: h.z, door: h.door, r: GAME.bulteok.radius })));
+const inHut = (p) => bulteoks.huts.some((h) => insideHut(h, p, GAME.bulteok));
 const player = createPlayer(scene, assets.haenyeo);
 const bossKits = GAME.bosses.map((cfg, i) => createBossKit(assets[`boss${i + 1}`], cfg));
 const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, createBossKit(assets[cfg.id], cfg)]));
-const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits);
+const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
 const enemyShots = createEnemyShots(scene);
 // 보스가 부하를 부를 때: 지금 스테이지 좀비 체력으로 보스 둘레에
 const summonMinion = (kind, at) => {
@@ -131,6 +137,8 @@ const state = {
   releaseIn: -1, // 던지기 동작 중 소라가 손을 떠날 때까지 남은 시간 (-1 = 없음)
   aim: null, // 던질 때 겨냥한 적
   hurtTimer: 0,
+  hurtTalkAt: -Infinity, // 맞았을 때 말풍선을 마지막으로 띄운 때 (너무 자주 말하지 않게)
+  fightTalkAt: 0, // 싸우는 중 말풍선을 마지막으로 띄운 때
   over: false,
   won: false,
 };
@@ -146,6 +154,21 @@ addEventListener("keydown", (e) => {
 });
 
 let toastTimer;
+
+// 해녀 머리 위 제주어 말풍선 (speech.js)
+const headPoint = new THREE.Vector3();
+const speech = createSpeech(
+  $("bubble"),
+  (x, y, z) => {
+    headPoint.set(x, y, z).project(camera);
+    if (headPoint.z > 1) return null; // 카메라 뒤
+    return { x: ((headPoint.x + 1) / 2) * innerWidth, y: ((1 - headPoint.y) / 2) * innerHeight };
+  },
+  GAME.speech,
+);
+let lastLine = null;
+// 같은 말이 연달아 나오지 않게 고른다 (보스 패턴 고르기와 같은 규칙)
+const line = (list) => (lastLine = pickPattern(list, lastLine));
 function toast(text) {
   $("toast").textContent = text;
   $("toast").hidden = false;
@@ -205,6 +228,7 @@ function applyHits(hits) {
 function bossDefeated() {
   state.boss = null;
   state.bossKills++;
+  speech.say(BRAND.lines.win, true);
   const next = afterBossDefeated(state.stage, GAME.stage.count);
   if (next.won) return endGame(true);
   state.stage = next.stage;
@@ -267,8 +291,27 @@ function spawn(dt) {
   if (!state.boss && state.stageTime >= GAME.stage.bossAt) {
     const index = state.stage - 1;
     state.boss = enemies.spawnBoss(state.pos, index);
-    if (state.boss) toast(BRAND.bossAppears(BRAND.bossNames[index]));
+    if (state.boss) {
+      toast(BRAND.bossAppears(BRAND.bossNames[index]));
+      speech.say(BRAND.lines.boss, true);
+    }
   }
+}
+
+// 불턱 군고구마: 체력이 덜 찼을 때만 먹고, 최대 체력의 ratio 만큼 회복
+function healAtBulteok(dt) {
+  const max = state.build.maxHp;
+  const eaten = bulteoks.update(dt, state.time, state.pos, state.hp < max);
+  if (eaten <= 0) return;
+  state.hp = Math.min(max, state.hp + max * GAME.bulteok.heal.ratio * eaten);
+  toast(BRAND.heal);
+}
+
+// 적이 가까이 있으면 가끔 싸움 말풍선
+function talkInFight() {
+  if (state.time - state.fightTalkAt < GAME.speech.fightEvery) return;
+  const near = enemies.alive().some((e) => Math.hypot(e.x - state.pos.x, e.z - state.pos.z) <= GAME.speech.fightRange);
+  if (near && speech.say(line(BRAND.lines.fight))) state.fightTalkAt = state.time;
 }
 
 function takeDamage(dt) {
@@ -279,6 +322,7 @@ function takeDamage(dt) {
   if (state.hurtTimer <= 0) {
     player.hurt();
     state.hurtTimer = GAME.player.hurtCooldown;
+    if (state.time - state.hurtTalkAt >= GAME.speech.hurtEvery && speech.say(line(BRAND.lines.hurt))) state.hurtTalkAt = state.time;
   }
   if (state.hp <= 0) endGame(false);
 }
@@ -297,7 +341,13 @@ renderer.setAnimationLoop(() => {
     movePlayer(dt);
     spawn(dt);
     autoThrow(dt);
-    enemies.update(dt, state.pos, (e) => enemyShots.fire(e, state.pos));
+    enemies.update(
+      dt,
+      state.pos,
+      (e) => enemyShots.fire(e, state.pos),
+      (e) => steerTarget(e, state.pos, bulteoks.huts, GAME.bulteok),
+    );
+    healAtBulteok(dt);
     const soraDamage = GAME.throw.damage * state.build.power;
     applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
     applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build }));
@@ -311,6 +361,8 @@ renderer.setAnimationLoop(() => {
       countdown: bossCountdown(state.stageTime, GAME.stage.bossAt),
     });
     minimap.draw({ pos: state.pos, facing: player.facing, enemies: enemies.alive(), boss: state.boss, time: state.time });
+    talkInFight();
+    speech.update(dt, { x: state.pos.x, y: state.y + GAME.speech.headHeight, z: state.pos.z });
   }
   if (!state.paused) player.update(dt);
 
