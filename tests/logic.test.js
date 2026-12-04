@@ -10,6 +10,7 @@ import {
   poopStats,
   nextSortie,
   blinkIndex,
+  urchinPhase,
   endingCamera,
   aimArc,
   arcPosition,
@@ -190,18 +191,19 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
     octopus: { icon: "🐙", name: "물꾸럭" },
     carrot: { icon: "🥕", name: "홍당무" },
     pig: { icon: "🐖", name: "흑돼지" },
+    urchin: { icon: "✴️", name: "구살" },
     power: { icon: "💪", name: "파워" },
     attackSpeed: { icon: "⚡", name: "공속" },
     moveSpeed: { icon: "👟", name: "이속" },
     size: { icon: "🔍", name: "크기" },
   };
   const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
-  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
+  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1, urchin: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
   const s = { hp: 42.3, maxHp: 120, level: 7, xp: 3, xpNext: 20, stage: 2, stageCount: 5, time: 75, kills: 30, score: 1500, countdown: 45, boss: null, build };
   const v = pauseView(s, labels, text, 5);
   assert.deepEqual(v.rows[0], ["체력", "43 / 120"]);
   assert.deepEqual(v.rows[3], ["보스까지", "00:45"]);
-  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"]]);
+  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"]]);
   assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
   assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
 });
@@ -236,4 +238,8 @@ test("nextSortie: 다음 방향은 지난번과 60도 이상 다르다", () => {
 
 test("blinkIndex: 조명이 every 초마다 번갈아 켜진다", () => {
   assert.deepEqual([0, 0.3, 0.36, 0.7, 1.06].map((t) => blinkIndex(t, 0.35, 2)), [0, 0, 1, 0, 1]);
+});
+
+test("urchinPhase: 날아가다 바닥에 박히고 fuse 초 뒤 터진다", () => {
+  assert.deepEqual([0, 0.59, 0.6, 2.09, 2.1, 3].map((t) => urchinPhase(t, 0.6, 1.5)), ["fly", "fly", "stuck", "stuck", "boom", "boom"]);
 });

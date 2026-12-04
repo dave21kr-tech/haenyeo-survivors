@@ -37,6 +37,12 @@ export function poopStats(pig, level, maxLevel) {
   return { ...pig.poop, damage: pig.poop.damage + pig.perLevel.damage * n, every: pig.poop.every + pig.perLevel.every * n };
 }
 
+// 던진 성게가 지금 어디쯤인가: 날아가는 중(fly) → 바닥에 박힘(stuck, fuse 초 동안) → 터짐(boom)
+export function urchinPhase(age, flight, fuse) {
+  if (age < flight) return "fly";
+  return age < flight + fuse ? "stuck" : "boom";
+}
+
 // 지금 켜질 조명 번호: every 초마다 0, 1, …, count-1 을 돌아가며
 export function blinkIndex(t, every, count) {
   return Math.floor(t / every) % count;

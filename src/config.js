@@ -123,6 +123,14 @@ export const GAME = {
       // 구좌 햇 홍당무: 사방으로 count 개를 고르게 쏜다
       evolved: { count: 16 },
     },
+    // 성게: 가까운 적 자리로 레벨 수만큼 포물선으로 던진다(throwSpeed, gravity). 바닥에 박혀 fuse 초 뒤 터지며
+    // 가시 spikes 개를 사방으로 고르게 쏜다. 가시는 spikeSpeed 로 spikeRange(m)까지, radius = 가시 맞는 범위
+    urchin: {
+      interval: 2.6, range: 9, throwSpeed: 10, gravity: 18, fuse: 1.5, size: 0.55,
+      spikes: 8, spikeSpeed: 10, spikeRange: 6, damage: 14, radius: 0.25,
+      // 왕구살: 한 번에 count 개, 가시 수 두 배, 가시가 적을 꿰뚫는다
+      evolved: { count: 5, spikes: 16, pierce: true, damage: 16 },
+    },
     // 흑돼지: 한 마리가 해녀 둘레 roam(m) 안을 이리저리 뛰어다니며 똥을 싼다. height = 돼지 키(m)
     // poop: every 초마다 한 번. 장판 반지름 radius(m), life 초 동안 남는다. 장판 위의 적은 slow 배로 느려지고
     //       tick 초마다 damage 피해 (장판이 겹쳐도 한 번만). max = 바닥에 남는 장판 수 한도

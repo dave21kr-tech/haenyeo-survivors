@@ -176,3 +176,47 @@ export function makeClubLights({ height, side, radius, colors, intensity }) {
   show(0);
   return { object: g, show };
 }
+
+const URCHIN_COLOR = 0x3d2050; // 보라성게 (짙은 보라)
+
+// 성게: 동그란 몸 + 사방으로 뻗은 가시. 가시는 공 위에 고르게 (피보나치 나선으로 자리 잡기)
+export function makeUrchin(size) {
+  const g = new THREE.Group();
+  g.name = "urchin"; // #debug 에서 찾아보기 쉽게
+  const skin = flat(URCHIN_COLOR);
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.35, 1), skin));
+  const geo = new THREE.ConeGeometry(0.05, 0.45, 4);
+  geo.translate(0, 0.45 / 2 + 0.28, 0); // 뿌리가 몸 겉에 오게
+  const up = new THREE.Vector3(0, 1, 0);
+  const count = 30;
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (2 * (i + 0.5)) / count;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * 2.39996; // 황금각
+    const m = new THREE.Mesh(geo, skin);
+    m.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+    g.add(m);
+  }
+  g.scale.setScalar(size);
+  return g;
+}
+
+// 성게 가시 투사체: 가늘고 긴 원뿔, 뾰족한 끝이 +z(날아가는 쪽)
+export function makeSpike(length) {
+  const geo = new THREE.ConeGeometry(0.06, 0.6, 5);
+  geo.rotateX(Math.PI / 2); // 원뿔 끝(+y)을 +z 로
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, flat(URCHIN_COLOR, { emissive: 0x3d1050 })));
+  g.scale.setScalar(length);
+  return g;
+}
+
+// 성게가 터질 때 바닥에 퍼지는 고리 (펑!). 쓰는 쪽에서 키우며 흐리게 한다
+export function makePop() {
+  const m = new THREE.Mesh(
+    new THREE.RingGeometry(0.6, 1, 24),
+    new THREE.MeshBasicMaterial({ color: 0xf2d6ff, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}

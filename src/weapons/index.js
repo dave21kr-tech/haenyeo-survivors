@@ -1,4 +1,4 @@
-// 레벨업으로 얻는 무기 넷(귤·문어·당근·흑돼지)을 한데 돌린다. 기본 공격 소라 던지기는 main.js 에 그대로 있다.
+// 레벨업으로 얻는 무기 다섯(귤·문어·당근·흑돼지·성게)을 한데 돌린다. 기본 공격 소라 던지기는 main.js 에 그대로 있다.
 // 무기가 최고 레벨(GAME.weaponMaxLevel)이 되면 config 의 evolved 값으로 공격 방식이 바뀐다.
 // 매 프레임 update(dt, ctx) 가 이번에 맞은 적 [{ enemy, damage, dir }] 를 돌려준다.
 import { GAME } from "../config.js";
@@ -7,6 +7,7 @@ import { createBullets } from "./bullets.js";
 import { makeCarrot, makeTangerine } from "./models.js";
 import { createOctopusWeapon } from "./octopus.js";
 import { createPigWeapon } from "./pig.js";
+import { createUrchinWeapon } from "./urchin.js";
 import { weaponConfig } from "./weapon-config.js";
 
 const CHEST = 0.85; // 날아가는 높이 (좀비 가슴께)
@@ -18,6 +19,7 @@ export function createWeapons(scene, models) {
   const bullets = createBullets(scene);
   const octopus = createOctopusWeapon(scene);
   const pig = createPigWeapon(scene, models.origami);
+  const urchin = createUrchinWeapon(scene, bullets); // 가시는 bullets 로 날린다
   const timers = { tangerine: 0.2, carrot: 0.4 };
 
   const shape = (template, size) => {
@@ -79,6 +81,7 @@ export function createWeapons(scene, models) {
       if (shoot(ctx)) timers[id] = weaponConfig(id, ctx.build).interval / ctx.build.attackSpeed;
       else timers[id] = 0;
     }
+    urchin.update(dt, ctx);
     return [...bullets.update(dt, ctx.enemies), ...octopus.update(dt, ctx), ...pig.update(dt, ctx)];
   }
 

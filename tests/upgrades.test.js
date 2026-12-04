@@ -18,7 +18,7 @@ test("첫 레벨업(무기 없음)은 무기만 서로 다른 3개, 오래 뽑�
   assert.deepEqual([...seen].sort(), [...WEAPONS].sort());
 });
 
-test("무기가 생긴 뒤에는 9개 중 서로 다른 3개를 고른다", () => {
+test("무기가 생긴 뒤에는 10개 중 서로 다른 3개를 고른다", () => {
   const build = applyChoice(newBuild(100), "octopus", STEP);
   const rand = seededRandom(7);
   const seen = new Set();
@@ -28,7 +28,7 @@ test("무기가 생긴 뒤에는 9개 중 서로 다른 3개를 고른다", () =
     assert.equal(new Set(picks).size, 3);
     picks.forEach((p) => seen.add(p));
   }
-  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 9개가 다 나온다
+  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 10개가 다 나온다
 });
 
 test("무기는 겹쳐 가질 수 있다", () => {
@@ -97,7 +97,7 @@ test("무기를 3종류 가지면 새 무기는 선택지에 안 나오고, 가�
   const rand = seededRandom(9);
   const seen = new Set();
   for (let i = 0; i < 300; i++) drawChoices(b, rand, 3, 5, 3).forEach((p) => seen.add(p));
-  assert.ok(!seen.has("pig"));
+  assert.ok(!seen.has("pig") && !seen.has("urchin"));
   assert.ok(seen.has("tangerine") && seen.has("octopus") && seen.has("carrot"));
   // 2종류만 가졌으면 새 무기도 나온다
   const two = applyChoice(applyChoice(newBuild(100), "tangerine", STEP), "octopus", STEP);
