@@ -1,7 +1,7 @@
 // 일시정지 상태창: 지금 해녀 상태(체력·레벨·스테이지·기록)와 무기·능력을 보여 주고, 계속하기 / 처음부터.
 // 보여 줄 글줄은 순수 함수 pauseView 가 만들고(테스트), 화면 그리기는 createPause 가 한다. 문구는 BRAND.pause.
 import { formatTime } from "./logic.js";
-import { WEAPONS } from "./upgrades.js";
+import { isRiding, WEAPONS } from "./upgrades.js";
 
 const STATS = ["power", "attackSpeed", "moveSpeed", "size"];
 
@@ -24,7 +24,10 @@ export function pauseView(s, labels, text, maxLevel) {
     const info = n >= maxLevel && labels[id].final ? { ...labels[id], ...labels[id].final } : labels[id];
     return [`${info.icon} ${info.name}`, n > 0 ? `Lv.${n} / ${maxLevel}` : text.none];
   });
-  const stats = STATS.map((id) => [`${labels[id].icon} ${labels[id].name}`, `+${Math.round((s.build[id] - 1) * 100)}%`]);
+  // 이동 속도를 끝까지 올렸으면 제주마로
+  const statInfo = (id) => (id === "moveSpeed" && isRiding(s.build) ? { ...labels[id], ...labels[id].final } : labels[id]);
+  const stats = STATS.map((id) => [`${statInfo(id).icon} ${statInfo(id).name}`, `+${Math.round((s.build[id] - 1) * 100)}%`]);
+  if (s.build.cat > 0) stats.push([`${labels.cat.icon} ${labels.cat.name}`, labels.cat.stat(s.build.cat)]);
   return { rows, weapons, stats };
 }
 

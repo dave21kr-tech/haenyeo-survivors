@@ -46,7 +46,7 @@ export const GAME = {
   camera: {
     portraitMaxZoom: 1.6, // 세로 화면에서 카메라를 최대 몇 배까지 물릴지
     view: 1.5, // 기본 시야 배율 (처음 7·7.5 거리의 몇 배로 물릴지)
-    wheel: { min: 0.7, max: 2, step: 0.1 }, // 마우스 휠·핀치로 바꾸는 배율 범위 (기본 시야에 곱한다)
+    wheel: { min: 0.3, max: 2, step: 0.1 }, // 마우스 휠·핀치로 바꾸는 배율 범위 (기본 시야에 곱한다. min 이 작을수록 가까이 — 머리 위 고양이가 보이게)
     maxHeight: 15, // 카메라가 해녀 위로 올라갈 수 있는 가장 높은 곳 (시야를 아무리 넓혀도 여기까지)
   },
   score: { perSecond: 10, perKill: 10, perBoss: 1000 },
@@ -95,7 +95,15 @@ export const GAME = {
   // 좀비가 떨어뜨리는 경험치 조개. 보스는 boss 개를 한꺼번에 떨어뜨린다
   clam: { magnet: 2.4, pickup: 0.55, pullSpeed: 9, boss: 12 },
   // 레벨업에서 한 번 고를 때 오르는 양 (power·moveSpeed·size·attackSpeed 는 배율에 더하는 값)
-  upgrade: { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 },
+  // cat = 길고양이가 채워 주는 초당 체력
+  // moveSpeed = 단계마다 오르는 양 (3단계는 제주마를 타서 50% 오른다)
+  upgrade: { power: 0.2, moveSpeed: [0.1, 0.1, 0.5], size: 0.2, maxHp: 20, attackSpeed: 0.15, cat: 1.5 },
+  // 길고양이(패시브): 해녀 머리 위에 올라타 함께 다닌다. height = 고양이 키(m),
+  // lift = 해녀 발에서 고양이 발까지 높이(m, 해녀 머리 꼭대기 1.28 보다 조금 낮게 해 머리에 폭 앉게)
+  cat: { height: 0.4, lift: 1.2 },
+  // 제주마(이동 속도 3단계): height = 말 키(m), seat = 해녀를 올리는 안장 높이(m),
+  // yaw = 모델 머리를 +z(앞)로 돌리는 각도, runSpeed = 달리는 동작 빠르기
+  horse: { height: 1.4, seat: 0.75, yaw: 0, runSpeed: 1 },
   // 무기 최고 레벨. 이 레벨이 되면 공격 방식이 바뀌고(evolved), 그 무기는 더 고를 수 없다
   weaponMaxLevel: 5,
   // 한 판에 가질 수 있는 무기 종류 수. 다 채우면 새 무기는 레벨업 선택지에 나오지 않는다 (가진 무기는 계속 올릴 수 있다)

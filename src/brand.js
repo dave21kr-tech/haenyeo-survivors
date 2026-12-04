@@ -124,11 +124,19 @@ export const BRAND = {
       final: { name: "흑도새기", desc: "척박한 제주 풍토에 적응해 동작이 빠르고 질병에 저항성력이 매우 강한 흑돼지예요." },
     },
     power: { icon: "💪", name: "무기 파워", desc: "모든 무기 피해 +20%" },
-    moveSpeed: { icon: "👟", name: "이동 속도", desc: "걸음이 10% 빨라져요" },
+    moveSpeed: {
+      icon: "👟", name: "이동 속도", desc: "걸음이 10% 빨라져요",
+      // 마지막(3단계): 제주마를 타고 50% 더 빨라진다
+      final: { icon: "🐎", name: "제주마", desc: "체구는 작지만 거친 성격으로 한 때 한민족의 군마였어요. 지금은 천연기념물로 지정되었어요." },
+    },
     size: { icon: "🔍", name: "투사체 크기", desc: "던지는 것·문어가 20% 커지고 맞히기 쉬워져요" },
     maxHp: { icon: "❤️", name: "최대 체력", desc: "최대 체력 +20, 그만큼 회복" },
+    // stat(rate) = 일시정지·결과 화면에 보이는 효과
+    cat: { icon: "🐈", name: "길고양이", desc: "길고양이가 해녀 머리 위에 올라타 체력을 조금씩 채워 줘요.", stat: (rate) => `초당 체력 +${rate}` },
     attackSpeed: { icon: "⚡", name: "공격 속도", desc: "모든 무기를 15% 더 자주 써요" },
   },
   // 무기 카드 아래 꼬리표: 새 무기 / Lv.1 → Lv.2 / 최종 강화
+  // 이동 속도 카드 꼬리표: Lv.0 → Lv.1 / 최종 강화
+  statTag: (level, max) => (level === max - 1 ? `최종 강화 · Lv.${max}` : `Lv.${level} → Lv.${level + 1}`),
   weaponTag: (level, max) => (level === 0 ? "새 무기" : level === max - 1 ? `최종 강화 · Lv.${max}` : `Lv.${level} → Lv.${level + 1}`),
 };

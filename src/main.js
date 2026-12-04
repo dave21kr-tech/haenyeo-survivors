@@ -17,11 +17,13 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
+import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
 import { createPlayer } from "./player.js";
+import { createCat } from "./cat.js";
+import { createHorse } from "./horse.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
-import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
+import { applyChoice, drawChoices, isFinalPick, isRiding, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSpeech } from "./speech.js";
 import { createPause, pauseView } from "./pause.js";
@@ -103,6 +105,8 @@ const bulteoks = createBulteoks(scene, grid, GAME.bulteok); // 돌담 칸을 막
 map.landmarks.push(...bulteoks.huts.map((h) => ({ kind: "bulteok", x: h.x, z: h.z, door: h.door, r: GAME.bulteok.radius })));
 const inHut = (p) => bulteoks.huts.some((h) => insideHut(h, p, GAME.bulteok));
 const player = createPlayer(scene, assets.haenyeo);
+const cat = createCat(scene, assets.cat, GAME.cat); // 길고양이 패시브를 고르면 나타난다
+const horse = createHorse(scene, assets.horse, GAME.horse); // 이동 속도 3단계면 타는 제주마
 const bossKits = GAME.bosses.map((cfg, i) => createBossKit(assets[`boss${i + 1}`], cfg));
 const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, createBossKit(assets[cfg.id], cfg)]));
 const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
@@ -219,6 +223,9 @@ function toast(text) {
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2000);
 }
 
+// 해녀 발 높이: 제주마를 탔으면 안장 위
+const seatY = () => state.y + (isRiding(state.build) ? GAME.horse.seat : 0);
+
 function movePlayer(dt) {
   const dir = input.direction();
   const moving = Math.hypot(dir.x, dir.z) > 0.05;
@@ -232,8 +239,11 @@ function movePlayer(dt) {
     player.turnTo(angleTo(state.pos, state.aim), dt); // 서 있을 땐 던질 적을 바라본다
   }
   state.y = heightAt(grid, state.pos.x, state.pos.z) ?? state.y;
-  player.setMoving(moving);
-  player.model.position.set(state.pos.x, state.y, state.pos.z);
+  // 제주마를 타면 말이 달리고 해녀는 안장 위에 가만히 서 있다
+  const riding = isRiding(state.build);
+  player.setMoving(moving && !riding);
+  player.model.position.set(state.pos.x, seatY(), state.pos.z);
+  horse.update(dt, riding, state.pos, state.y, player.facing, moving);
 }
 
 // 기본 자동 공격: 일정 간격으로 가장 가까운 적에게 소라를 던진다
@@ -295,7 +305,7 @@ function startEnding() {
   for (const e of enemies.alive()) enemies.hit(e, Infinity, angleTo(state.pos, e));
   enemyShots.clear();
   bossPatterns.update(0, null, state.pos); // 하던 패턴의 바닥 경고를 치운다
-  player.dance(state.y);
+  player.dance(seatY());
   document.body.classList.add("ending"); // 체력 막대·미니맵 등을 숨긴다 (style.css)
 }
 
@@ -423,6 +433,9 @@ renderer.setAnimationLoop(() => {
       (e) => steerTarget(e, state.pos, bulteoks.huts, GAME.bulteok),
     );
     healAtBulteok(dt);
+    // 길고양이: 머리 위에서 체력을 초당 build.cat 만큼 채운다
+    cat.update(dt, state.build.cat > 0, state.pos, seatY(), player.facing);
+    if (state.build.cat > 0) state.hp = regenHp(state.hp, state.build.maxHp, state.build.cat, dt);
     const soraDamage = GAME.throw.damage * state.build.power;
     applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
     applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build, blockShots: enemyShots.block }));

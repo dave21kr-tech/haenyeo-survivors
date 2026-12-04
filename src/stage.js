@@ -1,5 +1,6 @@
 // 스테이지·점수 규칙 (순수 함수). three.js 없이 `npm test` 로 확인한다.
 import { spawnInterval, zombieHp } from "./logic.js";
+import { isRiding } from "./upgrades.js";
 
 // 이번 스테이지에서 새로 나오는 좀비의 체력. 스테이지 안에서도 시간이 갈수록 조금씩 단단해진다
 export function stageZombieHp(stage, secondsInStage, zombieCfg, stageCfg) {
@@ -55,8 +56,11 @@ export function buildSummary(build, labels, baseHp, maxLevel = Infinity) {
   }
   for (const id of ["power", "moveSpeed", "size", "attackSpeed"]) {
     const up = Math.round((build[id] - 1) * 100);
-    if (up > 0) lines.push(`${labels[id].icon} ${labels[id].name} +${up}%`);
+    // 이동 속도를 끝까지 올렸으면 제주마로
+    const info = id === "moveSpeed" && isRiding(build) ? { ...labels[id], ...labels[id].final } : labels[id];
+    if (up > 0) lines.push(`${info.icon} ${info.name} +${up}%`);
   }
   if (build.maxHp > baseHp) lines.push(`${labels.maxHp.icon} ${labels.maxHp.name} ${build.maxHp}`);
+  if (build.cat > 0) lines.push(`${labels.cat.icon} ${labels.cat.name}`);
   return lines;
 }

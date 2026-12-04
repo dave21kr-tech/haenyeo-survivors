@@ -107,6 +107,11 @@ export function galchiCounts(cfg, level) {
   return { chain: cfg.chains[i], count: cfg.counts[i] };
 }
 
+// 시간이 지나며 체력이 rate(초당)만큼 차오른다. max 를 넘지 않는다 (길고양이)
+export function regenHp(hp, max, rate, dt) {
+  return Math.min(max, hp + rate * dt);
+}
+
 // 지금 켜질 조명 번호: every 초마다 0, 1, …, count-1 을 돌아가며
 export function blinkIndex(t, every, count) {
   return Math.floor(t / every) % count;

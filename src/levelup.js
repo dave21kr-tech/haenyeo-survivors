@@ -2,7 +2,7 @@
 // 마우스·터치로 누르거나 1·2·3 키로 고른다.
 import { BRAND } from "./brand.js";
 import { GAME } from "./config.js";
-import { isFinalPick, WEAPONS } from "./upgrades.js";
+import { isFinalPick, MOVE_MAX, WEAPONS } from "./upgrades.js";
 
 export function createLevelUp(root) {
   const cards = root.querySelector("#levelup-cards");
@@ -10,12 +10,13 @@ export function createLevelUp(root) {
   root.querySelector("#levelup-hint").textContent = BRAND.levelUpHint;
 
   function card(id, n, build) {
-    // 고르면 최고 레벨이 되는 무기는 바뀐 공격 방식을 보여 주고 카드를 빛나게 한다
+    // 고르면 최고 레벨이 되는 무기(와 제주마)는 바뀐 공격 방식을 보여 주고 카드를 빛나게 한다
     const final = isFinalPick(build, id, GAME.weaponMaxLevel);
     const info = final ? { ...BRAND.choices[id], ...BRAND.choices[id].final } : BRAND.choices[id];
     const b = document.createElement("button");
     b.className = final ? "card final" : "card";
-    const tag = WEAPONS.includes(id) ? `<span class="tag">${BRAND.weaponTag(build.weapons[id], GAME.weaponMaxLevel)}</span>` : "";
+    const tagText = WEAPONS.includes(id) ? BRAND.weaponTag(build.weapons[id], GAME.weaponMaxLevel) : id === "moveSpeed" ? BRAND.statTag(build.moveLevel, MOVE_MAX) : "";
+    const tag = tagText ? `<span class="tag">${tagText}</span>` : "";
     b.innerHTML = `<span class="key">${n}</span><span class="icon">${info.icon}</span><strong>${info.name}</strong><small>${info.desc}</small>${tag}`;
     return b;
   }

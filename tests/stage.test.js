@@ -7,7 +7,7 @@ import { applyChoice, newBuild } from "../src/upgrades.js";
 const ZOMBIE = { hp: 30, hpPerMinute: 20 };
 const STAGE = { zombieHpPerStage: 0.3, spawnFasterPerStage: 0.08, spawnSlowerWithBoss: 1.6 };
 const SPAWN = { startInterval: 1.2, minInterval: 0.35, rampPerSecond: 0.005 };
-const STEP = { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 };
+const STEP = { power: 0.2, moveSpeed: [0.1, 0.1, 0.5], size: 0.2, maxHp: 20, attackSpeed: 0.15, cat: 1.5 };
 
 test("좀비 체력은 스테이지마다 조금씩 오른다", () => {
   assert.equal(stageZombieHp(1, 0, ZOMBIE, STAGE), 30);

@@ -17,6 +17,7 @@ import {
   nextChainTarget,
   zigzagPoint,
   galchiCounts,
+  regenHp,
   endingCamera,
   aimArc,
   arcPosition,
@@ -202,7 +203,7 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
     galchi: { icon: "🐟", name: "갈치" },
     power: { icon: "💪", name: "파워" },
     attackSpeed: { icon: "⚡", name: "공속" },
-    moveSpeed: { icon: "👟", name: "이속" },
+    moveSpeed: { icon: "👟", name: "이속", final: { icon: "🐎", name: "제주마" } },
     size: { icon: "🔍", name: "크기" },
   };
   const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
@@ -214,6 +215,10 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
   assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"], ["🗿 돌하르방", "없음"], ["🐟 갈치", "없음"]]);
   assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
   assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
+  assert.deepEqual(v.stats[2], ["👟 이속", "+10%"]);
+  // 이동 속도를 끝까지 올리면 제주마로 보인다
+  const riding = pauseView({ ...s, build: { ...build, moveSpeed: 1.5, moveLevel: 3 } }, labels, text, 5);
+  assert.deepEqual(riding.stats[2], ["🐎 제주마", "+50%"]);
 });
 
 test("wanderPoint: 흑돼지가 뛰어갈 곳은 해녀 둘레 roam 의 0.35~1 안", () => {
@@ -302,4 +307,23 @@ test("galchiCounts: 레벨마다 연쇄 3→4→5→5(둘), 최고 레벨은 evo
     { chain: 3, count: 1 }, { chain: 4, count: 1 }, { chain: 5, count: 1 }, { chain: 5, count: 2 },
   ]);
   assert.deepEqual(galchiCounts({ ...base, evolved: true, chain: 8, count: 3 }, 5), { chain: 8, count: 3 });
+});
+
+test("regenHp: 초당 rate 만큼 차오르고 최대 체력을 넘지 않는다", () => {
+  assert.equal(regenHp(50, 100, 1.5, 2), 53);
+  assert.equal(regenHp(99.5, 100, 1.5, 1), 100);
+});
+
+test("pauseView: 길고양이를 가졌으면 능력 줄에 회복량이 나온다", () => {
+  const labels = {
+    tangerine: { icon: "a", name: "a" }, octopus: { icon: "b", name: "b" }, carrot: { icon: "c", name: "c" },
+    pig: { icon: "d", name: "d" }, urchin: { icon: "e", name: "e" }, hareubang: { icon: "f", name: "f" }, galchi: { icon: "g", name: "g" },
+    power: { icon: "p", name: "p" }, attackSpeed: { icon: "s", name: "s" }, moveSpeed: { icon: "m", name: "m" }, size: { icon: "z", name: "z" },
+    cat: { icon: "🐈", name: "길고양이", stat: (r) => `초당 체력 +${r}` },
+  };
+  const weapons = { tangerine: 0, octopus: 0, carrot: 0, pig: 0, urchin: 0, hareubang: 0, galchi: 0 };
+  const s = { hp: 1, maxHp: 1, level: 1, xp: 0, xpNext: 1, stage: 1, stageCount: 5, time: 0, kills: 0, score: 0, countdown: 0, boss: null,
+    build: { weapons, power: 1, attackSpeed: 1, moveSpeed: 1, size: 1, cat: 1.5 } };
+  const v = pauseView(s, labels, { none: "-" }, 5);
+  assert.deepEqual(v.stats.at(-1), ["🐈 길고양이", "초당 체력 +1.5"]);
 });

@@ -2,10 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cameraZoom, circleAngles, fanAngles, minimapView, nearestN, toMinimap } from "../src/logic.js";
-import { ALL_CHOICES, applyChoice, drawChoices, isFinalPick, isMaxed, newBuild, WEAPONS } from "../src/upgrades.js";
+import { ALL_CHOICES, applyChoice, drawChoices, isFinalPick, isMaxed, isRiding, MOVE_MAX, newBuild, WEAPONS } from "../src/upgrades.js";
 import { seededRandom } from "../src/logic.js";
 
-const STEP = { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 };
+const STEP = { power: 0.2, moveSpeed: [0.1, 0.1, 0.5], size: 0.2, maxHp: 20, attackSpeed: 0.15, cat: 1.5 };
 
 test("첫 레벨업(무기 없음)은 무기만 서로 다른 3개, 오래 뽑으면 네 무기가 다 나온다", () => {
   const rand = seededRandom(3);
@@ -18,7 +18,7 @@ test("첫 레벨업(무기 없음)은 무기만 서로 다른 3개, 오래 뽑�
   assert.deepEqual([...seen].sort(), [...WEAPONS].sort());
 });
 
-test("무기가 생긴 뒤에는 12개 중 서로 다른 3개를 고른다", () => {
+test("무기가 생긴 뒤에는 13개 중 서로 다른 3개를 고른다", () => {
   const build = applyChoice(newBuild(100), "octopus", STEP);
   const rand = seededRandom(7);
   const seen = new Set();
@@ -28,7 +28,7 @@ test("무기가 생긴 뒤에는 12개 중 서로 다른 3개를 고른다", () 
     assert.equal(new Set(picks).size, 3);
     picks.forEach((p) => seen.add(p));
   }
-  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 12개가 다 나온다
+  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 13개가 다 나온다
 });
 
 test("무기는 겹쳐 가질 수 있다", () => {
@@ -104,4 +104,33 @@ test("무기를 3종류 가지면 새 무기는 선택지에 안 나오고, 가�
   const seen2 = new Set();
   for (let i = 0; i < 300; i++) drawChoices(two, rand, 3, 5, 3).forEach((p) => seen2.add(p));
   assert.ok(seen2.has("pig") && seen2.has("carrot"));
+});
+
+test("길고양이: 고르면 초당 회복량이 생기고, 그 뒤로는 선택지에 안 나온다", () => {
+  let b = applyChoice(newBuild(100), "tangerine", STEP);
+  assert.equal(b.cat, 0);
+  const rand = seededRandom(4);
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) drawChoices(b, rand, 3, 5, 3).forEach((p) => seen.add(p));
+  assert.ok(seen.has("cat"));
+  b = applyChoice(b, "cat", STEP);
+  assert.equal(b.cat, 1.5);
+  for (let i = 0; i < 300; i++) assert.ok(!drawChoices(b, rand, 3, 5, 3).includes("cat"));
+});
+
+test("이동 속도: 10% → 10% → 50% 로 세 번만 오르고, 마지막에는 제주마를 탄다", () => {
+  let b = { ...newBuild(100), weapons: { ...newBuild(100).weapons, tangerine: 1 } };
+  assert.equal(STEP.moveSpeed.length, MOVE_MAX); // 단계 수와 오르는 양 개수가 맞아야 한다
+  assert.equal(isFinalPick(b, "moveSpeed", 5), false);
+  b = applyChoice(b, "moveSpeed", STEP);
+  b = applyChoice(b, "moveSpeed", STEP);
+  assert.ok(Math.abs(b.moveSpeed - 1.2) < 1e-9);
+  assert.equal(isRiding(b), false);
+  assert.equal(isFinalPick(b, "moveSpeed", 5), true); // 다음이 마지막이라 카드가 빛난다
+  b = applyChoice(b, "moveSpeed", STEP);
+  assert.ok(Math.abs(b.moveSpeed - 1.7) < 1e-9);
+  assert.equal(isRiding(b), true);
+  assert.equal(isMaxed(b, "moveSpeed", 5), true);
+  assert.equal(applyChoice(b, "moveSpeed", STEP), b); // 더 골라도 그대로
+  for (let i = 0; i < 50; i++) assert.ok(!drawChoices(b, Math.random, 3, 5).includes("moveSpeed"));
 });

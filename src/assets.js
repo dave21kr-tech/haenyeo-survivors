@@ -21,6 +21,8 @@ export const ASSET_FILES = {
   nature: "/public/models/low_poly_nature.glb", // 바위·덤불 조각을 이름으로 떼어 쓴다
   fruits: "/public/models/low-poly_stylized_fruits_collection.glb", // 귤 무기 (Orange 조각)
   veges: "/public/models/low-poly_veges.glb", // 당근 무기 (pSphere2 조각)
+  horse: "/public/models/horse_run.glb", // 제주마 (이동 속도 3단계에 타는 말)
+  cat: "/public/models/famous_standing_cat_xd.glb", // 길고양이 패시브 (따라다니는 고양이)
   origami: "/public/models/origami_animals_pack.glb", // 흑돼지 무기 (Cube 조각 = 분홍 돼지를 검게 칠해 쓴다)
 };
 
