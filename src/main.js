@@ -358,7 +358,7 @@ async function openLevelUp() {
     state.hp += state.build.maxHp - before; // 최대 체력이 늘면 그만큼 채워 준다
     state.pendingLevels--;
     const info = BRAND.choices[id];
-    toast(`${info.icon} ${final ? info.final.name : info.name}!`);
+    toast(`${info.icon} ${final && info.final ? info.final.name : info.name}!`);
   }
   state.paused = false;
   clock.getDelta(); // 고르는 동안 흐른 시간을 다음 프레임에 몰아 넣지 않게
