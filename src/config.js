@@ -135,7 +135,7 @@ export const GAME = {
     // stay 초 서 있다가 sink 초 동안 들어간다. height = 돌하르방 키(m)
     hareubang: {
       interval: 3.2, range: 8, rise: 0.25, stay: 0.6, sink: 0.45, height: 1.6, radius: 1.5, damage: 24,
-      // 돌하르방 메테오: 키 height 의 돌하르방 count 개가 drop(m) 높이에서 fall 초 동안 떨어진다.
+      // 돌하르방의 분노: 키 height 의 돌하르방 count 개가 drop(m) 높이에서 fall 초 동안 떨어진다.
       // range 안에서 적이 가장 많이 몰린 곳(radius 안의 적 수 기준)에 떨어지고,
       // 땅에 닿으면 충격파가 wave 초 동안 radius 까지 퍼지며 지나가는 적을 친다
       evolved: { count: 1, range: 10, height: 3.2, drop: 14, fall: 0.75, wave: 0.55, radius: 6, damage: 40, stay: 0.8, sink: 0.6 },

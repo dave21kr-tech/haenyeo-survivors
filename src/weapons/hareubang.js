@@ -1,6 +1,6 @@
 // 돌하르방 무기: 가까운 적 자리에서 돌하르방이 땅밑에서 솟아오르며 둘레(radius)의 적을 모두 친다.
 // 레벨 수만큼 한 번에 솟는다 (가까운 적 자리부터). 잠깐 서 있다가 다시 땅으로 들어간다.
-// 최고 레벨(돌하르방 메테오)에는 커다란 돌하르방 하나가 적이 가장 몰린 곳으로 불꼬리를 달고 하늘에서 떨어지고,
+// 최고 레벨(돌하르방의 분노)에는 커다란 돌하르방 하나가 적이 가장 몰린 곳으로 불꼬리를 달고 하늘에서 떨어지고,
 // 땅에 닿는 순간 충격파 고리가 퍼지며 고리가 지나가는 적을 친다. 떨어질 자리에는 그림자가 미리 진다.
 import { crowdCenter, hareubangY, meteorY, nearestN } from "../logic.js";
 import { makeFlame, makeHareubang, makePop, makeShadowDisc } from "./models.js";
