@@ -115,7 +115,7 @@ const summonMinion = (kind, at) => {
 };
 const bossPatterns = createBossPatterns(scene, grid, enemyShots, summonMinion);
 const soras = createProjectiles(scene, grid); // 기본 공격 소라
-const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근·흑돼지·성게
+const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근·흑돼지·성게·돌하르방
 const clams = createClams(scene); // 경험치 조개
 const fireworks = createFireworks(scene, GAME.ending.fireworks); // 엔딩 폭죽
 const levelUp = createLevelUp($("levelup"));

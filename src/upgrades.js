@@ -1,13 +1,13 @@
 // 레벨업 선택지 규칙 (순수 함수). 화면·three.js 없이 테스트한다.
 // "빌드" = 해녀가 지금 가진 무기 수와 능력 배율을 담은 값. 고를 때마다 새 빌드를 만든다.
 
-export const WEAPONS = ["tangerine", "octopus", "carrot", "pig", "urchin"];
+export const WEAPONS = ["tangerine", "octopus", "carrot", "pig", "urchin", "hareubang"];
 export const STAT_UPS = ["power", "moveSpeed", "size", "maxHp", "attackSpeed"];
 export const ALL_CHOICES = [...STAT_UPS, ...WEAPONS];
 
 export function newBuild(maxHp) {
   return {
-    weapons: { tangerine: 0, octopus: 0, carrot: 0, pig: 0, urchin: 0 }, // 같은 무기를 여러 번 고르면 수가 늘어난다
+    weapons: { tangerine: 0, octopus: 0, carrot: 0, pig: 0, urchin: 0, hareubang: 0 }, // 같은 무기를 여러 번 고르면 수가 늘어난다
     power: 1, // 모든 무기 피해 배율
     moveSpeed: 1,
     size: 1, // 투사체·문어 크기와 맞는 범위 배율

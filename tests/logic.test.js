@@ -11,6 +11,9 @@ import {
   nextSortie,
   blinkIndex,
   urchinPhase,
+  hareubangY,
+  meteorY,
+  crowdCenter,
   endingCamera,
   aimArc,
   arcPosition,
@@ -192,18 +195,19 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
     carrot: { icon: "🥕", name: "홍당무" },
     pig: { icon: "🐖", name: "흑돼지" },
     urchin: { icon: "✴️", name: "구살" },
+    hareubang: { icon: "🗿", name: "돌하르방" },
     power: { icon: "💪", name: "파워" },
     attackSpeed: { icon: "⚡", name: "공속" },
     moveSpeed: { icon: "👟", name: "이속" },
     size: { icon: "🔍", name: "크기" },
   };
   const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
-  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1, urchin: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
+  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1, urchin: 0, hareubang: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
   const s = { hp: 42.3, maxHp: 120, level: 7, xp: 3, xpNext: 20, stage: 2, stageCount: 5, time: 75, kills: 30, score: 1500, countdown: 45, boss: null, build };
   const v = pauseView(s, labels, text, 5);
   assert.deepEqual(v.rows[0], ["체력", "43 / 120"]);
   assert.deepEqual(v.rows[3], ["보스까지", "00:45"]);
-  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"]]);
+  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"], ["🗿 돌하르방", "없음"]]);
   assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
   assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
 });
@@ -242,4 +246,31 @@ test("blinkIndex: 조명이 every 초마다 번갈아 켜진다", () => {
 
 test("urchinPhase: 날아가다 바닥에 박히고 fuse 초 뒤 터진다", () => {
   assert.deepEqual([0, 0.59, 0.6, 2.09, 2.1, 3].map((t) => urchinPhase(t, 0.6, 1.5)), ["fly", "fly", "stuck", "stuck", "boom", "boom"]);
+});
+
+test("hareubangY: 땅속에서 솟아 서 있다가 들어가고, 끝나면 null", () => {
+  const cfg = { rise: 0.2, stay: 0.5, sink: 0.4, height: 2 };
+  assert.equal(hareubangY(0, cfg), -2);
+  assert.ok(hareubangY(0.1, cfg) > -1); // 처음이 빠르다: 시간 절반에 절반보다 많이 올라왔다
+  assert.equal(hareubangY(0.3, cfg), 0);
+  assert.ok(Math.abs(hareubangY(0.9, cfg) + 1) < 1e-9); // 들어가는 중간
+  assert.equal(hareubangY(1.2, cfg), null);
+  assert.equal(hareubangY(0, { ...cfg, rise: 0 }), 0); // 메테오는 떨어진 뒤 바로 서 있다
+});
+
+test("meteorY: 높은 데서 점점 빠르게 떨어져 땅(0)에 닿는다", () => {
+  assert.equal(meteorY(0, 1, 10), 10);
+  assert.ok(meteorY(0.5, 1, 10) > 5); // 처음엔 느리게
+  assert.equal(meteorY(1, 1, 10), 0);
+  assert.equal(meteorY(2, 1, 10), 0);
+});
+
+test("crowdCenter: 가까운 한 마리보다 멀어도 몰려 있는 무리 한가운데를 고른다", () => {
+  const from = { x: 0, z: 0 };
+  const lone = { x: 1, z: 0, y: 0 };
+  const pack = [{ x: 6, z: 0 }, { x: 7, z: 0 }, { x: 6.5, z: 1 }].map((p) => ({ ...p, y: 0 }));
+  const c = crowdCenter(from, [lone, ...pack], 10, 2);
+  assert.ok(Math.abs(c.x - 6.5) < 1e-9 && Math.abs(c.z - 1 / 3) < 1e-9);
+  assert.equal(crowdCenter(from, [{ x: 20, z: 0 }], 10, 2), null); // 너무 멀면 없음
+  assert.deepEqual(crowdCenter(from, [lone, { x: 5, z: 5, y: 0 }], 10, 2), { x: 1, z: 0, y: 0 }); // 같으면 가까운 쪽
 });

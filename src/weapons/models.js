@@ -211,11 +211,41 @@ export function makeSpike(length) {
   return g;
 }
 
-// 성게가 터질 때 바닥에 퍼지는 고리 (펑!). 쓰는 쪽에서 키우며 흐리게 한다
-export function makePop() {
+// 바닥에 퍼지는 고리 (성게 펑!, 돌하르방 흙먼지·충격파). 반지름 1, 쓰는 쪽에서 키우며 흐리게 한다
+// inner = 안쪽 구멍 크기 (0~1, 작을수록 두툼한 고리)
+export function makePop(color = 0xf2d6ff, inner = 0.6) {
   const m = new THREE.Mesh(
-    new THREE.RingGeometry(0.6, 1, 24),
-    new THREE.MeshBasicMaterial({ color: 0xf2d6ff, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(inner, 1, 32),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
+// 돌하르방: 맵에 서 있는 것과 같은 모델. 바닥 가운데가 원점, 키 height, 얼굴이 +z
+export function makeHareubang(gltf, height) {
+  const piece = pieceFrom(gltf, null, height);
+  const frame = new THREE.Group();
+  frame.name = "hareubang-weapon"; // #debug 에서 찾아보기 쉽게
+  frame.add(piece);
+  return frame;
+}
+
+// 메테오 꼬리불: 아래가 넓고 위로 뾰족한 주황 불길 (떨어지는 돌하르방 위에 붙인다). 키 1 기준
+export function makeFlame() {
+  const geo = new THREE.ConeGeometry(0.45, 1, 12, 1, true);
+  geo.translate(0, 0.5, 0);
+  return new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
+  );
+}
+
+// 떨어질 자리 표시: 바닥의 검은 그림자 원 (반지름 1)
+export function makeShadowDisc() {
+  const m = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 28),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }),
   );
   m.rotation.x = -Math.PI / 2;
   return m;

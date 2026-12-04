@@ -43,6 +43,41 @@ export function urchinPhase(age, flight, fuse) {
   return age < flight + fuse ? "stuck" : "boom";
 }
 
+// 돌하르방이 바닥에서 얼마나 위·아래에 있나 (0 = 다 올라옴, -height = 땅속). 끝났으면 null.
+// rise 초 동안 빠르게 솟았다가(처음이 빠르게) stay 초 서 있고 sink 초 동안 천천히 들어간다
+export function hareubangY(t, { rise, stay, sink, height }) {
+  if (t < rise) {
+    const k = t / rise;
+    return -height * (1 - k) * (1 - k);
+  }
+  const after = t - rise;
+  if (after < stay) return 0;
+  if (after < stay + sink) return (-height * (after - stay)) / sink;
+  return null;
+}
+
+// 적이 가장 많이 몰린 곳: from 에서 range 안의 적마다 둘레 radius 안의 적 수를 세어 가장 많은 무리를 고르고
+// (같으면 from 에 가까운 쪽), 그 무리의 가운데 자리를 돌려준다. range 안에 적이 없으면 null
+export function crowdCenter(from, enemies, range, radius) {
+  const near = enemies.filter((e) => distance(from, e) <= range);
+  let best = null;
+  for (const e of near) {
+    const group = near.filter((o) => distance(e, o) <= radius);
+    const d = distance(from, e);
+    if (!best || group.length > best.group.length || (group.length === best.group.length && d < best.d)) best = { e, group, d };
+  }
+  if (!best) return null;
+  const n = best.group.length;
+  const sum = best.group.reduce((s, o) => ({ x: s.x + o.x, z: s.z + o.z }), { x: 0, z: 0 });
+  return { x: sum.x / n, z: sum.z / n, y: best.e.y };
+}
+
+// 메테오 돌하르방의 높이: drop 에서 fall 초 동안 점점 빠르게 떨어져 0 에 닿는다
+export function meteorY(t, fall, drop) {
+  const k = Math.min(1, t / fall);
+  return drop * (1 - k * k);
+}
+
 // 지금 켜질 조명 번호: every 초마다 0, 1, …, count-1 을 돌아가며
 export function blinkIndex(t, every, count) {
   return Math.floor(t / every) % count;
