@@ -54,3 +54,17 @@ test("POST: 다듬은 기록을 넣고 등수를 돌려준다, 틀린 기록은 
   assert.equal(bad.status, 400);
   assert.equal(calls.length, 2); // 틀린 기록은 Supabase 에 보내지 않는다
 });
+
+test("실패하면 Supabase 상태 번호·코드를 붙여 알려 준다", async () => {
+  fakeSupabase([Response.json({ code: "PGRST205", message: "표 없음" }, { status: 404 })]);
+  const res = await GET();
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).error, /Supabase 404 PGRST205/);
+});
+
+test("주소 끝에 /rest/v1/ 를 붙여 넣어도 같은 주소로 묻는다", async () => {
+  const calls = fakeSupabase([Response.json([])]);
+  process.env.SUPABASE_URL = " https://example.supabase.co/rest/v1/ ";
+  await GET();
+  assert.match(calls[0].url, /^https:\/\/example\.supabase\.co\/rest\/v1\/rankings\?/);
+});

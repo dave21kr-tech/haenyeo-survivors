@@ -17,8 +17,9 @@ const json = (data, status = 200) => Response.json(data, { status, headers: CORS
 
 // Supabase 주소·키. 없으면 null (아직 연결 전)
 function supabase() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // 주소 끝에 /rest/v1 이나 / 를 붙여 넣어도 되게 떼어 낸다 (아래에서 다시 붙인다). 키 앞뒤 빈칸도 뗀다
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
   // 새 비밀 키(sb_secret_...)는 apikey 머리말만, 예전 service_role 키(JWT)는 Authorization 에도 함께 넣는다
   const headers = key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
@@ -34,6 +35,14 @@ async function ask(url, init) {
   }
 }
 
+// 실패했을 때 원인을 알 수 있게 Supabase 의 상태 번호와 오류 코드만 붙인다 (키·내용은 담지 않는다)
+// 예: 401 = 키가 틀림, 404 PGRST205 = rankings 표가 없음, 연결 안 됨 = 주소가 틀림
+async function why(res) {
+  if (!res) return "(Supabase 연결 안 됨)";
+  const code = await res.json().then((b) => b?.code ?? "").catch(() => "");
+  return `(Supabase ${res.status}${code ? ` ${code}` : ""})`;
+}
+
 export function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS });
 }
@@ -42,7 +51,7 @@ export async function GET() {
   const db = supabase();
   if (!db) return json({ error: "랭킹 서버가 아직 준비되지 않았어요" }, 503);
   const res = await ask(`${db.rest}?select=${COLUMNS}&order=score.desc,id.asc&limit=${RANKING_LIMIT}`, { headers: db.headers });
-  if (!res?.ok) return json({ error: "랭킹을 불러오지 못했어요" }, 502);
+  if (!res?.ok) return json({ error: `랭킹을 불러오지 못했어요 ${await why(res)}` }, 502);
   return json({ rows: await res.json() });
 }
 
@@ -63,7 +72,7 @@ export async function POST(request) {
     headers: { ...db.headers, "Content-Type": "application/json", Prefer: "return=representation" },
     body: JSON.stringify(checked.entry),
   });
-  if (!saved?.ok) return json({ error: "랭킹에 등록하지 못했어요" }, 502);
+  if (!saved?.ok) return json({ error: `랭킹에 등록하지 못했어요 ${await why(saved)}` }, 502);
   const [row] = await saved.json();
 
   // 몇 등인가 = 나보다 앞선 기록 수 + 1. 점수가 같으면 먼저 등록한 사람이 앞 (랭킹 목록 순서와 같게)
