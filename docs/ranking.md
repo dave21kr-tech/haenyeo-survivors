@@ -33,7 +33,13 @@ create table public.rankings (
 alter table public.rankings enable row level security;
 
 create index rankings_score_idx on public.rankings (score desc, id);
+
+-- 새 표에 서버용 권한이 자동으로 붙지 않는 프로젝트가 있다 (없으면 "Supabase 403 42501")
+grant select, insert on table public.rankings to service_role;
 ```
+
+- 주소(`SUPABASE_URL`)는 `https://xxxx.supabase.co` 까지만. 끝에 `/rest/v1` 을 붙여도 서버가 떼어 내지만 붙이지 않는 게 좋다.
+- 연결이 안 되면 랭킹 화면에 원인이 함께 나온다: `(Supabase 401)` 키가 틀림, `(Supabase 403 42501)` 위 grant 를 안 함, `(Supabase 404 PGRST205)` 표가 없음.
 
 3. Project Settings › API 에서 두 값을 찾는다.
    - Project URL → `SUPABASE_URL`
