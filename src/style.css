@@ -760,3 +760,157 @@ body.ending #pause-button {
     height: 40px;
   }
 }
+
+/* 결과 화면: 이름 적고 랭킹 등록 */
+#rank-form {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#rank-form[hidden] {
+  display: none;
+}
+#rank-name {
+  width: 150px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+}
+#rank-msg {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 14px;
+}
+#rank-msg.error {
+  color: #ffb4a8;
+}
+#result #rank-open {
+  background: #fff;
+  color: var(--ink);
+}
+#result.won #rank-form {
+  justify-content: start;
+}
+
+/* 랭킹 화면 */
+#ranking {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(31, 52, 64, 0.6);
+}
+#ranking[hidden] {
+  display: none;
+}
+.ranking-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  width: min(100%, 480px);
+  max-height: calc(100vh - 32px);
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  background: #fff8e6;
+  color: var(--ink);
+}
+.ranking-panel h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 22px;
+}
+#ranking-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+#ranking-list li {
+  display: grid;
+  /* 등수 · 이름 · 점수 · 스테이지 · 시간 */
+  grid-template-columns: 2.2em 1fr auto auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(31, 52, 64, 0.06);
+  font-size: 14px;
+}
+#ranking-list li span:first-child {
+  font-weight: bold;
+  text-align: center;
+}
+#ranking-list li span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ranking-list li span:nth-child(3) {
+  font-weight: bold;
+}
+#ranking-list li:nth-child(1) {
+  background: rgba(255, 200, 61, 0.45);
+}
+#ranking-list li:nth-child(2) {
+  background: rgba(200, 200, 210, 0.45);
+}
+#ranking-list li:nth-child(3) {
+  background: rgba(214, 150, 90, 0.35);
+}
+#ranking-list li.me {
+  outline: 3px solid var(--accent);
+}
+#ranking-status {
+  margin: 0;
+  text-align: center;
+  opacity: 0.8;
+}
+#ranking-status:empty {
+  display: none;
+}
+#ranking-close {
+  justify-self: center;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  /* 좁은 화면: 시간 칸은 빼고 */
+  #ranking-list li {
+    grid-template-columns: 2em 1fr auto auto;
+    font-size: 13px;
+  }
+  #ranking-list li span:nth-child(5) {
+    display: none;
+  }
+}
+/* 결과 화면이 떠 있으면 일시정지 버튼은 필요 없다 */
+#result:not([hidden]) ~ #pause-button {
+  display: none;
+}
+#rank-submit {
+  white-space: nowrap;
+}
+#rank-msg:empty {
+  display: none;
+}
+/* 이겼을 때 왼쪽 위 작은 상자 안에서는 칸·버튼도 작게 */
+#result.won #rank-name {
+  width: 120px;
+  padding: 6px 8px;
+}
+#result.won button {
+  padding: 7px 14px;
+  font-size: 14px;
+}

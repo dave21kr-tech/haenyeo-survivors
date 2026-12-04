@@ -47,6 +47,9 @@
       <h2 id="result-title"></h2>
       <dl id="result-lines"></dl>
       <ul id="result-build"></ul>
+      <form id="rank-form"><input id="rank-name" autocomplete="nickname" /><button id="rank-submit"></button></form>
+      <p id="rank-msg"></p>
+      <button id="rank-open" type="button"></button>
       <button id="retry">다시 하기</button>
     </div>
     <div id="story" hidden>
@@ -60,6 +63,14 @@
         <h2 id="howto-title"></h2>
         <ul id="howto-list"></ul>
         <button id="howto-start"></button>
+      </div>
+    </div>
+    <div id="ranking" hidden>
+      <div class="ranking-panel">
+        <h2 id="ranking-title"></h2>
+        <ol id="ranking-list"></ol>
+        <p id="ranking-status"></p>
+        <button id="ranking-close"></button>
       </div>
     </div>
     <button id="pause-button">⏸</button>

@@ -19,6 +19,23 @@ export const BRAND = {
     start: "게임 시작",
     howto: "게임 방법",
   },
+  // 랭킹 (ranking.js). 결과 화면에서 이름 등록 → 랭킹 화면
+  ranking: {
+    placeholder: "이름 (12자까지)",
+    submit: "랭킹 등록",
+    needName: "이름을 적어 주세요",
+    sending: "등록하는 중…",
+    done: (rank) => (rank ? `🎉 ${rank}등으로 등록했어요!` : "🎉 등록했어요!"),
+    failed: "등록하지 못했어요.",
+    open: "🏆 랭킹 보기",
+    title: "🏆 할망 해녀 랭킹",
+    close: "닫기",
+    loading: "불러오는 중…",
+    empty: "아직 등록된 기록이 없어요. 첫 번째가 되어 보세요!",
+    loadFailed: "랭킹을 불러오지 못했어요.",
+    clear: "🌊 클리어",
+    stage: (n) => `스테이지 ${n}`,
+  },
   // 일시정지 상태창 (pause.js)
   pause: {
     button: "일시정지",

@@ -1,0 +1,56 @@
+// 랭킹 규칙과 서버 함수 테스트. Supabase 는 가짜 fetch 로 바꿔 끼운다 (진짜 서버에 보내지 않는다)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cleanEntry } from "../src/ranking-rules.js";
+import { GET, POST } from "../api/ranking.js";
+
+const GOOD = { name: "  할망​  해녀 ", score: 1200, stage: 3, time: 400, kills: 120, won: false };
+
+test("cleanEntry: 이름을 다듬고 올바른 기록만 받는다", () => {
+  assert.deepEqual(cleanEntry(GOOD), { ok: true, entry: { ...GOOD, name: "할망 해녀" } });
+  assert.equal(cleanEntry({ ...GOOD, name: "   " }).ok, false);
+  assert.equal(cleanEntry({ ...GOOD, name: "가".repeat(13) }).ok, false);
+  assert.equal(cleanEntry({ ...GOOD, name: "가".repeat(12) }).ok, true);
+  assert.equal(cleanEntry({ ...GOOD, score: -1 }).ok, false);
+  assert.equal(cleanEntry({ ...GOOD, score: 1.5 }).ok, false);
+  assert.equal(cleanEntry({ ...GOOD, stage: 6 }).ok, false);
+  assert.equal(cleanEntry({ ...GOOD, won: "yes" }).ok, false);
+  assert.equal(cleanEntry(null).ok, false);
+});
+
+// 가짜 Supabase: 받은 요청을 적어 두고 정해 둔 답을 준다
+function fakeSupabase(answers) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method ?? "GET", body: init.body, headers: init.headers });
+    return answers.shift();
+  };
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-key";
+  return calls;
+}
+
+test("GET: 점수 높은 순으로 불러온다, 키가 없으면 503", async () => {
+  const calls = fakeSupabase([Response.json([{ name: "a", score: 10 }])]);
+  const res = await GET();
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { rows: [{ name: "a", score: 10 }] });
+  assert.match(calls[0].url, /order=score\.desc/);
+  delete process.env.SUPABASE_URL;
+  assert.equal((await GET()).status, 503);
+});
+
+test("POST: 다듬은 기록을 넣고 등수를 돌려준다, 틀린 기록은 400", async () => {
+  const calls = fakeSupabase([
+    Response.json([{ id: 7, score: 1200 }]),
+    new Response(null, { headers: { "content-range": "*/4" } }), // 나보다 높은 기록 4개
+  ]);
+  const req = (body) => new Request("http://x/api/ranking", { method: "POST", body: JSON.stringify(body) });
+  const res = await POST(req(GOOD));
+  assert.deepEqual(await res.json(), { id: 7, rank: 5 });
+  assert.equal(JSON.parse(calls[0].body).name, "할망 해녀");
+  assert.match(calls[1].url, /or=\(score\.gt\.1200,and\(score\.eq\.1200,id\.lt\.7\)\)/);
+  const bad = await POST(req({ ...GOOD, name: "" }));
+  assert.equal(bad.status, 400);
+  assert.equal(calls.length, 2); // 틀린 기록은 Supabase 에 보내지 않는다
+});

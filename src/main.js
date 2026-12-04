@@ -25,6 +25,7 @@ import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSpeech } from "./speech.js";
 import { createPause, pauseView } from "./pause.js";
+import { createRanking } from "./ranking.js";
 import { playStory } from "./story.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
@@ -310,14 +311,19 @@ function updateEnding(dt) {
   }
 }
 
+const ranking = createRanking(BRAND.ranking);
+
 function showFinalResult() {
+  const score = scoreOf(state, GAME.score);
   showResult({
     won: state.won,
     time: state.time,
     kills: state.kills,
-    score: scoreOf(state, GAME.score),
+    score,
     build: buildSummary(state.build, BRAND.choices, GAME.player.maxHp, GAME.weaponMaxLevel),
   });
+  // 이름만 적으면 랭킹에 올릴 수 있게 이번 판 기록을 넘긴다
+  ranking.ready({ score, stage: state.stage, time: Math.floor(state.time), kills: state.kills, won: state.won });
 }
 
 function gainXp(amount) {
