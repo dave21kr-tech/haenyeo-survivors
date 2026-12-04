@@ -20,22 +20,27 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | `tools/` | 미리보기 서버, 해녀 모델 만들기, 앱·배포용 파일 복사 |
 | `docs/` | 문서 (아래 "문서" 표) |
 
-## 배포 주소
+## 제출물 — 영상 · 포트폴리오 · 배포 주소
 
-- 웹 게임: <https://haenyeo-survivors.vercel.app>
-- 휴대폰 카메라로 아래 QR 코드를 찍으면 바로 열립니다.
+최종 프로젝트에서 내는 묶음입니다. 파일은 [portfolio/](portfolio) 폴더에 있습니다.
 
-<img src="portfolio/qr-vercel.png" alt="배포 주소 QR 코드" width="180">
+| 번호 | 무엇 | 어디 |
+|---|---|---|
+| 1 | 기능 소개 영상 (2분 25초, 음성 해설 · 자막) | [portfolio/haenyeo_intro.mp4](portfolio/haenyeo_intro.mp4) |
+| 2 | 포트폴리오 pptx (17장) | [portfolio/haenyeo_portfolio.pptx](portfolio/haenyeo_portfolio.pptx) |
+| 3 | Vercel 배포 주소와 QR 코드 | 웹 게임 <https://haenyeo-survivors.vercel.app> · 랭킹 서버 <https://haenyeo-survivors.vercel.app/api/ranking> · [QR 그림](portfolio/qr-vercel.png) |
 
-## 포트폴리오
+<img src="portfolio/qr-vercel.png" alt="웹 게임으로 가는 QR 코드" width="180">
 
-| 파일 | 내용 |
+## 기획 의도 — "가장 제주다운 이야기로 만든 직관적인 액션"
+
+제주 고유의 신화 · 해녀 문화 · 언어 · 특산물을 누구나 아는 로그라이트 액션 장르에 녹였습니다. 플레이하는 것만으로 제주의 색채와 문화를 자연스럽게 경험하도록 만들었습니다.
+
+| 제주다움 | 게임에서 |
 |---|---|
-| [포트폴리오 PPT](portfolio/haenyeo_portfolio.pptx) | 17장 — 기획 의도, 제주 설화 세계관, 무기 7종, 제주어 대사, 구조·테스트·배포 |
-| [기능 소개 영상](portfolio/haenyeo_intro.mp4) | 2분 25초, 1920×1080 — 실제 게임 화면 + 한국어 내레이션 · 자막 |
-| [QR 코드](portfolio/qr-vercel.png) | 배포 주소 <https://haenyeo-survivors.vercel.app> |
-
-> 기획 의도: **"가장 제주다운 이야기로 만든 직관적인 액션"** — 제주 신화(설문대할망·영등할망), 해녀 문화, 제주어, 특산물을 로그라이트 액션에 녹여 플레이하는 것만으로 제주를 경험하게 했습니다.
+| 🌋 설화 | 설문대할망과 영등할망이 해저에 봉인한 어둠의 균열이 열려 좀비가 들이닥치고, 영등할망의 숨결을 이어받은 해녀 할망이 '숨비소리'의 힘으로 제주를 지킵니다. 시작 화면 4컷 만화로 봉인의 균열부터 해녀의 각성까지 보여 줍니다 |
+| 🤿 해녀 문화 · 🍊 특산물 | 숫자만 오르는 무기가 아니라 미깡(귤) · 물꾸럭(문어) · 구살(성게) · 똥돼지 · 갈치 · 돌하르방을 저마다 다른 공격 방식으로 바꿨습니다 |
+| 🗣️ 제주어 | 위기에도 주눅 들지 않는 할망의 배짱을 "아이고 메께라, 큰일 낫저!" 같은 말풍선 대사로 살렸습니다 ([제주어 어휘](docs/jeju-words.md)) |
 
 ## 게임 방법
 
@@ -94,6 +99,8 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | Git | 코드 받기·올리기 | `git --version` |
 | Flutter 3.35 이상 + Android Studio(에뮬레이터) | 앱 | `flutter doctor` |
 | Supabase 프로젝트 | 랭킹 (없어도 게임은 됨) | — |
+
+폴더는 `C:\work\jeju\haenyeo-survivors` 처럼 **영문 경로**에 두세요. (한글 경로에서는 Flutter 빌드가 깨질 수 있어요)
 
 ### 1. 코드 받기
 
@@ -160,6 +167,34 @@ GitHub `main` 에 푸시하면 Vercel 이 `npm run build`(→ `dist/`)로 자동
 | 5180 포트가 이미 쓰는 중 | 켜 둔 다른 `npm start` 창을 닫고 다시 실행 |
 | 앱에 고친 내용이 안 보임 | `npm run app:www` 를 다시 하고 `flutter run` |
 | 랭킹이 안 됨 | `.env` 의 두 값 확인 · 배포는 Vercel 환경 변수 확인 |
+
+## VS Code 에서 작업하기
+
+1. VS Code 에서 **이 저장소 폴더 하나**를 엽니다. (`파일 > 폴더 열기`)
+2. `터미널 > 새 터미널` 을 열고 `npm start` → <http://localhost:5180> 을 브라우저로 엽니다.
+3. `src/` 를 고치고 저장한 뒤 브라우저를 새로 고침하면 바로 바뀝니다. 고친 뒤에는 `npm test`.
+4. 앱은 `app/` 폴더에서 `flutter run` (에뮬레이터를 먼저 켜 둠).
+
+## 배포 점검 — 랭킹 서버와 DB 가 정말 연결됐는지
+
+단위 테스트(`npm test`)는 화면 없이 규칙만 보고, 배포 점검은 **올라간 서버를 실제로 불러** Supabase 까지 다녀온 결과를 봅니다.
+
+```bash
+curl https://haenyeo-survivors.vercel.app/api/ranking     # {"rows":[...]} 가 오면 DB 까지 연결된 것
+curl http://localhost:5180/api/ranking                    # 로컬 (npm start). .env 가 없으면 "랭킹 서버가 아직 준비되지 않았어요"
+```
+
+`rows` 대신 오류가 오면 Vercel › Settings › Environment Variables 의 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 를 확인하고 다시 배포합니다.
+
+## 내 주제로 바꾸기 — 세 가지만
+
+| 바꾸는 것 | 고치는 파일 |
+|---|---|
+| ① 난이도 · 숫자 | `src/config.js` (해녀 속도·체력, 좀비, 스테이지·보스 시간, 무기 숫자) |
+| ② 문구 · 이름 · 대사 | `src/brand.js` (게임 이름, 4컷 나레이션, 카드 이름·설명, 제주어 대사, 보스 이름) |
+| ③ 무기 더하기 | `src/weapons/` 에 무기 파일 → `src/weapons/index.js` 에 연결 → `src/upgrades.js` 의 `WEAPONS` 와 `config.js` · `brand.js` 에 같은 id 로 추가 |
+
+3D 모델을 바꾸려면 `public/models/` 에 넣고 `src/assets.js` 의 경로를 고친 뒤, 만든 이와 라이선스를 [docs/architecture.md](docs/architecture.md#에셋) 표에 적습니다.
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
