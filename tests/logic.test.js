@@ -14,6 +14,9 @@ import {
   hareubangY,
   meteorY,
   crowdCenter,
+  nextChainTarget,
+  zigzagPoint,
+  galchiCounts,
   endingCamera,
   aimArc,
   arcPosition,
@@ -196,18 +199,19 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
     pig: { icon: "🐖", name: "흑돼지" },
     urchin: { icon: "✴️", name: "구살" },
     hareubang: { icon: "🗿", name: "돌하르방" },
+    galchi: { icon: "🐟", name: "갈치" },
     power: { icon: "💪", name: "파워" },
     attackSpeed: { icon: "⚡", name: "공속" },
     moveSpeed: { icon: "👟", name: "이속" },
     size: { icon: "🔍", name: "크기" },
   };
   const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
-  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1, urchin: 0, hareubang: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
+  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1, urchin: 0, hareubang: 0, galchi: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
   const s = { hp: 42.3, maxHp: 120, level: 7, xp: 3, xpNext: 20, stage: 2, stageCount: 5, time: 75, kills: 30, score: 1500, countdown: 45, boss: null, build };
   const v = pauseView(s, labels, text, 5);
   assert.deepEqual(v.rows[0], ["체력", "43 / 120"]);
   assert.deepEqual(v.rows[3], ["보스까지", "00:45"]);
-  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"], ["🗿 돌하르방", "없음"]]);
+  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"], ["✴️ 구살", "없음"], ["🗿 돌하르방", "없음"], ["🐟 갈치", "없음"]]);
   assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
   assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
 });
@@ -273,4 +277,29 @@ test("crowdCenter: 가까운 한 마리보다 멀어도 몰려 있는 무리 한
   assert.ok(Math.abs(c.x - 6.5) < 1e-9 && Math.abs(c.z - 1 / 3) < 1e-9);
   assert.equal(crowdCenter(from, [{ x: 20, z: 0 }], 10, 2), null); // 너무 멀면 없음
   assert.deepEqual(crowdCenter(from, [lone, { x: 5, z: 5, y: 0 }], 10, 2), { x: 1, z: 0, y: 0 }); // 같으면 가까운 쪽
+});
+
+test("nextChainTarget: jump 안의 아직 안 벤 적 중 가장 가까운 것", () => {
+  const a = { x: 1, z: 0 }, b = { x: 2, z: 0 }, c = { x: 10, z: 0 }, dead = { x: 0.5, z: 0, dying: 0.3 };
+  const at = { x: 0, z: 0 };
+  assert.equal(nextChainTarget(at, [c, b, a, dead], new Set(), 4), a);
+  assert.equal(nextChainTarget(at, [c, b, a], new Set([a]), 4), b);
+  assert.equal(nextChainTarget(at, [c, b, a], new Set([a, b]), 4), null); // c 는 너무 멀다
+});
+
+test("zigzagPoint: 처음·끝은 두 점, 가운데는 옆으로 휘고 side 로 방향이 바뀐다", () => {
+  const a = { x: 0, z: 0 }, b = { x: 0, z: 4 };
+  assert.deepEqual(zigzagPoint(a, b, 0, 1, 1), { x: 0, z: 0 });
+  const end = zigzagPoint(a, b, 1, 1, 1);
+  assert.ok(Math.abs(end.x) < 1e-9 && Math.abs(end.z - 4) < 1e-9);
+  const right = zigzagPoint(a, b, 0.5, 1, 1), left = zigzagPoint(a, b, 0.5, 1, -1);
+  assert.ok(Math.abs(Math.abs(right.x) - 1) < 1e-9 && Math.abs(right.x + left.x) < 1e-9);
+});
+
+test("galchiCounts: 레벨마다 연쇄 3→4→5→5(둘), 최고 레벨은 evolved", () => {
+  const base = { chains: [3, 4, 5, 5], counts: [1, 1, 1, 2], evolved: false };
+  assert.deepEqual([1, 2, 3, 4].map((l) => galchiCounts(base, l)), [
+    { chain: 3, count: 1 }, { chain: 4, count: 1 }, { chain: 5, count: 1 }, { chain: 5, count: 2 },
+  ]);
+  assert.deepEqual(galchiCounts({ ...base, evolved: true, chain: 8, count: 3 }, 5), { chain: 8, count: 3 });
 });

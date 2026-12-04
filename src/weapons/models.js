@@ -250,3 +250,51 @@ export function makeShadowDisc() {
   m.rotation.x = -Math.PI / 2;
   return m;
 }
+
+// 은빛 갈치: 길고 납작한 칼 모양 몸 (꼬리로 갈수록 가늘어져 실처럼). 머리(뾰족한 주둥이)가 +z.
+// 위에서 내려다보는 카메라에서도 몸이 보이게 눕힌 뒤 살짝 비스듬히 기울인다
+export function makeGalchi(length) {
+  const L = length;
+  const s = new THREE.Shape(); // x = 몸 길이 방향(+x 가 머리), y = 몸 폭
+  // 폭은 진짜 갈치보다 넓게 (위에서 내려다봐도 몸이 잘 보이게)
+  s.moveTo(0.5 * L, 0);
+  s.lineTo(0.38 * L, 0.11 * L);
+  s.lineTo(0.1 * L, 0.1 * L);
+  s.lineTo(-0.3 * L, 0.055 * L);
+  s.lineTo(-0.5 * L, 0.006 * L);
+  s.lineTo(-0.5 * L, -0.006 * L);
+  s.lineTo(-0.3 * L, -0.04 * L);
+  s.lineTo(0.1 * L, -0.075 * L);
+  s.lineTo(0.4 * L, -0.055 * L);
+  s.closePath();
+  const thick = 0.025 * L;
+  const geo = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false });
+  geo.translate(0, 0, -thick / 2);
+  geo.rotateX(-Math.PI / 2); // 눕히기: 폭이 바닥과 나란히
+  geo.rotateY(-Math.PI / 2); // 머리를 +z 로
+  // 은빛: 환경 반사 그림이 없어서 금속성을 낮추고 살짝 스스로 빛나게 해 반짝여 보이게 한다
+  const silver = new THREE.MeshStandardMaterial({ color: 0xe9f0f7, metalness: 0.35, roughness: 0.3, emissive: 0x5a6a7a, flatShading: true });
+  const body = new THREE.Mesh(geo, silver);
+  const tilt = new THREE.Group();
+  tilt.rotation.z = 0.5; // 비스듬히 기울여 옆에서도 보이게
+  tilt.add(body);
+  const black = flat(0x111111);
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025 * L, 6, 4), black);
+    eye.position.set(side * 0.04 * L, thick * 0.6, 0.41 * L);
+    tilt.add(eye);
+  }
+  const g = new THREE.Group();
+  g.name = "galchi"; // #debug 에서 찾아보기 쉽게
+  g.add(tilt);
+  return g;
+}
+
+// 번개 자국: 갈치가 지나간 두 점을 잇는 가늘고 밝은 막대. 길이 1(+z), 쓰는 쪽에서 늘이고 흐리게 한다
+export function makeStreak(color = 0xbfeaff) {
+  const geo = new THREE.BoxGeometry(0.07, 0.07, 1);
+  return new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+}

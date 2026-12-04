@@ -131,6 +131,15 @@ export const GAME = {
       // 왕구살: 한 번에 count 개, 가시 수 두 배, 가시가 적을 꿰뚫는다. 성게 몸은 1.5배 (size, 가시·펑 고리는 그대로)
       evolved: { count: 5, spikes: 16, pierce: true, damage: 16, size: 0.825 },
     },
+    // 갈치: 가장 가까운 적(range 안)에게 날아가 베고, jump(m) 안의 다른 적에게 곧장 도약해 차례로 벤다.
+    // 레벨(1~4)별 연쇄 수 chains, 한 번에 던지는 수 counts. speed = 도약 빠르기,
+    // (speed 는 갈치 모습이 눈에 보이게 일부러 느리게) zig = 도약할 때 옆으로 휘는 정도(m), hop = 위로 솟는 높이(m), size = 갈치 길이(m)
+    galchi: {
+      interval: 2.2, range: 9, jump: 4.5, speed: 7, zig: 0.8, hop: 0.5, damage: 18, size: 1.7,
+      chains: [3, 4, 5, 5], counts: [1, 1, 1, 2],
+      // 은갈치: count 마리가 각각 chain 마리까지, 더 멀리(jump) 튕긴다
+      evolved: { count: 3, chain: 8, jump: 6, damage: 22 },
+    },
     // 돌하르방: 가까운 적 자리에서 레벨 수만큼 땅밑에서 솟아올라(rise 초) radius(m) 안의 적을 모두 친다.
     // stay 초 서 있다가 sink 초 동안 들어간다. height = 돌하르방 키(m)
     hareubang: {

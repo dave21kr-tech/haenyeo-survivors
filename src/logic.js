@@ -78,6 +78,35 @@ export function meteorY(t, fall, drop) {
   return drop * (1 - k * k);
 }
 
+// 갈치가 다음에 벨 적: at 에서 jump 안에 있고, 이번에 아직 안 벤(hitSet 에 없는) 살아 있는 적 중 가장 가까운 것
+export function nextChainTarget(at, enemies, hitSet, jump) {
+  let best = null;
+  let bestD = jump;
+  for (const e of enemies) {
+    if (hitSet.has(e) || e.dying > 0) continue;
+    const d = Math.hypot(e.x - at.x, e.z - at.z);
+    if (d <= bestD) [best, bestD] = [e, d];
+  }
+  return best;
+}
+
+// a → b 로 가는 길의 t(0~1) 자리. 가운데에서 옆으로 zig 만큼 휜다 (side = 1 이면 오른쪽, -1 이면 왼쪽)
+export function zigzagPoint(a, b, t, zig, side) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const len = Math.hypot(dx, dz) || 1;
+  const bend = Math.sin(Math.PI * t) * zig * side;
+  // 가는 쪽에 수직인 방향 (dz, -dx)
+  return { x: a.x + dx * t + (dz / len) * bend, z: a.z + dz * t - (dx / len) * bend };
+}
+
+// 갈치 레벨별 연쇄 수(chain)와 한 번에 던지는 수(count). cfg = weaponConfig("galchi", build)
+export function galchiCounts(cfg, level) {
+  if (cfg.evolved) return { chain: cfg.chain, count: cfg.count };
+  const i = Math.min(level, cfg.chains.length) - 1;
+  return { chain: cfg.chains[i], count: cfg.counts[i] };
+}
+
 // 지금 켜질 조명 번호: every 초마다 0, 1, …, count-1 을 돌아가며
 export function blinkIndex(t, every, count) {
   return Math.floor(t / every) % count;
