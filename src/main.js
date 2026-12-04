@@ -425,7 +425,7 @@ renderer.setAnimationLoop(() => {
     healAtBulteok(dt);
     const soraDamage = GAME.throw.damage * state.build.power;
     applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
-    applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build }));
+    applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build, blockShots: enemyShots.block }));
     const eaten = clams.update(dt, state.time, state.pos);
     takeDamage(dt);
     if (eaten > 0 && !state.over) gainXp(eaten); // 피해 뒤에: 쓰러진 프레임에 레벨업 화면이 뜨지 않게

@@ -47,10 +47,21 @@ export function createEnemyShots(scene) {
     return damage;
   }
 
+  // at 둘레 radius 안의 탄을 막아 없앤다 (문어 무기가 막는다). 막은 수를 돌려준다
+  function block(at, radius) {
+    let n = 0;
+    for (const s of [...list]) {
+      if (Math.hypot(s.x - at.x, s.z - at.z) > radius + 0.16 * (s.cfg.size ?? 1)) continue;
+      remove(s);
+      n++;
+    }
+    return n;
+  }
+
   // 보스가 쓰러지면 날아가던 탄도 지운다
   function clear() {
     for (const s of [...list]) remove(s);
   }
 
-  return { fire, fireDir, update, clear };
+  return { fire, fireDir, update, clear, block, list };
 }

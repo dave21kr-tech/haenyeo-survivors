@@ -75,7 +75,7 @@ export function createWeapons(scene, models) {
 
   const shooters = { tangerine: throwTangerines, carrot: throwCarrots };
 
-  // ctx: { pos, y, facing, enemies(살아 있는 적), build }
+  // ctx: { pos, y, facing, enemies(살아 있는 적), build, blockShots(at, radius): 적 탄 막기 }
   function update(dt, ctx) {
     for (const [id, shoot] of Object.entries(shooters)) {
       if (ctx.build.weapons[id] <= 0) continue;
