@@ -94,15 +94,15 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
 
   const alive = () => list.filter((e) => e.dying === 0);
 
-  // 피해를 주고 조금 밀어낸다. 쓰러졌으면 true
-  function hit(e, damage, dir) {
+  // 피해를 주고 조금 밀어낸다(push 가 false 면 밀지 않는다 — 똥 장판). 쓰러졌으면 true
+  function hit(e, damage, dir, push = true) {
     if (e.dying > 0) return false;
     e.hp -= damage;
     e.flash = FLASH_TIME;
     // 보스와 steady 몬스터(골렘·고릴라)는 맞아도 밀리지 않는다
-    if (e.kind !== "boss" && !e.steady) {
-      const push = GAME.throw.knockback;
-      Object.assign(e, slideMove(grid, e, { x: e.x + Math.sin(dir) * push, z: e.z + Math.cos(dir) * push }));
+    if (push && e.kind !== "boss" && !e.steady) {
+      const back = GAME.throw.knockback;
+      Object.assign(e, slideMove(grid, e, { x: e.x + Math.sin(dir) * back, z: e.z + Math.cos(dir) * back }));
     }
     if (e.hp <= 0) {
       e.dying = DYING_TIME;
@@ -128,7 +128,10 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
         }
         if (d <= e.ranged.keep) continue;
       }
-      Object.assign(e, slideMove(grid, e, stepToward(e, steer ? steer(e) : player, e.speed * dt)));
+      // 똥 장판을 밟으면 slowT 초 동안 slowMul 배로 느려진다 (weapons/pig.js 가 정한다)
+      const slow = e.slowT > 0 ? e.slowMul : 1;
+      if (e.slowT > 0) e.slowT -= dt;
+      Object.assign(e, slideMove(grid, e, stepToward(e, steer ? steer(e) : player, e.speed * slow * dt)));
     }
     // 서로 겹치지 않게 밀되, 밀려서 물·나무 칸에 들어가면 원래 자리로
     separate(walkers, GAME.zombie.radius * 2);

@@ -6,6 +6,10 @@ import { burstDirections } from "../src/fireworks.js";
 import { pauseView } from "../src/pause.js";
 import {
   addXp,
+  wanderPoint,
+  poopStats,
+  nextSortie,
+  blinkIndex,
   endingCamera,
   aimArc,
   arcPosition,
@@ -185,18 +189,51 @@ test("pauseView: 상태·무기·능력 줄을 만든다", () => {
     tangerine: { icon: "🍊", name: "미깡", final: { name: "파치 미깡" } },
     octopus: { icon: "🐙", name: "물꾸럭" },
     carrot: { icon: "🥕", name: "홍당무" },
+    pig: { icon: "🐖", name: "흑돼지" },
     power: { icon: "💪", name: "파워" },
     attackSpeed: { icon: "⚡", name: "공속" },
     moveSpeed: { icon: "👟", name: "이속" },
     size: { icon: "🔍", name: "크기" },
   };
   const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
-  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
+  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0, pig: 1 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
   const s = { hp: 42.3, maxHp: 120, level: 7, xp: 3, xpNext: 20, stage: 2, stageCount: 5, time: 75, kills: 30, score: 1500, countdown: 45, boss: null, build };
   const v = pauseView(s, labels, text, 5);
   assert.deepEqual(v.rows[0], ["체력", "43 / 120"]);
   assert.deepEqual(v.rows[3], ["보스까지", "00:45"]);
-  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"]]);
+  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"], ["🐖 흑돼지", "Lv.1 / 5"]]);
   assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
   assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
+});
+
+test("wanderPoint: 흑돼지가 뛰어갈 곳은 해녀 둘레 roam 의 0.35~1 안", () => {
+  const rand = seededRandom(11);
+  for (let i = 0; i < 200; i++) {
+    const p = wanderPoint({ x: 5, z: -3 }, 4, rand);
+    const d = Math.hypot(p.x - 5, p.z + 3);
+    assert.ok(d >= 4 * 0.35 - 1e-9 && d <= 4 + 1e-9);
+  }
+});
+
+test("poopStats: 레벨마다 더 아프고 더 자주, 최고 레벨은 evolved.poop", () => {
+  const pig = { poop: { every: 2, damage: 6, radius: 1 }, perLevel: { damage: 3, every: -0.3 }, evolved: { poop: { every: 0.9, damage: 16 } } };
+  assert.deepEqual(poopStats(pig, 1, 5), { every: 2, damage: 6, radius: 1 });
+  const lv3 = poopStats(pig, 3, 5);
+  assert.equal(lv3.damage, 12);
+  assert.ok(Math.abs(lv3.every - 1.4) < 1e-9);
+  assert.deepEqual(poopStats(pig, 5, 5), { every: 0.9, damage: 16, radius: 1 });
+});
+
+test("nextSortie: 다음 방향은 지난번과 60도 이상 다르다", () => {
+  const rand = seededRandom(5);
+  let a = 0;
+  for (let i = 0; i < 200; i++) {
+    const b = nextSortie(a, rand);
+    assert.ok(Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) >= Math.PI / 3 - 1e-9);
+    a = b;
+  }
+});
+
+test("blinkIndex: 조명이 every 초마다 번갈아 켜진다", () => {
+  assert.deepEqual([0, 0.3, 0.36, 0.7, 1.06].map((t) => blinkIndex(t, 0.35, 2)), [0, 0, 1, 0, 1]);
 });

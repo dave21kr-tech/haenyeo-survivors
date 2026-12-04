@@ -4,6 +4,11 @@
 import * as THREE from "three";
 import { flat, pieceFrom } from "../jeju-props.js";
 
+// 흑돼지 색: 분홍 몸(Pink)·코(Pink2)를 검은색에 가까운 회색으로. 눈(Black)은 그대로
+const PIG_COLORS = { Pink: 0x3a3a3d, Pink2: 0x56565b };
+// 종이접기 돼지의 코가 바라보는 쪽을 +z 로 돌리는 각도 (이 모델은 처음부터 +z 를 본다)
+const PIG_YAW = 0;
+
 // 조각의 모든 꼭짓점(틀 기준 좌표)
 function pointsOf(object) {
   object.updateWorldMatrix(true, true);
@@ -98,4 +103,76 @@ export function makeOctopus(size) {
   }
   g.scale.setScalar(size);
   return { object: g, tentacles, skin }; // skin: 최고 레벨에서 색을 바꾸려고 (파란고리문어)
+}
+
+// 흑돼지: 종이접기 동물 묶음의 분홍 돼지(Cube 조각)를 검게 칠한다. 바닥 가운데가 원점, 코가 +z
+export function makePig(origami, height) {
+  const piece = pieceFrom(origami, "Cube", height);
+  piece.traverse((m) => {
+    if (!m.isMesh) return;
+    const color = PIG_COLORS[m.material.name];
+    // 재질은 원본과 나눠 쓰므로 복제해서 칠한다
+    if (color === undefined) return;
+    m.material = m.material.clone();
+    m.material.map = null; // 분홍 무늬 그림이 있으면 지워야 색이 그대로 보인다
+    m.material.color.setHex(color);
+  });
+  const frame = new THREE.Group();
+  frame.name = "pig"; // #debug 에서 찾아보기 쉽게
+  piece.rotation.y = PIG_YAW;
+  frame.add(piece);
+  return frame;
+}
+
+// 똥 장판: 바닥에 납작한 갈색 원(반지름 1, 크기는 쓰는 쪽에서) + 가운데 똥 무더기.
+// 사라질 때 흐려지도록 장판마다 재질을 따로 쓴다 (patch.material.opacity)
+export function makePoop() {
+  const g = new THREE.Group();
+  const patch = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 20),
+    new THREE.MeshBasicMaterial({ color: 0x6b4a2a, transparent: true, opacity: 0.55, depthWrite: false }),
+  );
+  patch.rotation.x = -Math.PI / 2;
+  patch.position.y = 0.03; // 땅과 겹쳐 깜빡이지 않게 살짝 띄운다
+  g.add(patch);
+  const brown = flat(0x5a3a1e);
+  // 아래부터 점점 작아지는 세 덩이 = 똥 모양
+  [0.2, 0.15, 0.09].forEach((r, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), brown);
+    m.scale.y = 0.7;
+    m.position.y = 0.08 + i * 0.13;
+    g.add(m);
+  });
+  return { object: g, patch };
+}
+
+// 스포트라이트: 위에서 비추는 빛 + 낮에도 보이게 반투명 빛기둥(원뿔). 꼭대기가 원점, 아래로 height
+// 클럽 조명 둘: 돼지 왼쪽 위·오른쪽 위에서 돼지 발밑(원점)을 비춘다. 바닥에 닿는 빛의 반지름 = radius.
+// 숫자는 돼지 크기 1 기준이라, 쓰는 쪽에서 틀 전체를 돼지 크기만큼 키운다.
+// show(i): i 번 조명만 켠다 (번갈아 깜빡이게)
+export function makeClubLights({ height, side, radius, colors, intensity }) {
+  const g = new THREE.Group();
+  const down = new THREE.Vector3(0, -1, 0);
+  const lamps = colors.map((color, i) => {
+    const top = new THREE.Vector3(i === 0 ? -side : side, height, 0);
+    const length = top.length();
+    // 거리에 따라 어두워지지 않게(decay 0) — 틀을 키워도 밝기가 같다
+    const light = new THREE.SpotLight(color, intensity, 0, Math.atan(radius / length), 0.3, 0);
+    light.position.copy(top);
+    g.add(light, light.target); // target 은 틀의 원점 = 돼지 발밑
+    // 낮에도 보이게 반투명 빛기둥: 꼭대기가 조명, 바닥 반지름이 radius 인 원뿔
+    const geo = new THREE.ConeGeometry(radius, length, 24, 1, true);
+    geo.translate(0, -length / 2, 0);
+    const beam = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), // 더하기 섞기는 밝은 낮에 하얗게 바래서 보통 섞기
+    );
+    beam.position.copy(top);
+    beam.quaternion.setFromUnitVectors(down, top.clone().negate().normalize());
+    g.add(beam);
+    return { light, beam };
+  });
+  const show = (on) => lamps.forEach(({ light, beam }, i) => (light.visible = beam.visible = i === on));
+  show(0);
+  return { object: g, show };
 }

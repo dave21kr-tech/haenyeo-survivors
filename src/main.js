@@ -115,7 +115,7 @@ const summonMinion = (kind, at) => {
 };
 const bossPatterns = createBossPatterns(scene, grid, enemyShots, summonMinion);
 const soras = createProjectiles(scene, grid); // 기본 공격 소라
-const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근
+const weapons = createWeapons(scene, assets); // 레벨업으로 얻는 귤·문어·당근·흑돼지
 const clams = createClams(scene); // 경험치 조개
 const fireworks = createFireworks(scene, GAME.ending.fireworks); // 엔딩 폭죽
 const levelUp = createLevelUp($("levelup"));
@@ -259,8 +259,8 @@ function autoThrow(dt) {
 
 // 무기·소라가 맞힌 적에게 피해를 주고, 쓰러지면 조개를 떨어뜨린다
 function applyHits(hits) {
-  for (const { enemy, damage, dir } of hits) {
-    if (!enemies.hit(enemy, damage, dir)) continue;
+  for (const { enemy, damage, dir, push } of hits) {
+    if (!enemies.hit(enemy, damage, dir, push)) continue;
     state.kills++;
     clams.drop(enemy.x, enemy.z, enemy.kind === "boss" ? GAME.clam.boss : 1);
     if (enemy === state.boss) bossDefeated();
@@ -339,7 +339,7 @@ async function openLevelUp() {
   state.paused = true;
   while (state.pendingLevels > 0 && !state.over) {
     const max = GAME.weaponMaxLevel;
-    const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max), state.build);
+    const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max, GAME.maxWeapons), state.build);
     const before = state.build.maxHp;
     const final = isFinalPick(state.build, id, max);
     state.build = applyChoice(state.build, id, GAME.upgrade, max);

@@ -7,11 +7,18 @@ import { seededRandom } from "../src/logic.js";
 
 const STEP = { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 };
 
-test("첫 레벨업(무기 없음)은 반드시 귤·문어·당근", () => {
-  assert.deepEqual(drawChoices(newBuild(100), () => 0.99), WEAPONS);
+test("첫 레벨업(무기 없음)은 무기만 서로 다른 3개, 오래 뽑으면 네 무기가 다 나온다", () => {
+  const rand = seededRandom(3);
+  const seen = new Set();
+  for (let i = 0; i < 100; i++) {
+    const picks = drawChoices(newBuild(100), rand);
+    assert.equal(new Set(picks).size, 3);
+    picks.forEach((p) => (assert.ok(WEAPONS.includes(p)), seen.add(p)));
+  }
+  assert.deepEqual([...seen].sort(), [...WEAPONS].sort());
 });
 
-test("무기가 생긴 뒤에는 8개 중 서로 다른 3개를 고른다", () => {
+test("무기가 생긴 뒤에는 9개 중 서로 다른 3개를 고른다", () => {
   const build = applyChoice(newBuild(100), "octopus", STEP);
   const rand = seededRandom(7);
   const seen = new Set();
@@ -21,7 +28,7 @@ test("무기가 생긴 뒤에는 8개 중 서로 다른 3개를 고른다", () =
     assert.equal(new Set(picks).size, 3);
     picks.forEach((p) => seen.add(p));
   }
-  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 8개가 다 나온다
+  assert.deepEqual([...seen].sort(), [...ALL_CHOICES].sort()); // 오래 뽑으면 9개가 다 나온다
 });
 
 test("무기는 겹쳐 가질 수 있다", () => {
@@ -82,4 +89,19 @@ test("cameraZoom: 가로 화면은 그대로, 세로 화면은 물리되 max 를
   assert.equal(cameraZoom(16 / 9, 1.6), 1);
   assert.equal(cameraZoom(0.8, 1.6), 1.25);
   assert.equal(cameraZoom(0.45, 1.6), 1.6);
+});
+
+test("무기를 3종류 가지면 새 무기는 선택지에 안 나오고, 가진 무기는 계속 나온다", () => {
+  let b = newBuild(100);
+  for (const id of ["tangerine", "octopus", "carrot"]) b = applyChoice(b, id, STEP);
+  const rand = seededRandom(9);
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) drawChoices(b, rand, 3, 5, 3).forEach((p) => seen.add(p));
+  assert.ok(!seen.has("pig"));
+  assert.ok(seen.has("tangerine") && seen.has("octopus") && seen.has("carrot"));
+  // 2종류만 가졌으면 새 무기도 나온다
+  const two = applyChoice(applyChoice(newBuild(100), "tangerine", STEP), "octopus", STEP);
+  const seen2 = new Set();
+  for (let i = 0; i < 300; i++) drawChoices(two, rand, 3, 5, 3).forEach((p) => seen2.add(p));
+  assert.ok(seen2.has("pig") && seen2.has("carrot"));
 });

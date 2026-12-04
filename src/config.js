@@ -98,6 +98,8 @@ export const GAME = {
   upgrade: { power: 0.2, moveSpeed: 0.1, size: 0.2, maxHp: 20, attackSpeed: 0.15 },
   // 무기 최고 레벨. 이 레벨이 되면 공격 방식이 바뀌고(evolved), 그 무기는 더 고를 수 없다
   weaponMaxLevel: 5,
+  // 한 판에 가질 수 있는 무기 종류 수. 다 채우면 새 무기는 레벨업 선택지에 나오지 않는다 (가진 무기는 계속 올릴 수 있다)
+  maxWeapons: 3,
   // 무기. 같은 무기를 또 고르면 레벨이 올라 한 번에 그만큼 더 쏜다.
   // evolved = 최고 레벨에서 바뀌는 값
   weapons: {
@@ -120,6 +122,26 @@ export const GAME = {
       interval: 2.2, damage: 24, speed: 12, range: 15, radius: 0.28, size: 0.8, spread: 0.22,
       // 구좌 햇 홍당무: 사방으로 count 개를 고르게 쏜다
       evolved: { count: 16 },
+    },
+    // 흑돼지: 한 마리가 해녀 둘레 roam(m) 안을 이리저리 뛰어다니며 똥을 싼다. height = 돼지 키(m)
+    // poop: every 초마다 한 번. 장판 반지름 radius(m), life 초 동안 남는다. 장판 위의 적은 slow 배로 느려지고
+    //       tick 초마다 damage 피해 (장판이 겹쳐도 한 번만). max = 바닥에 남는 장판 수 한도
+    // perLevel: 레벨이 하나 오를 때마다 더하는 값
+    pig: {
+      speed: 4.5, roam: 4.5, height: 0.7,
+      poop: { every: 2.2, radius: 1.1, life: 6, tick: 0.5, damage: 6, slow: 0.45, max: 14 },
+      perLevel: { damage: 3, every: -0.3 },
+      // 흑도새기: 몸집이 scale 배로 커지고 클럽 조명을 받으며 뱅글뱅글(spin 라디안/초) 돈다.
+      // 해녀에게서 far(m)까지 달려 나갔다가 near(m)까지 돌아오기를 여러 방향으로 되풀이한다.
+      // 돌면서 몸에 닿은 적도 친다 (hit 범위, rehit 초마다). 똥도 더 자주·크게
+      evolved: {
+        scale: 1.9, speed: 8, far: 7, near: 1.2, spin: 14, hit: 0.9, damage: 18, rehit: 0.5,
+        poop: { every: 0.9, radius: 1.5, damage: 16 },
+        // 클럽 조명: 돼지 왼쪽·오른쪽 위(side, height)에서 blink 초마다 번갈아 켜진다 (분홍, 하늘색).
+        // radius = 바닥에 닿는 빛의 반지름. 모두 돼지 크기 1 기준 (돼지가 커지면 같이 커진다).
+        // 돼지 몸 반 길이가 약 0.48 이라 그보다 작게 두어 빛이 돼지를 넘지 않게
+        spotlight: { height: 3.5, side: 1.6, radius: 0.45, blink: 0.35, colors: [0xff5fb4, 0x5fd2ff], intensity: 2.5 },
+      },
     },
   },
   // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),

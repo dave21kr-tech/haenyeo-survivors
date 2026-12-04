@@ -23,6 +23,30 @@ export function stepToward(from, to, step) {
   return { x: from.x + ((to.x - from.x) / d) * step, z: from.z + ((to.z - from.z) / d) * step };
 }
 
+// center 둘레 roam 안의 무작위 지점 (흑돼지가 뛰어갈 곳). 너무 가깝지 않게 roam 의 0.35~1 사이
+export function wanderPoint(center, roam, rand = Math.random) {
+  const a = rand() * Math.PI * 2;
+  const r = roam * (0.35 + 0.65 * rand());
+  return { x: center.x + Math.sin(a) * r, z: center.z + Math.cos(a) * r };
+}
+
+// 이 레벨 흑돼지의 똥 설정. pig = GAME.weapons.pig. 최고 레벨이면 evolved.poop 을 덮어 쓴다
+export function poopStats(pig, level, maxLevel) {
+  if (level >= maxLevel) return { ...pig.poop, ...pig.evolved.poop };
+  const n = level - 1;
+  return { ...pig.poop, damage: pig.poop.damage + pig.perLevel.damage * n, every: pig.poop.every + pig.perLevel.every * n };
+}
+
+// 지금 켜질 조명 번호: every 초마다 0, 1, …, count-1 을 돌아가며
+export function blinkIndex(t, every, count) {
+  return Math.floor(t / every) % count;
+}
+
+// 흑도새기가 다음에 달려 나갈 방향. 지난번과 60도 이상 다르게 (같은 쪽만 오가지 않게)
+export function nextSortie(prev, rand = Math.random) {
+  return wrapAngle(prev + Math.PI / 3 + rand() * (Math.PI * 4) / 3);
+}
+
 // 가장 가까운 것의 순서 번호와 거리. 없으면 index -1
 export function findNearest(pos, items) {
   let index = -1;
