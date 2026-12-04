@@ -65,6 +65,8 @@ export function playStory(root, story, howto) {
       show();
     };
     const onKey = (e) => {
+      // 만화가 쓴 키는 표시해 둔다 — 같은 Esc 로 게임의 일시정지가 바로 열리지 않게 (main.js)
+      if (["Enter", "Space", "ArrowRight", "Escape"].includes(e.code)) e.preventDefault();
       if (!howtoBox.hidden) {
         // 게임 방법을 보는 중: Enter·Space 는 게임 시작, Esc 는 마지막 컷으로
         if (["Enter", "Space"].includes(e.code)) finish();

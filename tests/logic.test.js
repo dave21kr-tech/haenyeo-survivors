@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextCut } from "../src/story.js";
 import { burstDirections } from "../src/fireworks.js";
+import { pauseView } from "../src/pause.js";
 import {
   addXp,
   endingCamera,
@@ -177,4 +178,25 @@ test("burstDirections: 길이 1인 방향들이 위아래·사방으로 고르�
   for (const d of dirs) assert.ok(Math.abs(Math.hypot(d.x, d.y, d.z) - 1) < 1e-9);
   const avg = dirs.reduce((s, d) => ({ x: s.x + d.x / 80, y: s.y + d.y / 80, z: s.z + d.z / 80 }), { x: 0, y: 0, z: 0 });
   assert.ok(Math.hypot(avg.x, avg.y, avg.z) < 0.05); // 한쪽으로 몰리지 않았다
+});
+
+test("pauseView: 상태·무기·능력 줄을 만든다", () => {
+  const labels = {
+    tangerine: { icon: "🍊", name: "미깡", final: { name: "파치 미깡" } },
+    octopus: { icon: "🐙", name: "물꾸럭" },
+    carrot: { icon: "🥕", name: "홍당무" },
+    power: { icon: "💪", name: "파워" },
+    attackSpeed: { icon: "⚡", name: "공속" },
+    moveSpeed: { icon: "👟", name: "이속" },
+    size: { icon: "🔍", name: "크기" },
+  };
+  const text = { hp: "체력", level: "레벨", stage: "스테이지", boss: "보스까지", bossFight: "싸우는 중!", time: "시간", kills: "처치", score: "점수", none: "없음" };
+  const build = { weapons: { tangerine: 5, octopus: 2, carrot: 0 }, power: 1.2, attackSpeed: 1, moveSpeed: 1.1, size: 1 };
+  const s = { hp: 42.3, maxHp: 120, level: 7, xp: 3, xpNext: 20, stage: 2, stageCount: 5, time: 75, kills: 30, score: 1500, countdown: 45, boss: null, build };
+  const v = pauseView(s, labels, text, 5);
+  assert.deepEqual(v.rows[0], ["체력", "43 / 120"]);
+  assert.deepEqual(v.rows[3], ["보스까지", "00:45"]);
+  assert.deepEqual(v.weapons, [["🍊 파치 미깡", "Lv.5 / 5"], ["🐙 물꾸럭", "Lv.2 / 5"], ["🥕 홍당무", "없음"]]);
+  assert.deepEqual(v.stats[0], ["💪 파워", "+20%"]);
+  assert.equal(pauseView({ ...s, boss: {} }, labels, text, 5).rows[3][1], "싸우는 중!");
 });

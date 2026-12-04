@@ -19,6 +19,25 @@ export const BRAND = {
     start: "게임 시작",
     howto: "게임 방법",
   },
+  // 일시정지 상태창 (pause.js)
+  pause: {
+    button: "일시정지",
+    title: "⏸ 일시정지",
+    hp: "체력",
+    level: "레벨",
+    stage: "스테이지",
+    boss: "보스까지",
+    bossFight: "싸우는 중!",
+    time: "버틴 시간",
+    kills: "처치",
+    score: "점수",
+    weapons: "무기",
+    stats: "능력",
+    none: "아직 없음",
+    hint: "P · Esc 키로도 멈추고 이어 해요",
+    resume: "계속하기",
+    restart: "처음부터",
+  },
   // 게임 방법 화면 (마지막 컷에서 "게임 방법"). [아이콘, 제목, 설명]
   howto: {
     title: "게임 방법",

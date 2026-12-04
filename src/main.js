@@ -17,13 +17,14 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
-import { addXp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom } from "./logic.js";
+import { addXp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
 import { createPlayer } from "./player.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
 import { applyChoice, drawChoices, isFinalPick, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSpeech } from "./speech.js";
+import { createPause, pauseView } from "./pause.js";
 import { playStory } from "./story.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
@@ -154,7 +155,40 @@ storyDone.then(() => (state.paused = false));
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
 if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
 
+// 일시정지: 버튼 또는 P·Esc. 레벨업·첫 화면 만화처럼 이미 멈춘 동안에는 열지 않는다
+const pause = createPause($("pause"), BRAND.pause, {
+  resume: () => togglePause(),
+  restart: () => location.reload(),
+});
+$("pause-button").setAttribute("aria-label", BRAND.pause.button);
+$("pause-button").onclick = () => togglePause();
+function togglePause() {
+  if (pause.isOpen) {
+    pause.close();
+    state.paused = false;
+    return;
+  }
+  if (state.over || state.paused) return;
+  state.paused = true;
+  pause.open(
+    pauseView(
+      {
+        ...state,
+        maxHp: state.build.maxHp,
+        xpNext: xpToNext(state.level),
+        stageCount: GAME.stage.count,
+        score: scoreOf(state, GAME.score),
+        countdown: bossCountdown(state.stageTime, GAME.stage.bossAt),
+      },
+      BRAND.choices,
+      BRAND.pause,
+      GAME.weaponMaxLevel,
+    ),
+  );
+}
+
 addEventListener("keydown", (e) => {
+  if (!e.repeat && !e.defaultPrevented && (e.code === "KeyP" || e.code === "Escape")) togglePause();
   if (e.repeat || state.over || state.paused) return;
   if (e.code === "KeyH") player.hurt();
   // 동작 확인용: 이번 스테이지 보스를 바로 부르기

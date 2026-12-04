@@ -24,6 +24,7 @@
 | 경험치 | `src/clams.js`, `src/levelup.js` | 조개 떨어뜨리기·줍기, 레벨업 카드 화면 |
 | 첫 화면 | `src/story.js`, `public/story/` | 4컷 만화 이야기 (한 컷씩 넘기기 → 게임 시작). 그림은 `cut1~4.jpg` |
 | 엔딩 | `src/fireworks.js`, `src/player.js`(`dance`) | 마지막 보스를 잡으면 남은 적이 쓰러지고, 카메라가 해녀 앞으로 다가가 춤(팔·몸통을 코드로 흔듦)과 폭죽을 보여 준 뒤 결과 화면. 숫자는 `GAME.ending` |
+| 일시정지 | `src/pause.js` | ⏸ 버튼·P·Esc 로 멈추고 상태창(체력·레벨·스테이지·기록, 무기 레벨, 능력)을 띄운다. 계속하기 / 처음부터 |
 | 조립 | `src/main.js` | 위 것들을 이어 붙이고 매 프레임 돌리기 |
 | 화면 정보 | `index.html`, `src/style.css`, `src/hud.js`, `src/minimap.js` | 체력·경험치, 스테이지·보스까지 남은 시간·처치·점수, 보스 체력, 미니맵, 결과 화면 |
 
