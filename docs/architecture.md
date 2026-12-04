@@ -55,7 +55,7 @@
 | 돌하르방 무기 | `hareubang.glb` | 맵에 서 있는 돌하르방과 같은 모델. 메테오 불꼬리·그림자·충격파 고리는 코드로 만듦 |
 | 갈치 무기 | (코드로 만듦) | `makeGalchi`(납작한 은빛 몸), 번개 자국 `makeStreak` |
 | 길고양이 (패시브) | `famous_standing_cat_xd.glb` | 뼈대 동작 모델 그대로 한 마리. 만든 이: OldTÜRK34 (Sketchfab, Sketchfab Standard 라이선스) |
-| 제주마 (이동 속도 3단계) | `horse_run.glb` | 모양 변형(morph) 달리기 동작 모델 한 마리. 걸을 때만 다리가 움직임. 만든 이·라이선스는 아직 확인 못 함 ⏳ |
+| 제주마 (이동 속도 3단계) | `horse_run.glb` | 모양 변형(morph) 달리기 동작 모델 한 마리. 걸을 때만 다리가 움직임. 만든 이: [NewGameDeveloper](https://sketchfab.com/NewGameDeveloper) (Sketchfab, CC Attribution 라이선스 — 만든 이 이름을 밝혀야 함) |
 
 맵 모양은 코드로 직접 만듭니다. 걸을 수 있는 곳은 위(북쪽)가 바닷물에 잘린 동그라미입니다.
 남쪽은 풀밭, 북쪽은 물가까지 걸어 들어갈 수 있는 검은 모래 해변이고, 둥근 쪽 둘레만 현무암 돌담이 두릅니다.
