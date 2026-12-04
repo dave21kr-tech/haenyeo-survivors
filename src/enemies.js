@@ -65,6 +65,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
       touchDamage: m.touchDamage,
       yaw: 0, // 방향 보정은 boss-kit.js 안에서 한다
       ranged: m.ranged,
+      steady: !!m.steady, // 넉백에 밀리지 않는다 (골렘·고릴라)
       shootTimer: m.ranged ? m.ranged.every * Math.random() : 0,
     });
   }
@@ -98,8 +99,11 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     if (e.dying > 0) return false;
     e.hp -= damage;
     e.flash = FLASH_TIME;
-    const push = e.kind === "boss" ? GAME.throw.knockback * 0.2 : GAME.throw.knockback;
-    Object.assign(e, slideMove(grid, e, { x: e.x + Math.sin(dir) * push, z: e.z + Math.cos(dir) * push }));
+    // 보스와 steady 몬스터(골렘·고릴라)는 맞아도 밀리지 않는다
+    if (e.kind !== "boss" && !e.steady) {
+      const push = GAME.throw.knockback;
+      Object.assign(e, slideMove(grid, e, { x: e.x + Math.sin(dir) * push, z: e.z + Math.cos(dir) * push }));
+    }
     if (e.hp <= 0) {
       e.dying = DYING_TIME;
       return true;

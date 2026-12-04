@@ -68,17 +68,18 @@ export const GAME = {
   // 좀비 말고 스테이지가 오르면 섞여 나오는 몬스터. from 스테이지부터 나오고 그 뒤로도 계속 나온다.
   // weight = 뽑힐 비율(좀비는 zombieWeight), hpMul = 그 스테이지 좀비 체력의 몇 배,
   // clip = 쓸 동작 이름(없으면 motion 방법으로), yaw = 앞(+z)을 보게 돌리는 값. 파일은 public/models/monster/
+  // steady = 맞아도 넉백에 밀리지 않는다 (보스는 늘 그렇다)
   zombieWeight: 10,
   monsters: [
     { id: "owl", from: 2, weight: 4, hpMul: 0.3, speed: 3, height: 0.6, radius: 0.22, touchDamage: 8, yaw: Math.PI, motion: "waddle", matte: true },
-    { id: "golem", from: 3, weight: 2, hpMul: 3.5, speed: 0.7, height: 2.2, radius: 0.6, touchDamage: 20, yaw: 0, motion: "clip", clip: "root|Walk", rootMotion: 0 },
+    { id: "golem", from: 3, weight: 2, hpMul: 3.5, speed: 0.7, height: 2.2, radius: 0.6, touchDamage: 20, yaw: 0, motion: "clip", clip: "root|Walk", rootMotion: 0, steady: true },
     {
-      id: "spitter", from: 4, weight: 2, hpMul: 1.2, speed: 1.1, height: 1.6, radius: 0.4, touchDamage: 10, yaw: 0,
+      id: "spitter", from: 4, weight: 2, hpMul: 1.2, speed: 1.1, height: 1.6, radius: 0.4, touchDamage: 10, yaw: Math.PI, // 모델이 뒤(-z)를 보고 있어 반 바퀴
       motion: "clip", clip: "Armature|niet basic", rootMotion: 0,
       // 원거리: keep 거리까지만 다가가 멈추고 every 초마다 침을 뱉는다
       ranged: { keep: 6, range: 9, every: 2.2, speed: 3.5, damage: 12, life: 5, size: 0.7 },
     },
-    { id: "gorilla", from: 5, weight: 2, hpMul: 3, speed: 2.4, height: 1.8, radius: 0.55, touchDamage: 18, yaw: 0, motion: "clip", clip: "gorillishRUN", rootMotion: 0 },
+    { id: "gorilla", from: 5, weight: 2, hpMul: 3, speed: 2.4, height: 1.8, radius: 0.55, touchDamage: 18, yaw: 0, motion: "clip", clip: "gorillishRUN", rootMotion: 0, steady: true },
   ],
   // 보스 패턴 숫자 (boss-patterns.js). 보스마다 쓰는 패턴은 위 bosses[i].patterns
   bossPatterns: {
