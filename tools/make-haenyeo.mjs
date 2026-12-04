@@ -96,18 +96,15 @@ for (const x of [-0.075, 0.075]) {
 }
 head.add(part("Mouth", arc(0.04, 0.009, Math.PI), M.line, { p: [0, -0.095, 0.285], r: [-0.3, 0, Math.PI] }));
 
-// 이마 위로 올려 쓴 수경
+// 눈과 코를 함께 덮는 가로로 긴 타원 수경 (끈 없이 고무 두건에 붙여 쓴다).
+// 물 밖에서는 이마 위로 올려 쓴다. 타원 테 + 앞으로 볼록한 유리 한 장
 const goggles = new THREE.Group();
 goggles.name = "Goggles";
 goggles.position.set(0, 0.17, 0.215);
 goggles.rotation.x = -0.65;
 head.add(goggles);
-for (const x of [-0.075, 0.075]) {
-  goggles.add(part("GoggleRim", new THREE.TorusGeometry(0.06, 0.017, 4, 10), M.mask, { p: [x, 0, 0], s: [1, 0.8, 1] }));
-  goggles.add(part("GoggleGlass", new THREE.CircleGeometry(0.058, 10), M.glass, { p: [x, 0, 0.004], s: [1, 0.8, 1] }));
-}
-goggles.add(part("GoggleBridge", new THREE.BoxGeometry(0.04, 0.025, 0.025), M.mask));
-head.add(part("GoggleStrap", new THREE.TorusGeometry(0.262, 0.013, 3, 14), M.mask, { p: [0, 0.07, -0.01], r: [Math.PI / 2 + 0.45, 0, 0] }));
+goggles.add(part("GoggleRim", new THREE.TorusGeometry(0.1, 0.02, 5, 18), M.mask, { s: [1.35, 0.8, 1] }));
+goggles.add(part("GoggleGlass", sphere(0.1, 14, 10), M.glass, { p: [0, 0, 0.004], s: [1.35, 0.8, 0.35] }));
 
 // ── 팔: 어깨에 관절(Group)을 두어 게임에서 흔들 수 있게 ────────────────
 function makeArm(side) {
