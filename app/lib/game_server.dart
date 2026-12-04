@@ -27,6 +27,7 @@ ContentType contentTypeFor(String path) {
     'json' => ContentType.json,
     'glb' => ContentType('model', 'gltf-binary'),
     'png' => ContentType('image', 'png'),
+    'jpg' || 'jpeg' => ContentType('image', 'jpeg'), // 첫 화면 4컷 만화 그림
     _ => ContentType.binary,
   };
 }

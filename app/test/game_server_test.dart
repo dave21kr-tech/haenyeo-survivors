@@ -22,6 +22,7 @@ void main() {
     expect(contentTypeFor('index.html').mimeType, ContentType.html.mimeType);
     expect(contentTypeFor('style.css').mimeType, 'text/css');
     expect(contentTypeFor('x.glb').mimeType, 'model/gltf-binary');
+    expect(contentTypeFor('public/story/cut1.jpg').mimeType, 'image/jpeg');
     expect(contentTypeFor('x.bin').mimeType, ContentType.binary.mimeType);
   });
 }
