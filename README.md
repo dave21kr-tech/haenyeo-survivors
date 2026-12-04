@@ -23,6 +23,19 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 ## 배포 주소
 
 - 웹 게임: <https://haenyeo-survivors.vercel.app>
+- 휴대폰 카메라로 아래 QR 코드를 찍으면 바로 열립니다.
+
+<img src="portfolio/qr-vercel.png" alt="배포 주소 QR 코드" width="180">
+
+## 포트폴리오
+
+| 파일 | 내용 |
+|---|---|
+| [포트폴리오 PPT](portfolio/haenyeo_portfolio.pptx) | 17장 — 기획 의도, 제주 설화 세계관, 무기 7종, 제주어 대사, 구조·테스트·배포 |
+| [기능 소개 영상](portfolio/haenyeo_intro.mp4) | 2분 25초, 1920×1080 — 실제 게임 화면 + 한국어 내레이션 · 자막 |
+| [QR 코드](portfolio/qr-vercel.png) | 배포 주소 <https://haenyeo-survivors.vercel.app> |
+
+> 기획 의도: **"가장 제주다운 이야기로 만든 직관적인 액션"** — 제주 신화(설문대할망·영등할망), 해녀 문화, 제주어, 특산물을 로그라이트 액션에 녹여 플레이하는 것만으로 제주를 경험하게 했습니다.
 
 ## 게임 방법
 
@@ -69,36 +82,84 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 3. 난이도 숫자는 `src/config.js`, 화면 문구는 `src/brand.js` 한 곳에만 둡니다.
 4. 계산 규칙은 three.js 없는 순수 함수로 빼서 `npm test` 로 확인합니다.
 
-## 처음 실행하기
+## 다시 열었을 때 실행하기 (튜토리얼)
 
-준비물: Node.js 22 이상 · (앱) Flutter 3.35 이상 · (랭킹) Supabase 프로젝트
+오랜만에 이 프로젝트를 열었을 때 아래 순서대로 하면 됩니다.
 
-### 1. 웹 게임
+### 0. 준비물 확인
+
+| 도구 | 언제 필요 | 확인 명령 |
+|---|---|---|
+| Node.js 22 이상 | 웹 게임 (필수) | `node -v` |
+| Git | 코드 받기·올리기 | `git --version` |
+| Flutter 3.35 이상 + Android Studio(에뮬레이터) | 앱 | `flutter doctor` |
+| Supabase 프로젝트 | 랭킹 (없어도 게임은 됨) | — |
+
+### 1. 코드 받기
 
 ```bash
-npm install
-npm start            # http://localhost:5180
-npm test             # 단위 테스트
+git clone https://github.com/dave21kr-tech/haenyeo-survivors.git
+cd haenyeo-survivors
+npm install          # three.js 하나만 설치됨
 ```
 
-- 주소 뒤에 `#debug` 를 붙이면 개발자 도구에서 `window.game` 으로 게임 상태를 볼 수 있습니다.
-- 랭킹까지 쓰려면 `.env.example` 을 `.env` 로 복사해 값을 넣습니다 ([랭킹](docs/ranking.md)).
-- 해녀 모델을 고쳤으면 `npm run model` 로 `public/models/haenyeo.glb` 를 다시 만듭니다. 미리보기: `/tools/preview.html`
+이미 받아 둔 폴더라면 `git pull` 로 최신으로 맞춥니다.
 
-### 2. 앱 (app)
+### 2. 웹 게임 켜기
 
 ```bash
-npm run app:www      # 게임 파일을 app/assets/www 로 복사
+npm start            # 브라우저에서 http://localhost:5180 열기
+```
+
+- 첫 화면 4컷 만화 → "게임 시작" → 방향키로 걸으면 됩니다.
+- 빌드 도구가 없어서 `src/` 파일을 고치고 **브라우저를 새로 고침**하면 바로 반영됩니다.
+- 주소 끝에 `#debug` 를 붙이면 개발자 도구(F12)에서 `window.game` 으로 게임 상태를 볼 수 있고, `B` 키로 보스를 바로 부를 수 있습니다.
+
+### 3. 테스트
+
+```bash
+npm test             # 게임 규칙(순수 함수) 단위 테스트 — 모두 통과해야 함
+```
+
+### 4. 랭킹 쓰기 (선택)
+
+1. `.env.example` 을 복사해 `.env` 를 만듭니다.
+2. Supabase › Project Settings › API 에서 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 값을 넣습니다.
+3. 표가 없다면 [랭킹 문서](docs/ranking.md)의 SQL 로 `rankings` 표를 만듭니다.
+4. `npm start` 를 다시 켜면 결과 화면에서 랭킹 등록이 됩니다.
+
+`.env` 는 git 에 올라가지 않습니다. 값이 없으면 랭킹만 "불러오지 못했어요"로 나오고 게임은 그대로 됩니다.
+
+### 5. 앱 (app) 실행·빌드
+
+```bash
+npm run app:www                          # 게임 파일을 app/assets/www 로 복사 (게임을 고칠 때마다)
 cd app
 flutter pub get
-flutter run          # 에뮬레이터나 폰을 먼저 켜 둠
+flutter emulators                        # 만들어 둔 에뮬레이터 이름 보기
+flutter emulators --launch <이름>         # 에뮬레이터 켜기 (또는 폰을 USB 로 연결)
+flutter run                              # 앱 설치하고 실행
+flutter build apk --debug                # APK 파일만 만들기 → build/app/outputs/flutter-apk/
 ```
 
-게임을 고친 뒤에는 `npm run app:www` 를 다시 해야 앱에 들어갑니다. 검사: `flutter analyze`, `flutter test`
+검사: `flutter analyze`, `flutter test`
 
-### 3. 배포 (Vercel)
+### 6. 해녀 모델을 고쳤을 때
+
+`npm run model` 로 `public/models/haenyeo.glb` 를 다시 만듭니다. 미리보기: <http://localhost:5180/tools/preview.html>
+
+### 7. 배포 (Vercel)
 
 GitHub `main` 에 푸시하면 Vercel 이 `npm run build`(→ `dist/`)로 자동 배포합니다. 랭킹용 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 는 Vercel › Settings › Environment Variables 에 넣습니다.
+
+### 자주 막히는 곳
+
+| 증상 | 해결 |
+|---|---|
+| 해녀 모델을 불러오지 못했어요 | 파일을 더블클릭해 열지 말고 `npm start` 로 연 주소에서 실행 |
+| 5180 포트가 이미 쓰는 중 | 켜 둔 다른 `npm start` 창을 닫고 다시 실행 |
+| 앱에 고친 내용이 안 보임 | `npm run app:www` 를 다시 하고 `flutter run` |
+| 랭킹이 안 됨 | `.env` 의 두 값 확인 · 배포는 Vercel 환경 변수 확인 |
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
