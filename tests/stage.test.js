@@ -1,11 +1,11 @@
 // 스테이지·점수 규칙 테스트. 실행: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
+import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
 import { applyChoice, newBuild } from "../src/upgrades.js";
 
 const ZOMBIE = { hp: 30, hpPerMinute: 20 };
-const STAGE = { zombieHpPerStage: 0.3, spawnFasterPerStage: 0.08, spawnSlowerWithBoss: 1.6 };
+const STAGE = { zombieHpPerStage: 0.3, spawnFasterPerStage: 0.08, spawnSlowerWithBoss: 1.6, lateRush: { spawn: [0, 0, 0.1, 0.2, 0.3], speed: [0, 0, 0.08, 0.16, 0.25] } };
 const SPAWN = { startInterval: 1.2, minInterval: 0.35, rampPerSecond: 0.005 };
 const STEP = { power: 0.2, moveSpeed: [0.1, 0.1, 0.5], size: 0.2, maxHp: 20, attackSpeed: 0.15, cat: 1.5 };
 
@@ -21,7 +21,20 @@ test("생성 간격: 스테이지가 오르면 짧아지고, 보스가 있으면
   const s3 = stageSpawnInterval(3, 0, false, SPAWN, STAGE);
   assert.ok(s3 < s1);
   assert.ok(Math.abs(stageSpawnInterval(1, 0, true, SPAWN, STAGE) - s1 * 1.6) < 1e-9);
-  assert.equal(stageSpawnInterval(5, 9999, false, SPAWN, STAGE), SPAWN.minInterval);
+  assert.equal(stageSpawnInterval(2, 9999, false, SPAWN, STAGE), SPAWN.minInterval);
+});
+
+test("3스테이지부터 5스테이지까지 리젠이 점점 잦아지고 이동 속도도 점점 빨라진다", () => {
+  const late = (stage) => stageSpawnInterval(stage, 9999, false, SPAWN, STAGE); // 최소 간격에 닿은 뒤
+  assert.ok(Math.abs(late(3) - SPAWN.minInterval * 0.9) < 1e-9);
+  assert.ok(late(4) < late(3) && late(5) < late(4));
+  assert.ok(Math.abs(late(5) - SPAWN.minInterval * 0.7) < 1e-9);
+  assert.equal(stageEnemySpeed(1, STAGE), 1);
+  assert.equal(stageEnemySpeed(2, STAGE), 1);
+  assert.equal(stageEnemySpeed(3, STAGE), 1.08);
+  assert.ok(stageEnemySpeed(4, STAGE) > stageEnemySpeed(3, STAGE));
+  assert.equal(stageEnemySpeed(5, STAGE), 1.25);
+  assert.equal(stageEnemySpeed(9, STAGE), 1.25); // 표보다 높으면 마지막 칸
 });
 
 test("보스까지 남은 시간은 0 아래로 내려가지 않는다", () => {

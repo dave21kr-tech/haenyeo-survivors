@@ -24,6 +24,10 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   }
 
   // 해녀 둘레 화면 밖 땅 위에 좀비 하나. hp 는 스테이지 규칙(stage.js)이 정한다
+  // 새로 나오는 좀비·몬스터의 이동 속도 배율. 스테이지가 오르면 main.js 가 바꾼다 (stage.js 의 stageEnemySpeed)
+  let speedScale = 1;
+  const setSpeedScale = (k) => (speedScale = k);
+
   // 보스가 아닌 적 수 (좀비·몬스터를 합쳐 GAME.zombie.max 까지)
   const crowd = () => list.filter((e) => e.kind !== "boss").length;
 
@@ -43,7 +47,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     const z = GAME.zombie;
     return add("zombie", zombieKit.make(), at, {
       hp,
-      speed: z.speed + Math.random() * z.speedJitter,
+      speed: (z.speed + Math.random() * z.speedJitter) * speedScale,
       radius: z.radius,
       height: z.height,
       touchDamage: z.touchDamage,
@@ -59,7 +63,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     const m = GAME.monsters.find((x) => x.id === id);
     return add(id, monsterKits[id].make(), at, {
       hp: Math.round(zombieHp * m.hpMul),
-      speed: m.speed,
+      speed: m.speed * speedScale,
       radius: m.radius,
       height: m.height,
       touchDamage: m.touchDamage,
@@ -174,5 +178,5 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     return dmg;
   }
 
-  return { list, alive, spawnZombie, spawnMonster, spawnBoss, hit, update, touchDamage };
+  return { list, alive, spawnZombie, spawnMonster, spawnBoss, setSpeedScale, hit, update, touchDamage };
 }

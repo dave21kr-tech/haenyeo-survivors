@@ -10,8 +10,17 @@ export function stageZombieHp(stage, secondsInStage, zombieCfg, stageCfg) {
 // 다음 좀비까지의 간격. 스테이지가 오르면 조금 더 자주, 보스와 싸우는 동안은 덜 자주
 export function stageSpawnInterval(stage, secondsInStage, bossAlive, spawnCfg, stageCfg) {
   const base = spawnInterval(secondsInStage, spawnCfg) * Math.max(0.5, 1 - (stage - 1) * stageCfg.spawnFasterPerStage);
-  return Math.max(spawnCfg.minInterval, base) * (bossAlive ? stageCfg.spawnSlowerWithBoss : 1);
+  const rush = 1 - rushAt(stage, stageCfg.lateRush.spawn); // 3스테이지부터는 최소 간격 아래로도 더 자주
+  return Math.max(spawnCfg.minInterval, base) * rush * (bossAlive ? stageCfg.spawnSlowerWithBoss : 1);
 }
+
+// 이번 스테이지에서 새로 나오는 좀비·몬스터의 이동 속도 배율 (3스테이지부터 점점 빨라진다)
+export function stageEnemySpeed(stage, stageCfg) {
+  return 1 + rushAt(stage, stageCfg.lateRush.speed);
+}
+
+// 스테이지 칸 값. 표보다 높은 스테이지는 마지막 칸을 쓴다
+const rushAt = (stage, list) => list[Math.min(stage, list.length) - 1] ?? 0;
 
 // 이번 스테이지에 나올 수 있는 적과 뽑힐 비율. 몬스터는 from 스테이지부터 나오고 그 뒤로도 계속 나온다.
 // monsters: config.js 의 GAME.monsters, zombieWeight: 좀비가 뽑힐 비율

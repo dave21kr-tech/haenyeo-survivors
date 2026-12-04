@@ -22,7 +22,7 @@ import { createPlayer } from "./player.js";
 import { createCat } from "./cat.js";
 import { createHorse } from "./horse.js";
 import { createProjectiles } from "./projectiles.js";
-import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageSpawnInterval, stageZombieHp } from "./stage.js";
+import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "./stage.js";
 import { applyChoice, drawChoices, isFinalPick, isRiding, newBuild } from "./upgrades.js";
 import { createWeapons } from "./weapons/index.js";
 import { createSpeech } from "./speech.js";
@@ -315,6 +315,8 @@ function updateEnding(dt) {
   enemies.update(dt, state.pos); // 쓰러지는 동작만 마저 (살아 있는 적은 없다)
   fireworks.update(dt, { x: state.pos.x, y: state.y, z: state.pos.z });
   speech.update(dt, { x: state.pos.x, y: state.y + GAME.speech.headHeight, z: state.pos.z });
+  // 길고양이도 깡충 뛰는 해녀 머리 위에 붙은 채 뱅글뱅글 돈다 (해녀 모델의 높이를 그대로 따라간다)
+  cat.update(dt, state.build.cat > 0, state.pos, player.model.position.y, end.t * GAME.cat.endingSpin);
   if (!end.shown && end.t >= GAME.ending.resultDelay) {
     end.shown = true;
     showFinalResult();
@@ -366,6 +368,7 @@ function spawn(dt) {
   state.spawnTimer -= dt;
   if (state.spawnTimer <= 0) {
     state.spawnTimer += stageSpawnInterval(state.stage, state.stageTime, !!state.boss, GAME.spawn, GAME.stage);
+    enemies.setSpeedScale(stageEnemySpeed(state.stage, GAME.stage));
     // 스테이지가 오를수록 몬스터가 섞여 나온다 (config.js 의 GAME.monsters)
     const hp = stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage);
     const id = pickEnemy(enemyPool(state.stage, GAME.monsters, GAME.zombieWeight));
@@ -378,7 +381,7 @@ function spawn(dt) {
     state.boss = enemies.spawnBoss(state.pos, index);
     if (state.boss) {
       toast(BRAND.bossAppears(BRAND.bossNames[index]));
-      speech.say(BRAND.lines.boss, true);
+      speech.say(line(BRAND.lines.boss), true);
     }
   }
 }

@@ -10,7 +10,7 @@ export function createLevelUp(root) {
   root.querySelector("#levelup-hint").textContent = BRAND.levelUpHint;
 
   function card(id, n, build) {
-    // 고르면 최고 레벨이 되는 무기(와 제주마)는 바뀐 공격 방식을 보여 주고 카드를 빛나게 한다
+    // 고르면 최고 레벨이 되는 무기(와 제주마, 길고양이)는 바뀐 공격 방식을 보여 주고 카드를 빛나게 한다
     const final = isFinalPick(build, id, GAME.weaponMaxLevel);
     const info = final ? { ...BRAND.choices[id], ...BRAND.choices[id].final } : BRAND.choices[id];
     const b = document.createElement("button");

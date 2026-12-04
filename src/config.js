@@ -31,6 +31,10 @@ export const GAME = {
     zombieHpPerStage: 0.3, // 스테이지가 하나 오를 때마다 좀비 체력 +30%
     spawnFasterPerStage: 0.08, // 스테이지가 하나 오를 때마다 좀비가 8% 더 자주
     spawnSlowerWithBoss: 1.6, // 보스와 싸우는 동안은 좀비가 덜 나온다 (간격 × 1.6)
+    // 3스테이지부터 점점 거세진다. 칸은 1~5 스테이지 순서
+    // spawn = 좀비·몬스터가 나오는 간격을 그만큼 줄임 (가장 빨리 나오는 간격 minInterval 보다도 더)
+    // speed = 좀비·몬스터 이동 속도를 그만큼 올림 (보스는 그대로)
+    lateRush: { spawn: [0, 0, 0.1, 0.2, 0.3], speed: [0, 0, 0.08, 0.16, 0.25] },
     bossRewardPicks: 1, // 보스를 잡으면 레벨업 카드를 몇 번 고르게 할지 (마지막 보스는 바로 승리)
   },
   // 해녀 말풍선 (speech.js). 초 단위
@@ -100,7 +104,7 @@ export const GAME = {
   upgrade: { power: 0.2, moveSpeed: [0.1, 0.1, 0.5], size: 0.2, maxHp: 20, attackSpeed: 0.15, cat: 1.5 },
   // 길고양이(패시브): 해녀 머리 위에 올라타 함께 다닌다. height = 고양이 키(m),
   // lift = 해녀 발에서 고양이 발까지 높이(m, 해녀 머리 꼭대기 1.28 보다 조금 낮게 해 머리에 폭 앉게)
-  cat: { height: 0.4, lift: 1.2 },
+  cat: { height: 0.4, lift: 1.2, endingSpin: 5 }, // endingSpin = 승리 춤 때 머리 위에서 도는 빠르기 (라디안/초, 5 ≈ 1.25초에 한 바퀴)
   // 제주마(이동 속도 3단계): height = 말 키(m), seat = 해녀를 올리는 안장 높이(m),
   // yaw = 모델 머리를 +z(앞)로 돌리는 각도, runSpeed = 달리는 동작 빠르기
   horse: { height: 1.4, seat: 0.75, yaw: 0, runSpeed: 1 },

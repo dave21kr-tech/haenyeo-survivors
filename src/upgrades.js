@@ -29,8 +29,11 @@ export const isMaxed = (build, id, maxLevel) =>
   (WEAPONS.includes(id) && build.weapons[id] >= maxLevel) || (id === "moveSpeed" && build.moveLevel >= MOVE_MAX);
 
 // 이 선택지를 고르면 최고 레벨이 되나 (레벨업 카드를 빛나게 할지)
+// 길고양이는 한 번만 고르는 패시브라 처음 고를 때가 곧 마지막 — 카드가 빛난다
 export const isFinalPick = (build, id, maxLevel) =>
-  (WEAPONS.includes(id) && build.weapons[id] === maxLevel - 1) || (id === "moveSpeed" && build.moveLevel === MOVE_MAX - 1);
+  (WEAPONS.includes(id) && build.weapons[id] === maxLevel - 1) ||
+  (id === "moveSpeed" && build.moveLevel === MOVE_MAX - 1) ||
+  (id === "cat" && !build.cat);
 
 // 제주마를 탔나
 export const isRiding = (build) => build.moveLevel >= MOVE_MAX;

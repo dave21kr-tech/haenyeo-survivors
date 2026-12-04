@@ -115,6 +115,8 @@ test("길고양이: 고르면 초당 회복량이 생기고, 그 뒤로는 선�
   assert.ok(seen.has("cat"));
   b = applyChoice(b, "cat", STEP);
   assert.equal(b.cat, 1.5);
+  assert.equal(isFinalPick(newBuild(), "cat", 5), true); // 한 번뿐인 패시브라 카드가 빛난다
+  assert.equal(isFinalPick(b, "cat", 5), false);
   for (let i = 0; i < 300; i++) assert.ok(!drawChoices(b, rand, 3, 5, 3).includes("cat"));
 });
 
