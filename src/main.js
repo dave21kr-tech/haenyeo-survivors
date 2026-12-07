@@ -13,7 +13,7 @@ import { createEnemyShots } from "./enemy-shots.js";
 import { createFireworks } from "./fireworks.js";
 import { createBossPatterns } from "./boss-patterns.js";
 import { showResult, updateHud } from "./hud.js";
-import { heightAt, mostOpenCell, slideMove } from "./grid.js";
+import { heightAt, isWalkable, mostOpenCell, slideMove } from "./grid.js";
 import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createCaveMap, createCaveSky } from "./cave-map.js";
@@ -130,15 +130,17 @@ const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, creat
 const owlKit = monsterKits.owl ?? createBossKit(assets.owl, BASE.game.monsters.find((m) => m.id === "owl"));
 const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
 // 2챕터 원혼 (ghosts.js): 사람 팩의 여자 셋(쪽머리)·남자아이를 투명한 실루엣으로
-// 원혼이 해녀 앞에 멈추면 해녀 쪽으로 조금 나와 선물을 놓는다 — 아이는 지슬, 어른은 금빛 구슬(버프는 그때 고른다)
+// 원혼이 해녀 둘레 stopAt 안에 들어오면 그 자리에 선물을 놓는다 — 아이는 지슬, 어른은 금빛 구슬(버프는 그때 고른다)
 const gifts = CHAPTER === 2 ? createGifts(scene, GAME.chapter2.ghosts.gifts, (x, z) => heightAt(grid, x, z)) : null;
 const ghosts =
   CHAPTER === 2
     ? createGhosts(scene, grid, createGhostKit(assets.ghostPeople, assets.ghostHair, GAME.chapter2.ghosts.height), (g) => {
-        const d = Math.hypot(state.pos.x - g.x, state.pos.z - g.z) || 1;
-        const k = Math.min(0.8, d) / d;
-        const x = g.x + (state.pos.x - g.x) * k;
-        const z = g.z + (state.pos.z - g.z) * k;
+        // 원혼은 벽을 지나다니니, 벽 속이면 해녀 쪽으로 당겨 주울 수 있는 땅에 놓는다 (선물은 안 사라지므로)
+        let { x, z } = g;
+        for (let k = 0; k < 1 && !isWalkable(grid, x, z); k += 0.05) {
+          x = g.x + (state.pos.x - g.x) * k;
+          z = g.z + (state.pos.z - g.z) * k;
+        }
         if (g.kind === "child") gifts.drop("heal", x, z);
         else gifts.drop("orb", x, z, pickBuff(Math.random));
       })

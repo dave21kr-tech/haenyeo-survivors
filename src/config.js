@@ -201,16 +201,16 @@ export const GAME = {
     dragons: { count: 5, hpMul: 1 },
     // 원혼 (ghosts.js, ghost-rules.js): start 초부터 나오기 시작 — 처음엔 firstEvery 초마다 하나, 점점 잦아져
     // 용이 나오는 dragonAt 부터는 lastEvery 초마다. 아이(childChance)는 지슬, 어른은 금빛 구슬을 놓고 간다
-    // appear = 해녀 둘레 나타나는 거리 (몬스터처럼 멀리 아무 자리), speed = 다가오는 빠르기, stopAt = 해녀 앞 몇 m 에서 멈추는가, linger = 멈춰 있는 시간, fade = 나타나고 사라지는 시간
+    // appear = 해녀 둘레 나타나는 거리 (몬스터처럼 멀리 아무 자리), speed = 다가오는 빠르기, stopAt = 해녀 둘레 몇 m 안에 들어오면 그 자리에 멈춰 선물을 놓는가, linger = 멈춰 있는 시간, fade = 나타나고 사라지는 시간
     ghosts: {
       start: 120, firstEvery: 40, lastEvery: 2, childChance: 0.5,
       height: { adult: 1.6, child: 0.95 },
-      appear: { min: 10, max: 15 }, stopAt: 2.2, speed: 2, linger: 1.2, fade: 0.8,
+      appear: { min: 10, max: 15 }, stopAt: 5, speed: 2, linger: 1.2, fade: 0.8,
       // opacity = 속 진하기, rimAlpha = 가장자리 진하기, lowFade = 키의 이만큼 아래쪽은 발치로 갈수록 흐려진다
       opacity: 0.22, rimAlpha: 0.55, lowFade: 0.45, color: 0x8fb4ff, rim: 0xffd27a,
-      // 선물 (gifts.js): 해녀가 pickup m 안에 오면 먹는다. life 초가 지나면 사라진다 (끝 3초는 깜빡인다)
+      // 선물 (gifts.js): 해녀가 pickup m 안에 오면 먹는다. 먹을 때까지 사라지지 않는다
       //   지슬 = 최대 체력의 heal 만큼 회복 / 금빛 구슬 = 셋 중 하나: shield 초 무적, power.sec 초 무기 파워 × power.mul, stun 초 모든 적 기절
-      gifts: { pickup: 0.9, life: 20, heal: 0.5, shield: 5, power: { sec: 10, mul: 1.5 }, stun: 3 },
+      gifts: { pickup: 0.9, heal: 0.5, shield: 5, power: { sec: 10, mul: 1.5 }, stun: 3 },
     },
   },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%

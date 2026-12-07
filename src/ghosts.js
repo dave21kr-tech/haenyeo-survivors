@@ -52,7 +52,7 @@ export function createGhosts(scene, grid, kit, onStop = () => {}) {
   const cfg = GAME.chapter2.ghosts;
   const list = [];
 
-  // 몬스터처럼 해녀(center) 둘레 appear 거리의 아무 자리에 나타나, 해녀 stopAt 앞까지 따라온다
+  // 몬스터처럼 해녀(center) 둘레 appear 거리의 아무 자리에 나타나, 해녀 둘레 stopAt 안에 들어올 때까지 따라온다
   function spawn(kind, center) {
     const at = randomWalkableNear(grid, center, cfg.appear.min, cfg.appear.max, Math.random, 60);
     if (!at) return null;
