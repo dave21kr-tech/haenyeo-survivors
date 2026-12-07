@@ -1,8 +1,6 @@
 // 첫 화면 4컷 만화 (이야기 소개). 한 컷씩 넘기고, 마지막 컷에서 "게임 시작" 또는 "게임 방법".
-// 그림은 public/story/cut1.jpg ~ cut4.jpg. 아직 없으면 빈 칸에 나레이션만 보여 준다.
-// 문구는 brand.js 의 BRAND.story, 게임 방법은 BRAND.howto.
-
-export const STORY_IMAGE = (n) => `/public/story/cut${n}.jpg`;
+// 그림 주소는 BRAND.story.images (기본은 public/story/cut1~4.jpg). 그림을 못 불러오면 빈 칸에 나레이션만 보여 준다.
+// 문구는 brand.js 의 BRAND.story, 게임 방법은 BRAND.howto. 컷 수는 관리자 모드에서 바뀔 수 있다.
 
 // 다음 컷 번호 (순수 함수 — 테스트용으로 내보낸다). 마지막 컷 다음이면 done
 export function nextCut(index, count) {
@@ -43,7 +41,7 @@ export function playStory(root, story, howto) {
   img.onload = () => root.classList.remove("empty");
 
   function show() {
-    img.src = STORY_IMAGE(index + 1);
+    img.src = story.images[index];
     img.alt = story.cuts[index];
     text.textContent = story.cuts[index];
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i === index));

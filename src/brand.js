@@ -6,8 +6,10 @@ export const BRAND = {
   help: "WASD · 방향키 · 화면 끌기: 걷기  /  무기는 저절로 써요  /  좀비가 떨군 조개를 모으면 레벨 업  /  B: 보스 부르기(시험용)",
   bossAppears: (name) => `보스 ${name} 나타났어요!`,
   heal: "🍠 따끈한 군고구마! 체력 회복",
-  // 첫 화면 4컷 만화 나레이션 (story.js). 그림은 public/story/cut1~4.jpg
+  // 첫 화면 4컷 만화 (story.js). images[i] 그림에 cuts[i] 나레이션 — 두 목록은 칸 수가 같아야 한다.
+  // 관리자 모드(#admin)에서 컷을 더하고 빼거나 그림을 올리면 그 값이 이 자리를 덮어쓴다
   story: {
+    images: ["/public/story/cut1.jpg", "/public/story/cut2.jpg", "/public/story/cut3.jpg", "/public/story/cut4.jpg"],
     cuts: [
       "오래전, 설문대할망과 영등할망이 깊은 바다 아래 가두어 둔 어둠의 봉인이 흔들리기 시작했다.",
       "해저 균열에서 솟구친 검은 탁류에 물든 자들이 되살아나, 제주의 바다와 땅을 덮쳐온다.",

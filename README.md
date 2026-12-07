@@ -14,7 +14,7 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | `src/` | 게임 코드 (three.js, ES 모듈 + import map — 빌드 도구 없음) |
 | `src/weapons/` | 무기 7종 |
 | `public/` | 3D 모델(`models/`), 첫 화면 4컷 만화(`story/`) |
-| `api/` | 랭킹 서버 함수 (`ranking.js`, Vercel) |
+| `api/` | 서버 함수 (Vercel) — 랭킹 `ranking.js`, 관리자 모드 밸런스 `balance.js` |
 | `app/` | 안드로이드 앱 (Flutter — 게임을 앱 안의 작은 서버로 띄워 웹뷰로 보여 줌) |
 | `tests/` | 규칙(순수 함수) 단위 테스트 |
 | `tools/` | 미리보기 서버, 해녀 모델 만들기, 앱·배포용 파일 복사 |
@@ -76,6 +76,7 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | 문서 | 내용 |
 |---|---|
 | [구조와 에셋](docs/architecture.md) | 한 프레임의 흐름, 파일 나눔, 3D 모델 목록과 만든 이·라이선스 |
+| [관리자 모드](docs/admin.md) | `#admin` 밸런스 에디터 — 코드 없이 숫자·대사·카드·몬스터·4컷 만화를 고쳐 저장, Supabase 표 만들기 |
 | [랭킹](docs/ranking.md) | 랭킹 서버 함수, Supabase 표 만들기, 환경 변수 넣기 |
 | [제주어 어휘](docs/jeju-words.md) | 게임 문구에 쓸 제주어 (출처: 제주학연구센터) |
 | [앱](app/README.md) | Flutter 앱 껍데기 |
