@@ -199,6 +199,16 @@ export const GAME = {
     elites: { every: 60, count: 2, order: [0, 1, 2, 3], hpMul: 1 },
     // dragonAt 초에 한라산 용(다섯째 보스) count 마리 — 다 잡으면 엔딩 만화 → 결과 화면. 체력은 보스 그대로 × hpMul
     dragons: { count: 5, hpMul: 1 },
+    // 원혼 (ghosts.js, ghost-rules.js): start 초부터 나오기 시작 — 처음엔 firstEvery 초마다 하나, 점점 잦아져
+    // 용이 나오는 dragonAt 부터는 lastEvery 초마다. 아이(childChance)는 지슬, 어른은 금빛 구슬을 놓고 간다
+    // appear = 해녀 둘레 나타나는 거리 (몬스터처럼 멀리 아무 자리), speed = 다가오는 빠르기, stopAt = 해녀 앞 몇 m 에서 멈추는가, linger = 멈춰 있는 시간, fade = 나타나고 사라지는 시간
+    ghosts: {
+      start: 120, firstEvery: 40, lastEvery: 2, childChance: 0.5,
+      height: { adult: 1.6, child: 0.95 },
+      appear: { min: 10, max: 15 }, stopAt: 2.2, speed: 2, linger: 1.2, fade: 0.8,
+      // opacity = 속 진하기, rimAlpha = 가장자리 진하기, lowFade = 키의 이만큼 아래쪽은 발치로 갈수록 흐려진다
+      opacity: 0.22, rimAlpha: 0.55, lowFade: 0.45, color: 0x8fb4ff, rim: 0xffd27a,
+    },
   },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
   // halfW·halfD = 동서·남북 반지름, entrance = 남쪽 입구 너비(각도), wall = 벽 높이(남·옆·북 — 남쪽은 카메라를 가리지 않게 낮게)

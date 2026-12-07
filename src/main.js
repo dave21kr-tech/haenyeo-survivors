@@ -37,6 +37,9 @@ import { playStory } from "./story.js";
 import { mountTestBar, readTestMode } from "./test-mode.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
+import { createGhosts } from "./ghosts.js";
+import { createGhostKit } from "./ghost-kit.js";
+import { ghostKind, ghostTick } from "./ghost-rules.js";
 
 const $ = (id) => document.getElementById(id);
 document.title = BRAND.name;
@@ -125,6 +128,8 @@ const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, creat
 // 부엉이 무리용 틀. 관리자가 몬스터 출현에서 부엉이를 빼도 무리는 날아오게 처음 설정으로 만든다
 const owlKit = monsterKits.owl ?? createBossKit(assets.owl, BASE.game.monsters.find((m) => m.id === "owl"));
 const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
+// 2챕터 원혼 (ghosts.js): 사람 팩의 여자 셋(쪽머리)·남자아이를 투명한 실루엣으로
+const ghosts = CHAPTER === 2 ? createGhosts(scene, grid, createGhostKit(assets.ghostPeople, assets.ghostHair, GAME.chapter2.ghosts.height)) : null;
 const enemyShots = createEnemyShots(scene);
 // 보스가 부하를 부를 때: 지금 스테이지 좀비 체력으로 보스 둘레에
 const summonMinion = (kind, at) => {
@@ -160,6 +165,7 @@ const state = {
   boss: null, // 지금 싸우는 보스 (없으면 null)
   bossKills: 0,
   dragons: null, // 2챕터: 7분에 나온 한라산 용들 (다 잡으면 승리)
+  ghostTimer: 0, // 2챕터: 다음 원혼까지 남은 시간 (ghost-rules.js)
   spawnTimer: 1,
   throwTimer: 0.5,
   releaseIn: -1, // 던지기 동작 중 소라가 손을 떠날 때까지 남은 시간 (-1 = 없음)
@@ -199,8 +205,8 @@ async function pickChapter2Weapon() {
   clock.getDelta();
 }
 
-// 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
-if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
+// 주소 끝에 #debug(또는 관리자 테스트 판 #test)를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
+if (location.hash === "#debug" || TEST) window.game = { state, ghosts, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
 
 // 테스트 판: 보스를 끝까지 잡지 않고도 클리어·정산·다음 컷 흐름을 바로 볼 수 있게
 if (TEST) {
@@ -464,6 +470,11 @@ function spawn(dt) {
       toast(BRAND.chapter2.elitesAppear(BRAND.bossNames[due[0]], due.length));
       speech.say(line(BRAND.lines.boss), true);
     }
+    // 원혼: 2분부터 나오기 시작해 점점 잦아진다 (아이 · 어른)
+    const g = GAME.chapter2.ghosts;
+    const tick = ghostTick(state.ghostTimer, state.stageTime, dt, g, GAME.chapter2.dragonAt);
+    state.ghostTimer = tick.timer;
+    for (let n = 0; n < tick.spawn; n++) ghosts.spawn(ghostKind(Math.random, g), state.pos);
     // 7분을 버티면 한라산 용들. 체력 막대는 다섯을 합쳐 하나로 (dragonsBar)
     const d = GAME.chapter2.dragons;
     if (!state.dragons && state.stageTime >= GAME.chapter2.dragonAt) {
@@ -551,6 +562,7 @@ renderer.setAnimationLoop(() => {
       (e) => enemyShots.fire(e, state.pos),
       (e) => steerTarget(e, state.pos, bulteoks.huts, GAME.bulteok),
     );
+    ghosts?.update(dt, state.pos);
     healAtBulteok(dt);
     // 길고양이: 머리 위에서 체력을 초당 build.cat 만큼 채운다
     cat.update(dt, state.build.cat > 0, state.pos, seatY(), player.facing);

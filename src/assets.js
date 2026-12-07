@@ -30,6 +30,8 @@ export const ASSET_FILES = {
 export const CAVE_FILES = {
   caveRocks: "/public/models/ch2/free_lowpoly_volcanic_rocks_asset_pack.glb", // 현무암 절벽·기둥·바위 (이름으로 떼어 쓴다)
   flowers: "/public/models/ch2/organics_flowers.glb", // 꽃 세 송이 중 붉은 꽃 = 동백 (cave-map.js)
+  ghostPeople: "/public/models/ghost/low_poly_people_free_sample_pack.glb", // 원혼 몸 (ghost-kit.js)
+  ghostHair: "/public/models/ghost/hair.glb", // 쪽머리 마네킹 머리 — 어른 여자 원혼에 씌운다
 };
 
 // 옛 방식 재질(KHR_materials_pbrSpecularGlossiness)의 색 그림을 되살린다.
