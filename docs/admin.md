@@ -32,6 +32,8 @@ create table public.balance (
 );
 -- 화면(브라우저)이 직접 읽고 쓰지 못하게. 서버 함수(api/balance.js)는 비밀 키로 접속해 RLS 를 건너뛴다
 alter table public.balance enable row level security;
+-- 새 표에 서버용 권한이 자동으로 붙지 않는 프로젝트가 있다 (없으면 "Supabase 403 42501")
+grant select, insert, update, delete on table public.balance to service_role;
 ```
 
 2. 4컷 만화 그림은 Storage 의 `story` 통(공개)에 올라갑니다. 통이 없으면 처음 올릴 때 서버가 만듭니다.
