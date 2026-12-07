@@ -189,6 +189,10 @@ export const GAME = {
   // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),
   // 땅 격자 한 칸 크기, 장식 배치 씨앗(바꾸면 꽃밭·야자나무 자리가 바뀜)
   map: { radius: 36, shore: 27, beach: 6, cell: 0.5, seed: 2026 },
+  // 2챕터 진행 (chapter2.js). 1챕터 빌드를 이어받고 입장하자마자 새 무기를 하나 더 골라 maxWeapons 개까지.
+  // 난이도는 startStage 스테이지처럼 시작해 minutesPerStage 분마다 한 단계씩 (stage.js 의 계산을 그대로 쓴다).
+  // dragonAt 초에 한라산 용들이 나온다
+  chapter2: { maxWeapons: 4, startStage: 6, minutesPerStage: 2, dragonAt: 420 },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
   // halfW·halfD = 동서·남북 반지름, entrance = 남쪽 입구 너비(각도), wall = 벽 높이(남·옆·북 — 남쪽은 카메라를 가리지 않게 낮게)
   cave: {

@@ -1,0 +1,60 @@
+// 2챕터 진행 규칙 테스트
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { carryOver, chapter2Stage, newWeaponChoices, readCarry } from "../src/chapter2.js";
+import { stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
+import { newBuild, WEAPONS } from "../src/upgrades.js";
+import { GAME } from "../src/config.js";
+
+const seq = (...xs) => {
+  let i = 0;
+  return () => xs[i++ % xs.length];
+};
+
+test("이어받기: 빌드·레벨·기록을 그대로 가져간다", () => {
+  const build = { ...newBuild(100), power: 1.3, weapons: { ...newBuild(100).weapons, tangerine: 3, pig: 2 } };
+  const state = { build, level: 9, xp: 4, time: 612.5, kills: 340, bossKills: 5, hp: 12, pos: { x: 1, z: 2 } };
+  const back = readCarry(JSON.stringify(carryOver(state)), 100);
+  assert.deepEqual(back, { build, level: 9, xp: 4, time: 612.5, kills: 340, bossKills: 5 });
+});
+
+test("이어받기: 없거나 망가졌으면 null, 빠진 칸은 기본값으로", () => {
+  assert.equal(readCarry(null, 100), null);
+  assert.equal(readCarry("{망가짐", 100), null);
+  assert.equal(readCarry('{"level":3}', 100), null);
+  const back = readCarry('{"build":{"weapons":{"carrot":2}},"level":"x"}', 100);
+  assert.equal(back.build.weapons.carrot, 2);
+  assert.equal(back.build.weapons.tangerine, 0);
+  assert.equal(back.build.power, 1);
+  assert.equal(back.level, 1);
+});
+
+test("새 무기 카드: 아직 없는 무기만 3장", () => {
+  const build = newBuild(100);
+  build.weapons.tangerine = 5;
+  build.weapons.octopus = 2;
+  build.weapons.pig = 1;
+  const picks = newWeaponChoices(build, seq(0.1, 0.7, 0.4));
+  assert.equal(picks.length, 3);
+  assert.equal(new Set(picks).size, 3);
+  for (const id of picks) assert.ok(WEAPONS.includes(id) && build.weapons[id] === 0, id);
+});
+
+test("2챕터는 무기를 4개까지", () => {
+  assert.equal(GAME.chapter2.maxWeapons, GAME.maxWeapons + 1);
+});
+
+test("난이도: 1챕터 마지막보다 세게 시작해서 시간이 갈수록 강해진다", () => {
+  const c = GAME.chapter2;
+  assert.ok(chapter2Stage(0, c) > GAME.stage.count);
+  assert.ok(chapter2Stage(6 * 60, c) > chapter2Stage(0, c));
+  const s0 = chapter2Stage(0, c);
+  const s6 = chapter2Stage(6 * 60, c);
+  // 5스테이지 끝 무렵보다 좀비가 단단하고, 시간이 지나면 더 단단해진다
+  assert.ok(stageZombieHp(s0, 0, GAME.zombie, GAME.stage) > stageZombieHp(5, 0, GAME.zombie, GAME.stage));
+  assert.ok(stageZombieHp(s6, 360, GAME.zombie, GAME.stage) > stageZombieHp(s0, 0, GAME.zombie, GAME.stage));
+  // 더 자주 나오고, 빠르기는 5스테이지 이상
+  assert.ok(stageSpawnInterval(s6, 360, false, GAME.spawn, GAME.stage) <= stageSpawnInterval(s0, 0, false, GAME.spawn, GAME.stage));
+  assert.ok(stageEnemySpeed(s0, GAME.stage) >= stageEnemySpeed(5, GAME.stage));
+  assert.ok(Number.isInteger(chapter2Stage(95.5, c)));
+});

@@ -13,8 +13,10 @@ export function updateHud(view) {
   $("hp-text").textContent = `${Math.ceil(view.hp)} / ${view.maxHp}`;
   $("xp-fill").style.width = pct(view.xp, xpToNext(view.level));
   $("level").textContent = `Lv.${view.level}`;
-  $("chip-stage").textContent = BRAND.stage(view.stage, GAME.stage.count);
-  $("chip-boss").textContent = view.boss ? BRAND.bossFight : BRAND.bossIn(formatTime(view.countdown));
+  // 2챕터는 스테이지 대신 "폭포 동굴", 보스 대신 한라산 용들까지 남은 시간
+  const ch2 = view.chapter === 2;
+  $("chip-stage").textContent = ch2 ? BRAND.chapter2.hudPlace : BRAND.stage(view.stage, GAME.stage.count);
+  $("chip-boss").textContent = view.boss ? BRAND.bossFight : (ch2 ? BRAND.chapter2.dragonIn : BRAND.bossIn)(formatTime(view.countdown));
   // 보스가 곧 나오거나 싸우는 중이면 빨갛게
   $("chip-boss").classList.toggle("alert", !!view.boss || view.countdown <= 10);
   $("chip-kills").textContent = BRAND.kills(view.kills);

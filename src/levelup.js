@@ -22,8 +22,10 @@ export function createLevelUp(root) {
   }
 
   // choices: 선택지 id 배열, build: 지금 빌드(무기를 몇 개 가졌는지 보여 주려고)
-  function open(choices, build) {
+  // title: 위 제목 (기본은 "레벨 업!", 2챕터 입장 때는 새 무기 고르기)
+  function open(choices, build, title = BRAND.levelUp) {
     return new Promise((resolve) => {
+      root.querySelector("#levelup-title").textContent = title;
       cards.replaceChildren();
       const done = (id) => {
         removeEventListener("keydown", onKey);

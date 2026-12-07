@@ -12,7 +12,7 @@ export function pauseView(s, labels, text, maxLevel) {
   const rows = [
     [text.hp, `${Math.ceil(s.hp)} / ${s.maxHp}`],
     [text.level, `Lv.${s.level} (${s.xp} / ${s.xpNext})`],
-    [text.stage, `${s.stage} / ${s.stageCount}`],
+    [text.stage, s.stageText ?? `${s.stage} / ${s.stageCount}`], // stageText: 2챕터는 "폭포 동굴"
     [text.boss, s.boss ? text.bossFight : formatTime(s.countdown)],
     [text.time, formatTime(s.time)],
     [text.kills, `${s.kills}`],

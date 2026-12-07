@@ -42,7 +42,11 @@ export const BRAND = {
       start: "결과 보기",
       howto: "",
     },
-    soon: "🕳 폭포 동굴은 아직 만드는 중이에요",
+    place: "폭포 동굴",
+    hudPlace: "🕳 폭포 동굴",
+    dragonIn: (time) => `🐉 용까지 ${time}`,
+    pickTitle: "🗡 새 무기를 하나 더 골라요 (무기 4개까지)",
+    pause: { stage: "장소", boss: "용까지" },
   },
   // 랭킹 (ranking.js). 결과 화면에서 이름 등록 → 랭킹 화면
   ranking: {

@@ -18,6 +18,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createCaveMap, createCaveSky } from "./cave-map.js";
 import { caveStart, torchRadius } from "./cave-rules.js";
+import { CARRY_KEY, carryOver, chapter2Stage, newWeaponChoices, readCarry } from "./chapter2.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
 import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
@@ -47,8 +48,10 @@ const say = (text, isError = false) => {
   $("status").classList.toggle("error", isError);
 };
 say(BRAND.loading);
-// 첫 화면 4컷 만화. 보는 동안 모델을 불러오고, 다 보면 게임이 움직인다
-const storyDone = playStory($("story"), BRAND.story, BRAND.howto);
+// 몇 챕터인가: 주소 끝 ?chapter=2 면 2챕터 폭포 동굴
+const CHAPTER = new URLSearchParams(location.search).get("chapter") === "2" ? 2 : 1;
+// 첫 화면 4컷 만화. 보는 동안 모델을 불러오고, 다 보면 게임이 움직인다 (2챕터는 이미 입장 만화를 봤으니 건너뛴다)
+const storyDone = CHAPTER === 2 ? Promise.resolve() : playStory($("story"), BRAND.story, BRAND.howto);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -57,8 +60,6 @@ $("game").appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
-// 몇 챕터인가: 주소 끝 ?chapter=2 면 2챕터 폭포 동굴
-const CHAPTER = new URLSearchParams(location.search).get("chapter") === "2" ? 2 : 1;
 // 안개(fog)를 만들므로 카메라 맞추기(fitCamera)보다 먼저
 const caveSky = CHAPTER === 2 ? createCaveSky(scene) : null;
 if (!caveSky) createSky(scene);
@@ -167,7 +168,27 @@ const state = {
   ending: null, // 이긴 뒤 엔딩 { t, shown } — 춤·폭죽을 보여 주다가 결과 화면
 };
 
-storyDone.then(() => (state.paused = false));
+// 2챕터: 1챕터에서 맡겨 둔 빌드·레벨·기록을 이어받는다 (주소로 바로 들어왔으면 새 빌드). 체력은 가득
+if (CHAPTER === 2) {
+  const carry = readCarry(sessionStorage.getItem(CARRY_KEY), GAME.player.maxHp);
+  if (carry) Object.assign(state, carry);
+  state.hp = state.build.maxHp;
+}
+const maxWeapons = CHAPTER === 2 ? GAME.chapter2.maxWeapons : GAME.maxWeapons;
+
+storyDone.then(() => (CHAPTER === 2 ? pickChapter2Weapon() : (state.paused = false)));
+
+// 동굴에 들어오자마자 새 무기를 하나 더 고른다 (2챕터는 무기 4개까지)
+async function pickChapter2Weapon() {
+  const choices = newWeaponChoices(state.build);
+  if (choices.length) {
+    const id = await levelUp.open(choices, state.build, BRAND.chapter2.pickTitle);
+    state.build = applyChoice(state.build, id, GAME.upgrade, GAME.weaponMaxLevel);
+    toast(`${BRAND.choices[id].icon} ${BRAND.choices[id].name}!`);
+  }
+  state.paused = false;
+  clock.getDelta();
+}
 
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
 if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
@@ -195,10 +216,11 @@ function togglePause() {
         xpNext: xpToNext(state.level),
         stageCount: GAME.stage.count,
         score: scoreOf(state, GAME.score),
-        countdown: bossCountdown(state.stageTime, GAME.stage.bossAt),
+        countdown: countdown(),
+        stageText: CHAPTER === 2 ? BRAND.chapter2.place : undefined,
       },
       BRAND.choices,
-      BRAND.pause,
+      CHAPTER === 2 ? { ...BRAND.pause, ...BRAND.chapter2.pause } : BRAND.pause,
       GAME.weaponMaxLevel,
     ),
   );
@@ -364,7 +386,7 @@ async function openLevelUp() {
   state.paused = true;
   while (state.pendingLevels > 0 && !state.over) {
     const max = GAME.weaponMaxLevel;
-    const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max, GAME.maxWeapons), state.build);
+    const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max, maxWeapons), state.build);
     const before = state.build.maxHp;
     const final = isFinalPick(state.build, id, max);
     state.build = applyChoice(state.build, id, GAME.upgrade, max);
@@ -377,7 +399,12 @@ async function openLevelUp() {
   clock.getDelta(); // 고르는 동안 흐른 시간을 다음 프레임에 몰아 넣지 않게
 }
 
+// 위쪽 표시의 남은 시간: 1챕터는 이번 스테이지 보스까지, 2챕터는 한라산 용들까지
+const countdown = () => bossCountdown(state.stageTime, CHAPTER === 2 ? GAME.chapter2.dragonAt : GAME.stage.bossAt);
+
 function spawn(dt) {
+  // 2챕터는 스테이지가 없다: 동굴에 들어온 뒤 흐른 시간으로 난이도 단계를 정해 스테이지 자리에 넣는다
+  if (CHAPTER === 2) state.stage = chapter2Stage(state.stageTime, GAME.chapter2);
   state.spawnTimer -= dt;
   if (state.spawnTimer <= 0) {
     state.spawnTimer += stageSpawnInterval(state.stage, state.stageTime, !!state.boss, GAME.spawn, GAME.stage);
@@ -396,7 +423,7 @@ function spawn(dt) {
     for (const at of flock.birds) enemies.spawnFlyer(owlKit, at, flock.dir, flock.travel, hp, f);
   }
   // 이번 스테이지 보스 차례. 둘레에 빈 땅이 없어 못 나왔으면 다음 프레임에 다시
-  if (!state.boss && state.stageTime >= GAME.stage.bossAt) {
+  if (CHAPTER === 1 && !state.boss && state.stageTime >= GAME.stage.bossAt) {
     const index = state.stage - 1;
     state.boss = enemies.spawnBoss(state.pos, index);
     if (state.boss) {
@@ -444,12 +471,10 @@ $("next-chapter").onclick = async () => {
   enterChapter2();
 };
 
-// 2챕터 시작. 동굴 맵·전투는 다음 단위에서 — 지금은 결과 화면으로 돌아가 버튼에 "만드는 중"을 적는다
-// (엔딩 중에는 알림(toast)이 숨겨져 있어서)
+// 2챕터 시작: 빌드·레벨·기록을 맡기고 동굴(?chapter=2)로 다시 연다 (chapter2.js)
 function enterChapter2() {
-  $("next-chapter").textContent = BRAND.chapter2.soon;
-  $("next-chapter").disabled = true;
-  $("result").hidden = false;
+  sessionStorage.setItem(CARRY_KEY, JSON.stringify(carryOver(state)));
+  location.href = `${location.pathname}?chapter=2${location.hash}`;
 }
 
 camera.position.set(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
@@ -461,7 +486,7 @@ renderer.setAnimationLoop(() => {
   if (!state.over && !state.paused) {
     state.time += dt;
     state.stageTime += dt;
-    caveSky?.setTorch(torchRadius(state.time, GAME.cave.torch)); // 2챕터 동굴: 해녀 횃불 둘레가 1분마다 넓어진다
+    caveSky?.setTorch(torchRadius(state.stageTime, GAME.cave.torch)); // 2챕터 동굴: 해녀 횃불 둘레가 1분마다 넓어진다
     caveSky?.follow(state.pos.x, state.y, state.pos.z);
     movePlayer(dt);
     spawn(dt);
@@ -486,7 +511,8 @@ renderer.setAnimationLoop(() => {
       ...state,
       maxHp: state.build.maxHp,
       score: scoreOf(state, GAME.score),
-      countdown: bossCountdown(state.stageTime, GAME.stage.bossAt),
+      countdown: countdown(),
+      chapter: CHAPTER,
     });
     minimap.draw({ pos: state.pos, facing: player.facing, enemies: enemies.alive(), boss: state.boss, time: state.time });
     talkInFight();
