@@ -101,6 +101,7 @@ export function createGhosts(scene, grid, kit, onStop = () => {}) {
         fade = Math.min(1, g.t / cfg.fade);
         if (d - step <= cfg.stopAt + 0.01 && g.t >= cfg.fade) {
           g.phase = "stay";
+          g.holder.traverse((o) => o.userData.keep && (o.visible = false)); // 들고 온 지슬은 내려놓는다 (선물로 바뀐다)
           g.away = Math.atan2(-dx, -dz); // 물러날 쪽: 해녀 반대편
           g.t = 0;
           onStop(g);

@@ -39,7 +39,8 @@ import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
 import { createGhosts } from "./ghosts.js";
 import { createGhostKit } from "./ghost-kit.js";
-import { ghostKind, ghostTick } from "./ghost-rules.js";
+import { ghostKind, ghostTick, healBy, pickBuff, poweredBuild } from "./ghost-rules.js";
+import { createGifts } from "./gifts.js";
 
 const $ = (id) => document.getElementById(id);
 document.title = BRAND.name;
@@ -129,7 +130,19 @@ const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, creat
 const owlKit = monsterKits.owl ?? createBossKit(assets.owl, BASE.game.monsters.find((m) => m.id === "owl"));
 const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
 // 2챕터 원혼 (ghosts.js): 사람 팩의 여자 셋(쪽머리)·남자아이를 투명한 실루엣으로
-const ghosts = CHAPTER === 2 ? createGhosts(scene, grid, createGhostKit(assets.ghostPeople, assets.ghostHair, GAME.chapter2.ghosts.height)) : null;
+// 원혼이 해녀 앞에 멈추면 해녀 쪽으로 조금 나와 선물을 놓는다 — 아이는 지슬, 어른은 금빛 구슬(버프는 그때 고른다)
+const gifts = CHAPTER === 2 ? createGifts(scene, GAME.chapter2.ghosts.gifts, (x, z) => heightAt(grid, x, z)) : null;
+const ghosts =
+  CHAPTER === 2
+    ? createGhosts(scene, grid, createGhostKit(assets.ghostPeople, assets.ghostHair, GAME.chapter2.ghosts.height), (g) => {
+        const d = Math.hypot(state.pos.x - g.x, state.pos.z - g.z) || 1;
+        const k = Math.min(0.8, d) / d;
+        const x = g.x + (state.pos.x - g.x) * k;
+        const z = g.z + (state.pos.z - g.z) * k;
+        if (g.kind === "child") gifts.drop("heal", x, z);
+        else gifts.drop("orb", x, z, pickBuff(Math.random));
+      })
+    : null;
 const enemyShots = createEnemyShots(scene);
 // 보스가 부하를 부를 때: 지금 스테이지 좀비 체력으로 보스 둘레에
 const summonMinion = (kind, at) => {
@@ -166,6 +179,7 @@ const state = {
   bossKills: 0,
   dragons: null, // 2챕터: 7분에 나온 한라산 용들 (다 잡으면 승리)
   ghostTimer: 0, // 2챕터: 다음 원혼까지 남은 시간 (ghost-rules.js)
+  buffs: { shield: 0, power: 0 }, // 2챕터 원혼 버프가 끝나는 때 (state.time 기준)
   spawnTimer: 1,
   throwTimer: 0.5,
   releaseIn: -1, // 던지기 동작 중 소라가 손을 떠날 때까지 남은 시간 (-1 = 없음)
@@ -206,7 +220,7 @@ async function pickChapter2Weapon() {
 }
 
 // 주소 끝에 #debug(또는 관리자 테스트 판 #test)를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
-if (location.hash === "#debug" || TEST) window.game = { state, ghosts, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
+if (location.hash === "#debug" || TEST) window.game = { state, ghosts, gifts, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
 
 // 테스트 판: 보스를 끝까지 잡지 않고도 클리어·정산·다음 컷 흐름을 바로 볼 수 있게
 if (TEST) {
@@ -507,6 +521,28 @@ function healAtBulteok(dt) {
   toast(BRAND.heal);
 }
 
+// 원혼의 선물을 먹으면: 지슬은 회복, 금빛 구슬은 버프 하나
+function eatGifts(dt) {
+  if (!gifts) return;
+  const c = GAME.chapter2.ghosts.gifts;
+  const say = BRAND.chapter2.gifts;
+  for (const g of gifts.update(dt, state.pos)) {
+    if (g.kind === "heal") {
+      state.hp = healBy(state.hp, state.build.maxHp, c.heal);
+      toast(say.heal);
+    } else if (g.buff === "shield") {
+      state.buffs.shield = state.time + c.shield;
+      toast(say.shield(c.shield));
+    } else if (g.buff === "power") {
+      state.buffs.power = state.time + c.power.sec;
+      toast(say.power(c.power.sec, c.power.mul));
+    } else {
+      enemies.stunAll(c.stun);
+      toast(say.stun(c.stun));
+    }
+  }
+}
+
 // 적이 가까이 있으면 가끔 싸움 말풍선
 function talkInFight() {
   if (state.time - state.fightTalkAt < GAME.speech.fightEvery) return;
@@ -516,8 +552,10 @@ function talkInFight() {
 
 function takeDamage(dt) {
   state.hurtTimer -= dt;
-  const dmg = enemies.touchDamage(state.pos, dt) + enemyShots.update(dt, state.pos) + bossPatterns.update(dt, state.boss, state.pos);
-  if (dmg <= 0) return;
+  // 모든 적이 기절한 동안은 보스 패턴도 멈춘다. 무적 동안은 맞아도 피해가 없다 (날아온 침은 그대로 사라진다)
+  const patterns = enemies.stunned() ? 0 : bossPatterns.update(dt, state.boss, state.pos);
+  const dmg = enemies.touchDamage(state.pos, dt) + enemyShots.update(dt, state.pos) + patterns;
+  if (dmg <= 0 || state.time < state.buffs.shield) return;
   state.hp = Math.max(0, state.hp - dmg);
   if (state.hurtTimer <= 0) {
     player.hurt();
@@ -563,13 +601,16 @@ renderer.setAnimationLoop(() => {
       (e) => steerTarget(e, state.pos, bulteoks.huts, GAME.bulteok),
     );
     ghosts?.update(dt, state.pos);
+    eatGifts(dt);
     healAtBulteok(dt);
     // 길고양이: 머리 위에서 체력을 초당 build.cat 만큼 채운다
     cat.update(dt, state.build.cat > 0, state.pos, seatY(), player.facing);
     if (state.build.cat > 0) state.hp = regenHp(state.hp, state.build.maxHp, state.build.cat, dt);
-    const soraDamage = GAME.throw.damage * state.build.power;
+    // 원혼 파워 버프 동안은 무기 파워만 올린 빌드로 싸운다
+    const build = poweredBuild(state.build, state.time < state.buffs.power, GAME.chapter2.ghosts.gifts.power.mul);
+    const soraDamage = GAME.throw.damage * build.power;
     applyHits(soras.update(dt, enemies.alive()).map((h) => ({ ...h, damage: soraDamage })));
-    applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build: state.build, blockShots: enemyShots.block }));
+    applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build, blockShots: enemyShots.block }));
     const eaten = clams.update(dt, state.time, state.pos);
     takeDamage(dt);
     if (eaten > 0 && !state.over) gainXp(eaten); // 피해 뒤에: 쓰러진 프레임에 레벨업 화면이 뜨지 않게

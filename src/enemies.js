@@ -27,6 +27,10 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   // 새로 나오는 좀비·몬스터의 이동 속도 배율. 스테이지가 오르면 main.js 가 바꾼다 (stage.js 의 stageEnemySpeed)
   let speedScale = 1;
   const setSpeedScale = (k) => (speedScale = k);
+  // 모든 적 기절 (원혼의 금빛 구슬): 남은 초. 그동안 걷지도 쏘지도 때리지도 않고 동작도 멈춘다
+  let stunLeft = 0;
+  const stunAll = (sec) => (stunLeft = Math.max(stunLeft, sec));
+  const stunned = () => stunLeft > 0;
 
   // 보스가 아닌 적 수 (좀비·몬스터를 합쳐 GAME.zombie.max 까지)
   // (부엉이 무리는 잠깐 지나가는 떼라 세지 않는다 — 무리 때문에 좀비가 안 나오면 안 되니까)
@@ -154,8 +158,10 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   // shoot(e): 원거리 몬스터가 침을 뱉을 때 부른다 (enemy-shots.js)
   // steer(e): 해녀 대신 향할 자리 (불턱 입구를 거쳐 오게). 없으면 해녀에게 곧장
   function update(dt, player, shoot, steer) {
+    const frozen = stunLeft > 0;
+    stunLeft = Math.max(0, stunLeft - dt);
     // 부엉이 무리: 곧장 날아가고, 다 지나가면 조용히 사라진다 (조개 없음)
-    for (const e of alive().filter((x) => x.fly)) {
+    for (const e of frozen ? [] : alive().filter((x) => x.fly)) {
       const step = e.speed * dt;
       e.x += e.fly.dir.x * step;
       e.z += e.fly.dir.z * step;
@@ -165,7 +171,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     const walkers = alive().filter((e) => !e.fly);
     const before = walkers.map((e) => ({ x: e.x, z: e.z }));
     for (const e of walkers) {
-      if (e.hold) continue; // 보스가 패턴을 쓰는 동안은 boss-patterns.js 가 움직인다
+      if (e.hold || frozen) continue; // 기절했거나, 보스가 패턴을 쓰는 동안은 boss-patterns.js 가 움직인다
       const d = Math.hypot(e.x - player.x, e.z - player.z);
       if (e.ranged) {
         // 원거리 몬스터는 keep 거리에서 멈춰 쏜다. 너무 붙으면 붙어서 때린다(다른 적과 같다)
@@ -208,7 +214,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
         continue;
       }
       e.holder.rotation.y = e.face ?? angleTo(e, player); // face: 돌진하는 쪽을 보게 (boss-patterns.js)
-      e.mixer.update(dt);
+      if (!frozen) e.mixer.update(dt);
       e.flash = Math.max(0, e.flash - dt);
       for (const m of e.materials) m.emissive?.setScalar(e.flash > 0 ? 0.7 : 0);
     }
@@ -217,11 +223,12 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   // 해녀에게 붙어 있는 적들이 이번 프레임에 주는 피해
   function touchDamage(player, dt) {
     let dmg = 0;
+    if (stunLeft > 0) return 0;
     for (const e of alive()) {
       if (Math.hypot(e.x - player.x, e.z - player.z) <= e.radius + GAME.player.radius + 0.1) dmg += e.touchDamage * dt;
     }
     return dmg;
   }
 
-  return { list, alive, spawnZombie, spawnMonster, spawnFlyer, spawnBoss, spawnElite, setSpeedScale, hit, update, touchDamage };
+  return { list, alive, spawnZombie, spawnMonster, spawnFlyer, spawnBoss, spawnElite, setSpeedScale, stunAll, stunned, hit, update, touchDamage };
 }

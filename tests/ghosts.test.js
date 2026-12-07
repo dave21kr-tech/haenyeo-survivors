@@ -1,7 +1,7 @@
 // 2챕터 원혼 등장 규칙 테스트
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ghostInterval, ghostKind, ghostTick } from "../src/ghost-rules.js";
+import { BUFFS, ghostInterval, ghostKind, ghostTick, healBy, pickBuff, poweredBuild } from "../src/ghost-rules.js";
 import { GAME } from "../src/config.js";
 
 const G = GAME.chapter2.ghosts;
@@ -50,4 +50,27 @@ test("원혼 몸: 고른 뼈에 절반 넘게 붙은 삼각형만 지운다 (머
   assert.deepEqual(withoutBones(index, skinIndex, skinWeight, new Set([4, 5])).removed, [0, 1, 2, 1, 2, 3]);
   assert.deepEqual(removed, [0, 1, 2]);
   assert.deepEqual(keep, [1, 2, 3, 2, 3, 4]);
+});
+
+test("금빛 구슬 버프는 셋 중 하나 — 고르게 나온다", () => {
+  assert.equal(pickBuff(() => 0), "shield");
+  assert.equal(pickBuff(() => 0.5), "power");
+  assert.equal(pickBuff(() => 0.999), "stun");
+  assert.equal(pickBuff(() => 1), "stun"); // 끝값도 넘치지 않게
+  assert.deepEqual(BUFFS, ["shield", "power", "stun"]);
+});
+
+test("지슬은 최대 체력의 절반을 채우고 최대를 넘지 않는다", () => {
+  assert.equal(healBy(20, 100, G.gifts.heal), 70);
+  assert.equal(healBy(80, 100, G.gifts.heal), 100);
+  assert.equal(healBy(100, 120, 0.5), 120);
+});
+
+test("파워 버프는 켜져 있을 때만 power 를 올리고 원래 빌드는 그대로", () => {
+  const build = { power: 1.2, maxHp: 100 };
+  const on = poweredBuild(build, true, G.gifts.power.mul);
+  assert.ok(Math.abs(on.power - 1.8) < 1e-9);
+  assert.equal(on.maxHp, 100);
+  assert.equal(build.power, 1.2);
+  assert.equal(poweredBuild(build, false, 1.5), build);
 });

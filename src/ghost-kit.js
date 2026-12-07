@@ -80,7 +80,7 @@ function makeSkirt(height) {
 }
 
 // 지슬(감자): 울퉁불퉁한 갈색 덩이. 원혼 재질로 바꾸지 않고 제 색 그대로 둔다 (keep)
-function makePotato(size) {
+export function makePotato(size) {
   const geo = new THREE.IcosahedronGeometry(1, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {

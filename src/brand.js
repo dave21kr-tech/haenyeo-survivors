@@ -25,6 +25,13 @@ export const BRAND = {
   // 2챕터 폭포 동굴. 1챕터를 이기면 결과 화면의 "다음 이야기 보기" → 입장 만화(story) → 동굴.
   // 동굴의 용 다섯을 다 잡으면 엔딩 만화(ending). 나레이션(cuts)이 비어 있으면 그림만 나온다
   chapter2: {
+    // 원혼의 선물을 먹었을 때
+    gifts: {
+      heal: "🥔 원혼이 두고 간 지슬! 체력 회복",
+      shield: (sec) => `✨ ${sec}초 동안 무적!`,
+      power: (sec, mul) => `✨ ${sec}초 동안 무기 파워 +${Math.round((mul - 1) * 100)}%!`,
+      stun: (sec) => `✨ 모든 적이 ${sec}초 동안 얼어붙었어요!`,
+    },
     button: "다음 이야기 보기 ▶",
     story: {
       images: ["/public/story/ch2-1.jpg", "/public/story/ch2-2.jpg"],

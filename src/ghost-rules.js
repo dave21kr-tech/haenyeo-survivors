@@ -24,3 +24,13 @@ export function ghostTick(timer, t, dt, cfg, dragonAt) {
 
 // 아이 원혼인가 어른 원혼인가
 export const ghostKind = (rand, cfg) => (rand() < cfg.childChance ? "child" : "adult");
+
+// 금빛 구슬의 버프: 무적 · 무기 파워 · 모든 적 기절 중 하나
+export const BUFFS = ["shield", "power", "stun"];
+export const pickBuff = (rand) => BUFFS[Math.min(BUFFS.length - 1, Math.floor(rand() * BUFFS.length))];
+
+// 지슬: 최대 체력의 ratio 만큼 채우되 최대를 넘지 않게
+export const healBy = (hp, max, ratio) => Math.min(max, hp + max * ratio);
+
+// 파워 버프가 켜져 있으면 power 만 mul 배로 올린 빌드 (원래 빌드는 건드리지 않는다 — 버프가 끝나면 그대로 돌아오게)
+export const poweredBuild = (build, on, mul) => (on ? { ...build, power: build.power * mul } : build);

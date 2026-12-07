@@ -208,6 +208,9 @@ export const GAME = {
       appear: { min: 10, max: 15 }, stopAt: 2.2, speed: 2, linger: 1.2, fade: 0.8,
       // opacity = 속 진하기, rimAlpha = 가장자리 진하기, lowFade = 키의 이만큼 아래쪽은 발치로 갈수록 흐려진다
       opacity: 0.22, rimAlpha: 0.55, lowFade: 0.45, color: 0x8fb4ff, rim: 0xffd27a,
+      // 선물 (gifts.js): 해녀가 pickup m 안에 오면 먹는다. life 초가 지나면 사라진다 (끝 3초는 깜빡인다)
+      //   지슬 = 최대 체력의 heal 만큼 회복 / 금빛 구슬 = 셋 중 하나: shield 초 무적, power.sec 초 무기 파워 × power.mul, stun 초 모든 적 기절
+      gifts: { pickup: 0.9, life: 20, heal: 0.5, shield: 5, power: { sec: 10, mul: 1.5 }, stun: 3 },
     },
   },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
