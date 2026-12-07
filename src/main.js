@@ -34,6 +34,7 @@ import { createSpeech } from "./speech.js";
 import { createPause, pauseView } from "./pause.js";
 import { createRanking } from "./ranking.js";
 import { playStory } from "./story.js";
+import { mountTestBar, readTestMode } from "./test-mode.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
 
@@ -51,7 +52,9 @@ say(BRAND.loading);
 // 몇 챕터인가: 주소 끝 ?chapter=2 면 2챕터 폭포 동굴
 const CHAPTER = new URLSearchParams(location.search).get("chapter") === "2" ? 2 : 1;
 // 첫 화면 4컷 만화. 보는 동안 모델을 불러오고, 다 보면 게임이 움직인다 (2챕터는 이미 입장 만화를 봤으니 건너뛴다)
-const storyDone = CHAPTER === 2 ? Promise.resolve() : playStory($("story"), BRAND.story, BRAND.howto);
+// 관리자 테스트 판(#test): 정한 라운드·시각에서 바로 시작한다 (test-mode.js)
+const TEST = readTestMode(location.search, location.hash, GAME.stage.count);
+const storyDone = CHAPTER === 2 || TEST ? Promise.resolve() : playStory($("story"), BRAND.story, BRAND.howto);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -175,6 +178,11 @@ if (CHAPTER === 2) {
   if (carry) Object.assign(state, carry);
   state.hp = state.build.maxHp;
 }
+if (TEST) {
+  if (CHAPTER === 1) state.stage = TEST.stage;
+  state.stageTime = TEST.time;
+  document.body.classList.add("test-mode"); // 랭킹 등록 칸을 숨긴다 (style.css)
+}
 const maxWeapons = CHAPTER === 2 ? GAME.chapter2.maxWeapons : GAME.maxWeapons;
 
 storyDone.then(() => (CHAPTER === 2 ? pickChapter2Weapon() : (state.paused = false)));
@@ -193,6 +201,24 @@ async function pickChapter2Weapon() {
 
 // 주소 끝에 #debug 를 붙이면 개발자 도구에서 game.state 등을 들여다볼 수 있다
 if (location.hash === "#debug") window.game = { state, player, enemies, enemyShots, bossPatterns, soras, weapons, clams, grid, camera, THREE, gainXp, endGame };
+
+// 테스트 판: 보스를 끝까지 잡지 않고도 클리어·정산·다음 컷 흐름을 바로 볼 수 있게
+if (TEST) {
+  const killAll = (list) => applyHits(list.filter((e) => e.hp > 0).map((enemy) => ({ enemy, damage: Infinity, dir: 0, push: false })));
+  mountTestBar(
+    CHAPTER === 1
+      ? [
+          ["⏭ 보스 바로", () => !state.boss && (state.stageTime = Math.max(state.stageTime, GAME.stage.bossAt))],
+          ["🏁 라운드 클리어", () => (state.boss ? killAll([state.boss]) : bossDefeated())],
+        ]
+      : [
+          ["🐉 용 바로", () => (state.stageTime = Math.max(state.stageTime, GAME.chapter2.dragonAt))],
+          ["🏁 용 모두 처치", () => (state.dragons ? killAll(state.dragons) : toast("아직 용이 없어요 — 🐉 용 바로"))],
+        ],
+    () => !state.over,
+    { win: () => endGame(true), lose: () => endGame(false) },
+  );
+}
 
 // 일시정지: 버튼 또는 P·Esc. 레벨업·첫 화면 만화처럼 이미 멈춘 동안에는 열지 않는다
 const pause = createPause($("pause"), BRAND.pause, {

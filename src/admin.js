@@ -8,6 +8,8 @@ import {
 import { BALANCE_API, BASE } from "./balance.js";
 import { BRAND } from "./brand.js";
 import { GAME } from "./config.js";
+import { playStory } from "./story.js";
+import { testUrl } from "./test-mode.js";
 
 // 숫자 탭에 묶음 이름. 여기 없는 묶음도 영어 이름으로 나온다
 const GROUPS = {
@@ -82,6 +84,7 @@ export function openAdmin(loaded) {
     lines: ["제주어 대사", renderLines],
     cards: ["레벨업 카드", renderCards],
     story: ["4컷 만화", renderStory],
+    test: ["🧪 테스트", renderTest],
   };
 
   function setStatus(text, kind = "") {
@@ -278,6 +281,31 @@ export function openAdmin(loaded) {
       el("p", { class: "admin-hint" }, "첫 화면 만화. 그림을 올리면 서버에 저장되고 주소가 채워져요 (jpg·png·webp, 큰 그림은 줄여서 올려요). 다 고친 뒤 💾 저장을 눌러야 게임에 반영돼요."),
       cuts,
       el("button", { onclick: () => edit(addCut(story, story.images.at(-1), "새 컷 나레이션")) }, "+ 컷 추가"));
+  }
+
+  // ── 테스트: 라운드·동굴 시각으로 바로 들어가기, 만화 바로 보기 (test-mode.js) ──
+  function renderTest() {
+    const go = (url) => confirmLeave() && (location.href = url);
+    const jump = (text, opts) => el("button", { onclick: () => go(testUrl(opts)) }, text);
+    const mm = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+    const at = draft.game.chapter2.dragonAt;
+    const comic = (text, pick) =>
+      el("button", { onclick: () => playStory(document.querySelector("#story"), pick(draft.brand), draft.brand.howto) }, text);
+    return el("div", {},
+      el("p", { class: "admin-hint" },
+        "테스트 판은 첫 만화를 건너뛰고, 오른쪽 아래에 ⏭ 보스 바로 · 🏁 라운드 클리어 · 🏆 게임 클리어 · 💀 게임 오버 버튼이 나와요. 랭킹에는 올라가지 않아요. 숫자는 💾 저장한 값으로 열려요."),
+      el("fieldset", {}, el("legend", {}, "1챕터 라운드로 바로"),
+        el("div", { class: "admin-row" }, ...Array.from({ length: draft.game.stage.count }, (_, i) => jump(`${i + 1}라운드`, { stage: i + 1 })))),
+      el("fieldset", {}, el("legend", {}, "2챕터 폭포 동굴로 바로 (빌드 없이 새로 시작)"),
+        el("div", { class: "admin-row" },
+          ...[0, 60, 180, at - 10, at].map((t) => jump(t === at ? `🐉 ${mm(t)} 용 등장` : `${mm(t)}부터`, { chapter: 2, time: t })))),
+      el("fieldset", {}, el("legend", {}, "만화 바로 보기 (저장 안 한 고침도 보여요)"),
+        el("div", { class: "admin-row" },
+          comic("첫 화면 4컷", (b) => b.story),
+          comic("2챕터 입장", (b) => b.chapter2.story),
+          comic("2챕터 엔딩", (b) => b.chapter2.ending))),
+      el("p", { class: "admin-hint" },
+        "1챕터 클리어 연출(춤·폭죽 → 결과 → 다음 이야기 보기)은 아무 라운드에서나 🏆 게임 클리어를 누르면 볼 수 있어요."));
   }
 
   // ── 서버와 주고받기 ──

@@ -979,7 +979,7 @@ body.ending #pause-button {
 }
 
 /* ── 관리자 모드 (밸런스 에디터, admin.js). 주소 끝 #admin ── */
-body.admin-mode > *:not(#admin) {
+body.admin-mode > *:not(#admin):not(#story) {
   display: none !important; /* 게임 화면은 숨기고 에디터만 */
 }
 #admin {
@@ -1167,4 +1167,38 @@ body.admin-mode > *:not(#admin) {
 .admin-cut-edit {
   flex: 1;
   min-width: 260px;
+}
+
+/* 관리자 테스트 탭의 버튼 줄 */
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 테스트 판(#test, test-mode.js): 오른쪽 아래 버튼 줄. 랭킹에는 올리지 않는다 */
+#test-bar {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 60vw;
+  justify-content: flex-end;
+}
+#test-bar button,
+#test-bar a {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.test-mode #rank-form {
+  display: none;
 }
