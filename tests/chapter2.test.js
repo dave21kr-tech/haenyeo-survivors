@@ -5,6 +5,8 @@ import { carryOver, chapter2Stage, dragonsBar, elitesDue, newWeaponChoices, read
 import { stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
 import { newBuild, WEAPONS } from "../src/upgrades.js";
 import { GAME } from "../src/config.js";
+import { BRAND } from "../src/brand.js";
+import { containRect } from "../src/story.js";
 
 const seq = (...xs) => {
   let i = 0;
@@ -77,4 +79,21 @@ test("한라산 용 체력 막대: 남은 용 수와 체력 합", () => {
   assert.deepEqual(dragonsBar([d(0), d(-30), d(1200), d(5000), d(0)]), { left: 2, hp: 6200, maxHp: 25000 });
   assert.equal(dragonsBar([d(0), d(0), d(0), d(0), d(0)]).left, 0);
   assert.equal(GAME.chapter2.dragons.count, 5);
+});
+
+test("2챕터 만화: 말풍선 목록이 컷 수와 맞고, 자리는 그림 안", () => {
+  for (const story of [BRAND.chapter2.story, BRAND.chapter2.ending]) {
+    assert.equal(story.bubbles.length, story.cuts.length);
+    for (const b of story.bubbles.flat()) {
+      assert.ok(b.text && b.x >= 0 && b.x <= 100 && b.y >= 0 && b.y <= 100, b.text);
+      assert.ok(["left", "right"].includes(b.tail));
+    }
+  }
+});
+
+test("말풍선 판: 그림이 줄어 보이는 자리 (object-fit: contain)", () => {
+  // 넓은 상자에 16:9 그림 → 좌우가 남는다
+  assert.deepEqual(containRect(1000, 360, 1280, 720), { left: 180, top: 0, width: 640, height: 360 });
+  // 높은 상자 → 위아래가 남는다
+  assert.deepEqual(containRect(640, 600, 1280, 720), { left: 0, top: 120, width: 640, height: 360 });
 });

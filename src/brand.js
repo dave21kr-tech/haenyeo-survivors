@@ -28,7 +28,9 @@ export const BRAND = {
     button: "다음 이야기 보기 ▶",
     story: {
       images: ["/public/story/ch2-1.jpg", "/public/story/ch2-2.jpg"],
-      cuts: ["", ""],
+      cuts: ["싸움이 멈춘 자리, 폭포 뒤로 희미한 빛이 새어 나온다.", ""],
+      // 컷마다 말풍선 목록 (x·y: 그림 안 %, tail: 꼬리 방향 — story.js)
+      bubbles: [[], [{ text: "저디로구나", x: 72, y: 34, tail: "left" }]],
       next: "다음 ▶",
       skip: "건너뛰기",
       start: "동굴로 들어가기",
@@ -36,7 +38,8 @@ export const BRAND = {
     },
     ending: {
       images: ["/public/story/ch2-end-1.jpg", "/public/story/ch2-end-2.jpg", "/public/story/ch2-end-3.jpg"],
-      cuts: ["", "", ""],
+      cuts: ["어둠이 걷히고 빛이 스며들자, 그림자 속에 머물던 넋들이 조심스레 모습을 드러낸다.", "", ""],
+      bubbles: [[], [{ text: "잘도 아꼬운것..\n이제랑 펜안히 쉬라", x: 17, y: 30, tail: "right" }], []],
       next: "다음 ▶",
       skip: "건너뛰기",
       start: "결과 보기",

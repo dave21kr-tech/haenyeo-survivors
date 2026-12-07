@@ -7,6 +7,15 @@ export function nextCut(index, count) {
   return index + 1 >= count ? { index, done: true } : { index: index + 1, done: false };
 }
 
+// object-fit: contain 으로 줄어든 그림이 상자(boxW×boxH) 안 어디에 그려지는가 (순수 함수 — 테스트용).
+// 말풍선 자리(그림 기준 %)를 그림이 실제로 보이는 곳에 맞추려고 쓴다
+export function containRect(boxW, boxH, natW, natH) {
+  const k = Math.min(boxW / natW, boxH / natH);
+  const width = natW * k;
+  const height = natH * k;
+  return { left: (boxW - width) / 2, top: (boxH - height) / 2, width, height };
+}
+
 // 게임 방법 화면을 채운다. 아래 버튼은 "게임 시작"
 function fillHowto(root, howto, start) {
   root.querySelector("#howto-title").textContent = howto.title;
@@ -24,6 +33,7 @@ function fillHowto(root, howto, start) {
 export function playStory(root, story, howto) {
   const img = root.querySelector("#story-img");
   const text = root.querySelector("#story-text");
+  const layer = root.querySelector("#story-bubbles");
   const dots = root.querySelector("#story-dots");
   const next = root.querySelector("#story-next");
   const skip = root.querySelector("#story-skip");
@@ -39,12 +49,37 @@ export function playStory(root, story, howto) {
   dots.replaceChildren(...story.cuts.map(() => document.createElement("i")));
   // 그림이 없으면 빈 칸(.empty)으로 — 나레이션만으로도 이야기가 이어지게
   img.onerror = () => root.classList.add("empty");
-  img.onload = () => root.classList.remove("empty");
+  // 말풍선 판을 그림이 보이는 자리에 딱 겹친다 (그림이 바뀌거나 창 크기가 바뀔 때마다)
+  const fitBubbles = () => {
+    if (!img.naturalWidth) return;
+    const r = containRect(img.clientWidth, img.clientHeight, img.naturalWidth, img.naturalHeight);
+    Object.assign(layer.style, {
+      left: `${img.offsetLeft + r.left}px`,
+      top: `${img.offsetTop + r.top}px`,
+      width: `${r.width}px`,
+      height: `${r.height}px`,
+    });
+  };
+  img.onload = () => {
+    root.classList.remove("empty");
+    fitBubbles();
+  };
 
   function show() {
     img.src = story.images[index];
     img.alt = story.cuts[index];
     text.textContent = story.cuts[index];
+    // 말풍선: { text, x, y (그림 안 %, 풍선 가운데), tail: "left"|"right" (꼬리가 아래 왼쪽/오른쪽으로) }
+    layer.replaceChildren(
+      ...(story.bubbles?.[index] ?? []).map((b) => {
+        const p = document.createElement("p");
+        p.className = `bubble tail-${b.tail ?? "left"}`;
+        p.textContent = b.text;
+        p.style.left = `${b.x}%`;
+        p.style.top = `${b.y}%`;
+        return p;
+      }),
+    );
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i === index));
     const last = index === count - 1;
     next.textContent = last ? story.start : story.next;
@@ -54,6 +89,7 @@ export function playStory(root, story, howto) {
   return new Promise((resolve) => {
     const finish = () => {
       removeEventListener("keydown", onKey);
+      removeEventListener("resize", fitBubbles);
       root.hidden = true;
       resolve();
     };
@@ -83,6 +119,7 @@ export function playStory(root, story, howto) {
     howtoButton.onclick = () => (howtoBox.hidden = false);
     root.querySelector("#howto-start").onclick = finish;
     addEventListener("keydown", onKey);
+    addEventListener("resize", fitBubbles);
     root.hidden = false;
     show();
   });
