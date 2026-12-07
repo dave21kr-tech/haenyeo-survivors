@@ -108,6 +108,24 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     });
   }
 
+  // 2챕터 "보스급 몬스터": index 번째 보스 모양·능력 그대로 (체력은 hpMul 배), 하지만 일반 몬스터로 다룬다 —
+  // kind 가 "boss" 가 아니라서 체력 막대·보스 패턴·레벨업 상이 없다 (main.js). 수 제한은 받지 않는다
+  function spawnElite(center, index, hpMul = 1) {
+    const at = randomWalkableNear(grid, center, GAME.spawn.minRadius, GAME.spawn.maxRadius, Math.random, 200);
+    if (!at) return null;
+    const b = GAME.bosses[index];
+    return add("elite", bossKits[index].make(), at, {
+      hp: Math.round(b.hp * hpMul),
+      speed: b.speed,
+      radius: b.radius,
+      height: b.height,
+      touchDamage: b.touchDamage,
+      yaw: 0,
+      steady: true, // 보스처럼 맞아도 밀리지 않는다
+      index,
+    });
+  }
+
   function remove(e) {
     scene.remove(e.holder);
     for (const m of e.materials) m.dispose();
@@ -205,5 +223,5 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     return dmg;
   }
 
-  return { list, alive, spawnZombie, spawnMonster, spawnFlyer, spawnBoss, setSpeedScale, hit, update, touchDamage };
+  return { list, alive, spawnZombie, spawnMonster, spawnFlyer, spawnBoss, spawnElite, setSpeedScale, hit, update, touchDamage };
 }

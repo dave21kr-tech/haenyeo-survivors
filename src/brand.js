@@ -45,6 +45,7 @@ export const BRAND = {
     place: "폭포 동굴",
     hudPlace: "🕳 폭포 동굴",
     dragonIn: (time) => `🐉 용까지 ${time}`,
+    elitesAppear: (name, n) => `⚠ ${name} ${n}마리가 나타났어요!`,
     pickTitle: "🗡 새 무기를 하나 더 골라요 (무기 4개까지)",
     pause: { stage: "장소", boss: "용까지" },
   },

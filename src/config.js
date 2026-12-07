@@ -192,7 +192,12 @@ export const GAME = {
   // 2챕터 진행 (chapter2.js). 1챕터 빌드를 이어받고 입장하자마자 새 무기를 하나 더 골라 maxWeapons 개까지.
   // 난이도는 startStage 스테이지처럼 시작해 minutesPerStage 분마다 한 단계씩 (stage.js 의 계산을 그대로 쓴다).
   // dragonAt 초에 한라산 용들이 나온다
-  chapter2: { maxWeapons: 4, startStage: 6, minutesPerStage: 2, dragonAt: 420 },
+  // elites: every 초마다 기존 보스 count 마리 — 보스만큼 세지만(체력·공격·빠르기는 GAME.bosses 그대로 × hpMul)
+  //   일반 몬스터처럼 다룬다: 체력 막대가 없고, 잡아도 레벨업 카드가 없고 조개도 1개. order = 나오는 보스 번호(0부터) 차례
+  chapter2: {
+    maxWeapons: 4, startStage: 6, minutesPerStage: 2, dragonAt: 420,
+    elites: { every: 60, count: 2, order: [0, 1, 2, 3], hpMul: 1 },
+  },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
   // halfW·halfD = 동서·남북 반지름, entrance = 남쪽 입구 너비(각도), wall = 벽 높이(남·옆·북 — 남쪽은 카메라를 가리지 않게 낮게)
   cave: {

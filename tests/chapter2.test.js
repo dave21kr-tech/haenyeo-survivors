@@ -1,7 +1,7 @@
 // 2챕터 진행 규칙 테스트
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryOver, chapter2Stage, newWeaponChoices, readCarry } from "../src/chapter2.js";
+import { carryOver, chapter2Stage, elitesDue, newWeaponChoices, readCarry } from "../src/chapter2.js";
 import { stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
 import { newBuild, WEAPONS } from "../src/upgrades.js";
 import { GAME } from "../src/config.js";
@@ -57,4 +57,16 @@ test("난이도: 1챕터 마지막보다 세게 시작해서 시간이 갈수록
   assert.ok(stageSpawnInterval(s6, 360, false, GAME.spawn, GAME.stage) <= stageSpawnInterval(s0, 0, false, GAME.spawn, GAME.stage));
   assert.ok(stageEnemySpeed(s0, GAME.stage) >= stageEnemySpeed(5, GAME.stage));
   assert.ok(Number.isInteger(chapter2Stage(95.5, c)));
+});
+
+test("보스급 몬스터: 1분마다 2마리씩, 보스를 돌아가며, 용이 나오기 전까지", () => {
+  const c = GAME.chapter2;
+  assert.deepEqual(elitesDue(0, 59.9, c), []);
+  assert.deepEqual(elitesDue(59.99, 60.01, c), [0, 0]); // 1분: 미스터 불 둘
+  assert.deepEqual(elitesDue(119.99, 120.01, c), [1, 1]); // 2분: 좀비 대장 둘
+  assert.deepEqual(elitesDue(299.99, 300.01, c), [0, 0]); // 5분: 다시 처음부터
+  // 프레임마다 나눠 세어도 같고, 7분(용) 전까지 6번 = 12마리
+  let all = [];
+  for (let t = 0; t < 600; t += 1 / 30) all = all.concat(elitesDue(t, t + 1 / 30, c));
+  assert.deepEqual(all, [0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1]);
 });

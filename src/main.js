@@ -18,7 +18,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createCaveMap, createCaveSky } from "./cave-map.js";
 import { caveStart, torchRadius } from "./cave-rules.js";
-import { CARRY_KEY, carryOver, chapter2Stage, newWeaponChoices, readCarry } from "./chapter2.js";
+import { CARRY_KEY, carryOver, chapter2Stage, elitesDue, newWeaponChoices, readCarry } from "./chapter2.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
 import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
@@ -423,6 +423,15 @@ function spawn(dt) {
     for (const at of flock.birds) enemies.spawnFlyer(owlKit, at, flock.dir, flock.travel, hp, f);
   }
   // 이번 스테이지 보스 차례. 둘레에 빈 땅이 없어 못 나왔으면 다음 프레임에 다시
+  // 2챕터: 1분마다 기존 보스 둘 (보스만큼 세지만 일반 몬스터 — 체력 막대·레벨업 상 없음)
+  if (CHAPTER === 2) {
+    const due = elitesDue(state.stageTime - dt, state.stageTime, GAME.chapter2);
+    for (const index of due) enemies.spawnElite(state.pos, index, GAME.chapter2.elites.hpMul);
+    if (due.length) {
+      toast(BRAND.chapter2.elitesAppear(BRAND.bossNames[due[0]], due.length));
+      speech.say(line(BRAND.lines.boss), true);
+    }
+  }
   if (CHAPTER === 1 && !state.boss && state.stageTime >= GAME.stage.bossAt) {
     const index = state.stage - 1;
     state.boss = enemies.spawnBoss(state.pos, index);

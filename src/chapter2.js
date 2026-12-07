@@ -42,6 +42,19 @@ export function newWeaponChoices(build, rand = Math.random, count = 3) {
   return pool.slice(0, count);
 }
 
+// 동굴에 들어온 뒤 [from, to) 초 사이에 나와야 할 "보스급 몬스터"들의 보스 번호 (0부터) 목록.
+// every 초마다 count 마리씩, 순서는 order 를 돌아가며 (한 번에 나오는 둘은 같은 보스). 용이 나오는 dragonAt 부터는 없다
+export function elitesDue(from, to, cfg) {
+  const e = cfg.elites;
+  const out = [];
+  for (let k = Math.max(1, Math.ceil(from / e.every)); k * e.every < to; k++) {
+    if (k * e.every >= cfg.dragonAt) break;
+    const index = e.order[(k - 1) % e.order.length];
+    for (let i = 0; i < e.count; i++) out.push(index);
+  }
+  return out;
+}
+
 // 동굴에 들어와 t 초가 지났을 때의 난이도 단계. 1챕터 마지막(5)보다 센 startStage 에서 시작해
 // minutesPerStage 분마다 한 단계씩 — 이 값을 stage.js 의 스테이지 자리에 넣어 적 체력·출현 간격·속도를 정한다
 export function chapter2Stage(t, cfg) {
