@@ -26,6 +26,12 @@ export const ASSET_FILES = {
   origami: "/public/models/origami_animals_pack.glb", // 흑돼지 무기 (Cube 조각 = 분홍 돼지를 검게 칠해 쓴다)
 };
 
+// 2챕터 폭포 동굴에서만 더 불러온다 (1챕터 첫 화면이 늦어지지 않게)
+export const CAVE_FILES = {
+  caveRocks: "/public/models/ch2/free_lowpoly_volcanic_rocks_asset_pack.glb", // 현무암 절벽·기둥·바위 (이름으로 떼어 쓴다)
+  flowers: "/public/models/ch2/organics_flowers.glb", // 꽃 세 송이 중 붉은 꽃 = 동백 (cave-map.js)
+};
+
 // 옛 방식 재질(KHR_materials_pbrSpecularGlossiness)의 색 그림을 되살린다.
 // 왜: three.js 는 이 확장을 더는 읽지 않아서, 그런 파일(5번 용)은 색 없이 하얗게 나온다.
 async function restoreSpecGloss(gltf) {
@@ -45,9 +51,10 @@ async function restoreSpecGloss(gltf) {
   }
 }
 
-export async function loadAssets(onProgress) {
+// extra: 이번에만 더 불러올 파일 { 이름: 주소 } (2챕터의 CAVE_FILES)
+export async function loadAssets(onProgress, extra = {}) {
   const loader = new GLTFLoader();
-  const entries = Object.entries(ASSET_FILES);
+  const entries = Object.entries({ ...ASSET_FILES, ...extra });
   let done = 0;
   const loaded = await Promise.all(
     entries.map(async ([key, url]) => {

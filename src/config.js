@@ -189,6 +189,16 @@ export const GAME = {
   // 제주 바닷가 맵: 걸을 수 있는 동그라미의 반지름(m), 가운데에서 바닷물 선까지 거리(m), 해변 폭(m),
   // 땅 격자 한 칸 크기, 장식 배치 씨앗(바꾸면 꽃밭·야자나무 자리가 바뀜)
   map: { radius: 36, shore: 27, beach: 6, cell: 0.5, seed: 2026 },
+  // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
+  // halfW·halfD = 동서·남북 반지름, entrance = 남쪽 입구 너비(각도), wall = 벽 높이(남·옆·북 — 남쪽은 카메라를 가리지 않게 낮게)
+  cave: {
+    halfW: 15.5, halfD: 31, cell: 0.5, seed: 4303, entrance: 0.55, startIn: 2.5, // startIn = 입구에서 이만큼 안쪽에서 시작
+    wall: { south: 2.2, side: 6, north: 9 },
+    // 해녀 횃불: 동굴은 어둡고 해녀 둘레만 밝다. 밝은 둘레는 처음 radius.start 에서 1분마다 perMinute 씩 넓어져
+    // 7분(마지막 용들이 나올 때)이면 max 로 동굴 어디에 서 있어도 끝까지 닿는다: 7 + 7 × 9 = 70
+    torch: { intensity: 6, radius: { start: 7, perMinute: 9, max: 70 } },
+    camellias: 30, petals: 20, moss: 14, // 동백꽃은 벽 둘레를 따라 듬성듬성, 꽃잎은 바닥에 조금. 동굴엔 불턱이 없다
+  },
   // 마지막 보스를 잡은 뒤 엔딩: 해녀를 가까이 비추고 춤 + 폭죽, resultDelay 초 뒤 결과 화면
   ending: {
     resultDelay: 5,

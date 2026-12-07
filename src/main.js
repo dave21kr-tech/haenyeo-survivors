@@ -1,6 +1,6 @@
 // 게임 화면 조립: 제주 들판 + 해녀 + 좀비·보스 + 소라 던지기·무기 + 경험치·레벨업 + 스테이지·점수 + 따라가는 카메라.
 import * as THREE from "three";
-import { loadAssets } from "./assets.js";
+import { CAVE_FILES, loadAssets } from "./assets.js";
 import { BASE } from "./balance.js";
 import { createBossKit } from "./boss-kit.js";
 import { BRAND } from "./brand.js";
@@ -16,6 +16,8 @@ import { showResult, updateHud } from "./hud.js";
 import { heightAt, mostOpenCell, slideMove } from "./grid.js";
 import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
+import { createCaveMap, createCaveSky } from "./cave-map.js";
+import { caveStart, torchRadius } from "./cave-rules.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
 import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
@@ -55,7 +57,11 @@ $("game").appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
-createSky(scene); // 안개(fog)를 만들므로 카메라 맞추기(fitCamera)보다 먼저
+// 몇 챕터인가: 주소 끝 ?chapter=2 면 2챕터 폭포 동굴
+const CHAPTER = new URLSearchParams(location.search).get("chapter") === "2" ? 2 : 1;
+// 안개(fog)를 만들므로 카메라 맞추기(fitCamera)보다 먼저
+const caveSky = CHAPTER === 2 ? createCaveSky(scene) : null;
+if (!caveSky) createSky(scene);
 // 위에서 비스듬히 내려다보는 자리 (해녀 기준)
 const CAMERA_BASE = new THREE.Vector3(0, 7, 7.5);
 const CAMERA_OFFSET = new THREE.Vector3();
@@ -95,16 +101,16 @@ const input = createInput(renderer.domElement, $("stick"), $("knob"), {
 
 let assets;
 try {
-  assets = await loadAssets((done, total) => say(`${BRAND.loading} (${done}/${total})`));
+  assets = await loadAssets((done, total) => say(`${BRAND.loading} (${done}/${total})`), CHAPTER === 2 ? CAVE_FILES : {});
 } catch (err) {
   console.error(err);
   say(`${BRAND.loadError}\n${err.message}`, true);
   throw err;
 }
 
-const map = createJejuMap(scene, assets);
+const map = CHAPTER === 2 ? createCaveMap(scene, assets) : createJejuMap(scene, assets);
 const { grid } = map;
-const bulteoks = createBulteoks(scene, grid, GAME.bulteok); // 돌담 칸을 막으므로 다른 것보다 먼저
+const bulteoks = createBulteoks(scene, grid, CHAPTER === 2 ? { ...GAME.bulteok, spots: [] } : GAME.bulteok); // 돌담 칸을 막으므로 다른 것보다 먼저
 map.landmarks.push(...bulteoks.huts.map((h) => ({ kind: "bulteok", x: h.x, z: h.z, door: h.door, r: GAME.bulteok.radius })));
 const inHut = (p) => bulteoks.huts.some((h) => insideHut(h, p, GAME.bulteok));
 const player = createPlayer(scene, assets.haenyeo);
@@ -132,7 +138,8 @@ const minimap = createMinimap($("minimap"), map);
 say("");
 
 // 게임 상태
-const start = mostOpenCell(grid); // 사방이 트인 곳에서 시작
+// 1챕터는 사방이 트인 곳에서, 2챕터는 동굴 입구(남쪽 끝)에서 시작
+const start = CHAPTER === 2 ? caveStart(GAME.cave) : mostOpenCell(grid);
 const state = {
   pos: { x: start.x, z: start.z },
   y: heightAt(grid, start.x, start.z),
@@ -454,6 +461,8 @@ renderer.setAnimationLoop(() => {
   if (!state.over && !state.paused) {
     state.time += dt;
     state.stageTime += dt;
+    caveSky?.setTorch(torchRadius(state.time, GAME.cave.torch)); // 2챕터 동굴: 해녀 횃불 둘레가 1분마다 넓어진다
+    caveSky?.follow(state.pos.x, state.y, state.pos.z);
     movePlayer(dt);
     spawn(dt);
     autoThrow(dt);
