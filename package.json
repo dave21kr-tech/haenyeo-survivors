@@ -1,6 +1,6 @@
 {
   "name": "haenyeo-survivors",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "해녀 할망이 제주에서 좀비와 싸우는 웹게임",
   "scripts": {
     "start": "node tools/serve.mjs",

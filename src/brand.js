@@ -1,6 +1,7 @@
 // 게임 이름과 화면 문구는 여기 한 곳에 모은다.
 export const BRAND = {
   name: "할망 해녀 서바이벌",
+  version: "v0.1.0 (2026.12.07)", // 제목 옆 작은 글씨. 배포할 때 package.json 의 version 과 함께 올린다
   loading: "해녀 할망을 부르는 중…",
   loadError: "해녀 모델을 불러오지 못했어요. 프로젝트 폴더에서 npm start 로 열었는지 확인해 주세요.",
   help: "WASD · 방향키 · 화면 끌기: 걷기  /  무기는 저절로 써요  /  좀비가 떨군 조개를 모으면 레벨 업  /  B: 보스 부르기(시험용)",
@@ -20,6 +21,28 @@ export const BRAND = {
     skip: "건너뛰기",
     start: "게임 시작",
     howto: "게임 방법",
+  },
+  // 2챕터 폭포 동굴. 1챕터를 이기면 결과 화면의 "다음 이야기 보기" → 입장 만화(story) → 동굴.
+  // 동굴의 용 다섯을 다 잡으면 엔딩 만화(ending). 나레이션(cuts)이 비어 있으면 그림만 나온다
+  chapter2: {
+    button: "다음 이야기 보기 ▶",
+    story: {
+      images: ["/public/story/ch2-1.jpg", "/public/story/ch2-2.jpg"],
+      cuts: ["", ""],
+      next: "다음 ▶",
+      skip: "건너뛰기",
+      start: "동굴로 들어가기",
+      howto: "", // 비우면 게임 방법 버튼을 숨긴다
+    },
+    ending: {
+      images: ["/public/story/ch2-end-1.jpg", "/public/story/ch2-end-2.jpg", "/public/story/ch2-end-3.jpg"],
+      cuts: ["", "", ""],
+      next: "다음 ▶",
+      skip: "건너뛰기",
+      start: "결과 보기",
+      howto: "",
+    },
+    soon: "🕳 폭포 동굴은 아직 만드는 중이에요",
   },
   // 랭킹 (ranking.js). 결과 화면에서 이름 등록 → 랭킹 화면
   ranking: {

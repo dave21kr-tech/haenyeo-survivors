@@ -34,6 +34,7 @@ export function playStory(root, story, howto) {
 
   skip.textContent = story.skip;
   howtoButton.textContent = story.howto;
+  howtoButton.hidden = !story.howto; // 2챕터 만화처럼 게임 방법이 필요 없으면 숨긴다
   fillHowto(root, howto, story.start);
   dots.replaceChildren(...story.cuts.map(() => document.createElement("i")));
   // 그림이 없으면 빈 칸(.empty)으로 — 나레이션만으로도 이야기가 이어지게

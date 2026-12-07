@@ -37,6 +37,7 @@ import { createZombieKit } from "./zombie-kit.js";
 const $ = (id) => document.getElementById(id);
 document.title = BRAND.name;
 $("title").textContent = BRAND.name;
+$("title").append(Object.assign(document.createElement("small"), { className: "version", textContent: BRAND.version }));
 $("help").textContent = BRAND.help;
 const say = (text, isError = false) => {
   $("status").hidden = !text;
@@ -338,6 +339,7 @@ function showFinalResult() {
     score,
     build: buildSummary(state.build, BRAND.choices, GAME.player.maxHp, GAME.weaponMaxLevel),
   });
+  $("next-chapter").hidden = !state.won; // 이겼을 때만 다음 이야기로
   // 이름만 적으면 랭킹에 올릴 수 있게 이번 판 기록을 넘긴다
   ranking.ready({ score, stage: state.stage, time: Math.floor(state.time), kills: state.kills, won: state.won });
 }
@@ -427,6 +429,21 @@ function takeDamage(dt) {
 }
 
 $("retry").onclick = () => location.reload(); // 새로 고쳐서 처음부터
+// 1챕터를 이기면: 다음 이야기 만화를 보고 2챕터(폭포 동굴)로
+$("next-chapter").textContent = BRAND.chapter2.button;
+$("next-chapter").onclick = async () => {
+  $("result").hidden = true;
+  await playStory($("story"), BRAND.chapter2.story, BRAND.howto);
+  enterChapter2();
+};
+
+// 2챕터 시작. 동굴 맵·전투는 다음 단위에서 — 지금은 결과 화면으로 돌아가 버튼에 "만드는 중"을 적는다
+// (엔딩 중에는 알림(toast)이 숨겨져 있어서)
+function enterChapter2() {
+  $("next-chapter").textContent = BRAND.chapter2.soon;
+  $("next-chapter").disabled = true;
+  $("result").hidden = false;
+}
 
 camera.position.set(state.pos.x, state.y, state.pos.z).add(CAMERA_OFFSET);
 const clock = new THREE.Clock();
