@@ -55,6 +55,16 @@ export function elitesDue(from, to, cfg) {
   return out;
 }
 
+// 한라산 용들의 체력 막대 하나: 남은 용 수와 체력 합 (dragons: 나왔던 용 목록, 쓰러진 용도 들어 있다)
+export function dragonsBar(dragons) {
+  const alive = dragons.filter((d) => d.hp > 0);
+  return {
+    left: alive.length,
+    hp: alive.reduce((sum, d) => sum + d.hp, 0),
+    maxHp: dragons.reduce((sum, d) => sum + d.maxHp, 0),
+  };
+}
+
 // 동굴에 들어와 t 초가 지났을 때의 난이도 단계. 1챕터 마지막(5)보다 센 startStage 에서 시작해
 // minutesPerStage 분마다 한 단계씩 — 이 값을 stage.js 의 스테이지 자리에 넣어 적 체력·출현 간격·속도를 정한다
 export function chapter2Stage(t, cfg) {

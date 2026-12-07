@@ -16,7 +16,8 @@ export function updateHud(view) {
   // 2챕터는 스테이지 대신 "폭포 동굴", 보스 대신 한라산 용들까지 남은 시간
   const ch2 = view.chapter === 2;
   $("chip-stage").textContent = ch2 ? BRAND.chapter2.hudPlace : BRAND.stage(view.stage, GAME.stage.count);
-  $("chip-boss").textContent = view.boss ? BRAND.bossFight : (ch2 ? BRAND.chapter2.dragonIn : BRAND.bossIn)(formatTime(view.countdown));
+  const fight = ch2 && view.boss ? BRAND.chapter2.dragonFight(view.boss.left) : BRAND.bossFight;
+  $("chip-boss").textContent = view.boss ? fight : (ch2 ? BRAND.chapter2.dragonIn : BRAND.bossIn)(formatTime(view.countdown));
   // 보스가 곧 나오거나 싸우는 중이면 빨갛게
   $("chip-boss").classList.toggle("alert", !!view.boss || view.countdown <= 10);
   $("chip-kills").textContent = BRAND.kills(view.kills);
@@ -25,14 +26,17 @@ export function updateHud(view) {
   $("help").classList.toggle("gone", view.time > 12); // 도움말은 처음 12초만
   $("boss").hidden = !view.boss;
   if (view.boss) {
-    $("boss-name").textContent = BRAND.bossNames[view.boss.index];
+    // 2챕터 한라산 용들은 막대 하나에 남은 수를 붙인다 (left)
+    const name = BRAND.bossNames[view.boss.index];
+    $("boss-name").textContent = view.boss.left ? `${name} ×${view.boss.left}` : name;
     $("boss-fill").style.width = pct(view.boss.hp, view.boss.maxHp);
   }
 }
 
 // result: { won, time, kills, score, build: [줄...] }
-export function showResult({ won, time, kills, score, build }) {
-  $("result-title").textContent = won ? BRAND.win : BRAND.lose;
+// title: 제목을 바꿀 때 (2챕터 승리)
+export function showResult({ won, title, time, kills, score, build }) {
+  $("result-title").textContent = title ?? (won ? BRAND.win : BRAND.lose);
   $("result-lines").replaceChildren(
     ...[
       [BRAND.resultTime, formatTime(time)],

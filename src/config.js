@@ -197,6 +197,8 @@ export const GAME = {
   chapter2: {
     maxWeapons: 4, startStage: 6, minutesPerStage: 2, dragonAt: 420,
     elites: { every: 60, count: 2, order: [0, 1, 2, 3], hpMul: 1 },
+    // dragonAt 초에 한라산 용(다섯째 보스) count 마리 — 다 잡으면 엔딩 만화 → 결과 화면. 체력은 보스 그대로 × hpMul
+    dragons: { count: 5, hpMul: 1 },
   },
   // 2챕터 폭포 동굴 (cave-map.js, cave-rules.js). 남북으로 길쭉한 타원 바닥 — 넓이는 1챕터 맵의 약 40%
   // halfW·halfD = 동서·남북 반지름, entrance = 남쪽 입구 너비(각도), wall = 벽 높이(남·옆·북 — 남쪽은 카메라를 가리지 않게 낮게)

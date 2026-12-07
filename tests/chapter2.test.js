@@ -1,7 +1,7 @@
 // 2챕터 진행 규칙 테스트
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryOver, chapter2Stage, elitesDue, newWeaponChoices, readCarry } from "../src/chapter2.js";
+import { carryOver, chapter2Stage, dragonsBar, elitesDue, newWeaponChoices, readCarry } from "../src/chapter2.js";
 import { stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "../src/stage.js";
 import { newBuild, WEAPONS } from "../src/upgrades.js";
 import { GAME } from "../src/config.js";
@@ -69,4 +69,12 @@ test("보스급 몬스터: 1분마다 2마리씩, 보스를 돌아가며, 용이
   let all = [];
   for (let t = 0; t < 600; t += 1 / 30) all = all.concat(elitesDue(t, t + 1 / 30, c));
   assert.deepEqual(all, [0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1]);
+});
+
+test("한라산 용 체력 막대: 남은 용 수와 체력 합", () => {
+  const d = (hp) => ({ hp, maxHp: 5000 });
+  assert.deepEqual(dragonsBar([d(5000), d(5000), d(5000), d(5000), d(5000)]), { left: 5, hp: 25000, maxHp: 25000 });
+  assert.deepEqual(dragonsBar([d(0), d(-30), d(1200), d(5000), d(0)]), { left: 2, hp: 6200, maxHp: 25000 });
+  assert.equal(dragonsBar([d(0), d(0), d(0), d(0), d(0)]).left, 0);
+  assert.equal(GAME.chapter2.dragons.count, 5);
 });

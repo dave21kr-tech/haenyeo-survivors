@@ -18,7 +18,7 @@ import { createInput } from "./input.js";
 import { createJejuMap } from "./jeju-map.js";
 import { createCaveMap, createCaveSky } from "./cave-map.js";
 import { caveStart, torchRadius } from "./cave-rules.js";
-import { CARRY_KEY, carryOver, chapter2Stage, elitesDue, newWeaponChoices, readCarry } from "./chapter2.js";
+import { CARRY_KEY, carryOver, chapter2Stage, dragonsBar, elitesDue, newWeaponChoices, readCarry } from "./chapter2.js";
 import { createLevelUp } from "./levelup.js";
 import { createMinimap } from "./minimap.js";
 import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, pickPattern, pinchZoom, wheelZoom, xpToNext } from "./logic.js";
@@ -156,6 +156,7 @@ const state = {
   stageTime: 0, // 이번 스테이지가 시작하고 흐른 시간 (bossAt 이 되면 보스)
   boss: null, // 지금 싸우는 보스 (없으면 null)
   bossKills: 0,
+  dragons: null, // 2챕터: 7분에 나온 한라산 용들 (다 잡으면 승리)
   spawnTimer: 1,
   throwTimer: 0.5,
   releaseIn: -1, // 던지기 동작 중 소라가 손을 떠날 때까지 남은 시간 (-1 = 없음)
@@ -309,6 +310,8 @@ function applyHits(hits) {
     clams.drop(enemy.x, enemy.z, enemy.kind === "boss" ? GAME.clam.boss : 1);
     if (enemy === state.boss) bossDefeated();
   }
+  // 2챕터: 한라산 용을 모두 잡으면 승리 → 엔딩 (춤·폭죽 → 엔딩 만화 → 결과)
+  if (!state.over && state.dragons?.length && dragonsBar(state.dragons).left === 0) endGame(true);
 }
 
 // 보스를 잡으면 다음 스테이지로. 마지막 보스였으면 승리
@@ -353,7 +356,9 @@ function updateEnding(dt) {
   cat.update(dt, state.build.cat > 0, state.pos, player.model.position.y, end.t * GAME.cat.endingSpin);
   if (!end.shown && end.t >= GAME.ending.resultDelay) {
     end.shown = true;
-    showFinalResult();
+    // 2챕터는 엔딩 만화를 보고 나서 결과 화면
+    if (CHAPTER === 2) playStory($("story"), BRAND.chapter2.ending, BRAND.howto).then(showFinalResult);
+    else showFinalResult();
   }
 }
 
@@ -363,14 +368,16 @@ function showFinalResult() {
   const score = scoreOf(state, GAME.score);
   showResult({
     won: state.won,
+    title: CHAPTER === 2 && state.won ? BRAND.chapter2.win : undefined,
     time: state.time,
     kills: state.kills,
     score,
     build: buildSummary(state.build, BRAND.choices, GAME.player.maxHp, GAME.weaponMaxLevel),
   });
-  $("next-chapter").hidden = !state.won; // 이겼을 때만 다음 이야기로
-  // 이름만 적으면 랭킹에 올릴 수 있게 이번 판 기록을 넘긴다
-  ranking.ready({ score, stage: state.stage, time: Math.floor(state.time), kills: state.kills, won: state.won });
+  $("next-chapter").hidden = !state.won || CHAPTER === 2; // 1챕터를 이겼을 때만 다음 이야기로
+  // 이름만 적으면 랭킹에 올릴 수 있게 이번 판 기록을 넘긴다 (랭킹의 스테이지는 1~5 — 동굴은 5로 적는다)
+  const stage = Math.min(state.stage, GAME.stage.count);
+  ranking.ready({ score, stage, time: Math.floor(state.time), kills: state.kills, won: state.won });
 }
 
 function gainXp(amount) {
@@ -429,6 +436,18 @@ function spawn(dt) {
     for (const index of due) enemies.spawnElite(state.pos, index, GAME.chapter2.elites.hpMul);
     if (due.length) {
       toast(BRAND.chapter2.elitesAppear(BRAND.bossNames[due[0]], due.length));
+      speech.say(line(BRAND.lines.boss), true);
+    }
+    // 7분을 버티면 한라산 용들. 체력 막대는 다섯을 합쳐 하나로 (dragonsBar)
+    const d = GAME.chapter2.dragons;
+    if (!state.dragons && state.stageTime >= GAME.chapter2.dragonAt) {
+      const last = GAME.bosses.length - 1;
+      state.dragons = [];
+      for (let i = 0; i < d.count; i++) {
+        const dragon = enemies.spawnElite(state.pos, last, d.hpMul);
+        if (dragon) state.dragons.push(dragon);
+      }
+      toast(BRAND.chapter2.dragonsAppear(BRAND.bossNames[last], state.dragons.length));
       speech.say(line(BRAND.lines.boss), true);
     }
   }
@@ -522,6 +541,7 @@ renderer.setAnimationLoop(() => {
       score: scoreOf(state, GAME.score),
       countdown: countdown(),
       chapter: CHAPTER,
+      boss: state.boss ?? (state.dragons ? { index: GAME.bosses.length - 1, ...dragonsBar(state.dragons) } : null),
     });
     minimap.draw({ pos: state.pos, facing: player.facing, enemies: enemies.alive(), boss: state.boss, time: state.time });
     talkInFight();
