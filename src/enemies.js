@@ -29,7 +29,8 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   const setSpeedScale = (k) => (speedScale = k);
 
   // 보스가 아닌 적 수 (좀비·몬스터를 합쳐 GAME.zombie.max 까지)
-  const crowd = () => list.filter((e) => e.kind !== "boss").length;
+  // (부엉이 무리는 잠깐 지나가는 떼라 세지 않는다 — 무리 때문에 좀비가 안 나오면 안 되니까)
+  const crowd = () => list.filter((e) => e.kind !== "boss" && !e.fly).length;
 
   // around = { min, max }: center 둘레 이 거리 안에 (보스가 부하를 부를 때). 없으면 화면 밖
   const spawnPlace = (center, around) => {
@@ -72,6 +73,23 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
       steady: !!m.steady, // 넉백에 밀리지 않는다 (골렘·고릴라)
       shootTimer: m.ranged ? m.ranged.every * Math.random() : 0,
     });
+  }
+
+  // 부엉이 무리의 한 마리 (owl-flock.js 의 대형). 해녀를 쫓지 않고 dir 쪽으로 곧장 travel 만큼 날다가 사라진다.
+  // 물·나무 위도 날아가므로 칸 검사를 하지 않는다. 수 제한(GAME.zombie.max)도 받지 않는다
+  function spawnFlyer(kit, at, dir, travel, hp, f) {
+    const e = add("owl", kit.make(), at, {
+      hp,
+      speed: f.speed,
+      radius: GAME.monsters.find((m) => m.id === "owl")?.radius ?? 0.22,
+      height: 0.6,
+      touchDamage: f.touchDamage,
+      yaw: 0,
+      steady: true, // 떼 모양이 흐트러지지 않게 밀리지 않는다
+    });
+    e.fly = { dir, left: travel, lift: f.lift };
+    e.face = Math.atan2(dir.x, dir.z);
+    return e;
   }
 
   // index 번째(0부터) 보스
@@ -118,7 +136,15 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
   // shoot(e): 원거리 몬스터가 침을 뱉을 때 부른다 (enemy-shots.js)
   // steer(e): 해녀 대신 향할 자리 (불턱 입구를 거쳐 오게). 없으면 해녀에게 곧장
   function update(dt, player, shoot, steer) {
-    const walkers = alive();
+    // 부엉이 무리: 곧장 날아가고, 다 지나가면 조용히 사라진다 (조개 없음)
+    for (const e of alive().filter((x) => x.fly)) {
+      const step = e.speed * dt;
+      e.x += e.fly.dir.x * step;
+      e.z += e.fly.dir.z * step;
+      e.fly.left -= step;
+      if (e.fly.left <= 0) remove(e);
+    }
+    const walkers = alive().filter((e) => !e.fly);
     const before = walkers.map((e) => ({ x: e.x, z: e.z }));
     for (const e of walkers) {
       if (e.hold) continue; // 보스가 패턴을 쓰는 동안은 boss-patterns.js 가 움직인다
@@ -152,6 +178,7 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
 
     for (const e of [...list]) {
       e.y = heightAt(grid, e.x, e.z) ?? e.y;
+      if (e.fly) e.y = Math.max(e.y, 0) + e.fly.lift; // 맵 밖·물 위에서도 같은 높이로 난다
       e.holder.position.set(e.x, e.y, e.z);
       if (e.dying > 0) {
         // 뒤로 넘어가며 땅으로 꺼진다
@@ -178,5 +205,5 @@ export function createEnemies(scene, grid, zombieKit, bossKits, monsterKits, noS
     return dmg;
   }
 
-  return { list, alive, spawnZombie, spawnMonster, spawnBoss, setSpeedScale, hit, update, touchDamage };
+  return { list, alive, spawnZombie, spawnMonster, spawnFlyer, spawnBoss, setSpeedScale, hit, update, touchDamage };
 }

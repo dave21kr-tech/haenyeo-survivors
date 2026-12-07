@@ -1,6 +1,7 @@
 // 게임 화면 조립: 제주 들판 + 해녀 + 좀비·보스 + 소라 던지기·무기 + 경험치·레벨업 + 스테이지·점수 + 따라가는 카메라.
 import * as THREE from "three";
 import { loadAssets } from "./assets.js";
+import { BASE } from "./balance.js";
 import { createBossKit } from "./boss-kit.js";
 import { BRAND } from "./brand.js";
 import { createClams } from "./clams.js";
@@ -21,6 +22,7 @@ import { addXp, regenHp, angleTo, cameraZoom, endingCamera, clamp, findNearest, 
 import { createPlayer } from "./player.js";
 import { createCat } from "./cat.js";
 import { createHorse } from "./horse.js";
+import { flockFormation, flocksDue } from "./owl-flock.js";
 import { createProjectiles } from "./projectiles.js";
 import { afterBossDefeated, bossCountdown, buildSummary, enemyPool, pickEnemy, scoreOf, stageEnemySpeed, stageSpawnInterval, stageZombieHp } from "./stage.js";
 import { applyChoice, drawChoices, isFinalPick, isRiding, newBuild } from "./upgrades.js";
@@ -109,6 +111,8 @@ const cat = createCat(scene, assets.cat, GAME.cat); // 길고양이 패시브를
 const horse = createHorse(scene, assets.horse, GAME.horse); // 이동 속도 3단계면 타는 제주마
 const bossKits = GAME.bosses.map((cfg, i) => createBossKit(assets[`boss${i + 1}`], cfg));
 const monsterKits = Object.fromEntries(GAME.monsters.map((cfg) => [cfg.id, createBossKit(assets[cfg.id], cfg)]));
+// 부엉이 무리용 틀. 관리자가 몬스터 출현에서 부엉이를 빼도 무리는 날아오게 처음 설정으로 만든다
+const owlKit = monsterKits.owl ?? createBossKit(assets.owl, BASE.game.monsters.find((m) => m.id === "owl"));
 const enemies = createEnemies(scene, grid, createZombieKit(assets.zombies), bossKits, monsterKits, inHut);
 const enemyShots = createEnemyShots(scene);
 // 보스가 부하를 부를 때: 지금 스테이지 좀비 체력으로 보스 둘레에
@@ -374,6 +378,13 @@ function spawn(dt) {
     const id = pickEnemy(enemyPool(state.stage, GAME.monsters, GAME.zombieWeight));
     if (id === "zombie") enemies.spawnZombie(state.pos, hp);
     else enemies.spawnMonster(state.pos, id, hp);
+  }
+  // 부엉이 무리 (config.js 의 GAME.stage.owlFlock): 이번 프레임에 올 차례면 해녀 옆을 지나가게 띄운다
+  const f = GAME.stage.owlFlock;
+  for (let n = flocksDue(state.stage, state.stageTime - dt, state.stageTime, f); n > 0; n--) {
+    const flock = flockFormation(state.pos, Math.random() * Math.PI * 2, (Math.random() * 2 - 1) * f.pass, f);
+    const hp = Math.round(stageZombieHp(state.stage, state.stageTime, GAME.zombie, GAME.stage) * f.hpMul);
+    for (const at of flock.birds) enemies.spawnFlyer(owlKit, at, flock.dir, flock.travel, hp, f);
   }
   // 이번 스테이지 보스 차례. 둘레에 빈 땅이 없어 못 나왔으면 다음 프레임에 다시
   if (!state.boss && state.stageTime >= GAME.stage.bossAt) {

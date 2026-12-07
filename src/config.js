@@ -35,6 +35,10 @@ export const GAME = {
     // spawn = 좀비·몬스터가 나오는 간격을 그만큼 줄임 (가장 빨리 나오는 간격 minInterval 보다도 더)
     // speed = 좀비·몬스터 이동 속도를 그만큼 올림 (보스는 그대로)
     lateRush: { spawn: [0, 0, 0.1, 0.2, 0.3], speed: [0, 0, 0.08, 0.16, 0.25] },
+    // 부엉이 무리: 3줄로 길게 늘어선 부엉이 떼가 해녀 근처를 지나 맵을 가로지른다 (해녀를 쫓지 않는다. 닿으면 아프고 잡으면 조개)
+    // 칸은 1~5 스테이지 순서: starts = 스테이지 시작 때 몇 번(startGap 초 간격), every = 그 뒤 몇 초마다 한 번 (0 = 안 함)
+    // pass = 가운데 줄이 해녀 옆으로 최대 이만큼 비켜 지나감, from = 해녀에서 이만큼 떨어진 곳에서 날아옴
+    owlFlock: { starts: [0, 1, 2, 1, 1], every: [0, 0, 0, 30, 20], startGap: 6, lines: 3, perLine: 8, gap: 1.1, lineGap: 1.4, speed: 5, lift: 1.2, from: 22, pass: 4, hpMul: 0.3, touchDamage: 8 },
     bossRewardPicks: 1, // 보스를 잡으면 레벨업 카드를 몇 번 고르게 할지 (마지막 보스는 바로 승리)
   },
   // 해녀 말풍선 (speech.js). 초 단위
