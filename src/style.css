@@ -522,6 +522,39 @@ textarea {
     bottom: 16px;
     width: calc(100% - 32px);
   }
+  /* 폰: 레벨업 카드 3장을 한 줄에. 카드 폭을 화면에 맞춰 나누고 글씨를 줄인다 */
+  #levelup {
+    padding: 12px 8px;
+  }
+  #levelup-cards {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .card {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 210px;
+    padding: 0 8px 24px;
+    gap: 4px;
+  }
+  .card strong {
+    height: 50px;
+    font-size: 14px;
+    word-break: keep-all;
+  }
+  .card .icon {
+    margin-top: 4px;
+    font-size: 30px;
+  }
+  .card small {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .card .tag {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
 }
 
 /* 첫 화면 4컷 만화 (story.js) */
@@ -1062,6 +1095,11 @@ body.ending #pause-button {
 }
 /* 결과 화면이 떠 있으면 일시정지 버튼은 필요 없다 */
 #result:not([hidden]) ~ #pause-button {
+  display: none;
+}
+/* 일시정지 판이 열리면 소리 버튼(맨 위 층)이 판 위로 겹치지 않게 숨긴다.
+   #sound-button 이 #pause 보다 앞에 있어 ~ 로는 못 고르므로 :has 를 쓴다 */
+body:has(#pause:not([hidden])) #sound-button {
   display: none;
 }
 #rank-submit {
