@@ -15,7 +15,12 @@ if (admin) {
   // 고른 언어로 문구를 바꾼 뒤 시작 화면 → 게임(main.js: 첫 만화 → 게임). 테스트 판·2챕터는 시작 화면을 건너뛴다
   const { applySavedLanguage, showStart } = await import("./start.js");
   const { shouldShowStart } = await import("./start-rules.js");
+  const { sound } = await import("./sound.js");
   const lang = applySavedLanguage();
-  if (shouldShowStart(location.search, location.hash)) await showStart(document.getElementById("start"), lang);
+  sound.mount(document.getElementById("sound-button"));
+  if (shouldShowStart(location.search, location.hash)) {
+    sound.music("start"); // 시작 화면과 첫 만화 동안 (게임이 움직이면 main.js 가 장면 음악으로 바꾼다)
+    await showStart(document.getElementById("start"), lang);
+  }
   await import("./main.js");
 }

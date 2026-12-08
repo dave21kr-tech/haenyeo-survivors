@@ -223,6 +223,36 @@ export const GAME = {
     torch: { intensity: 6, radius: { start: 7, perMinute: 9, max: 70 } },
     camellias: 30, petals: 20, moss: 14, // 동백꽃은 벽 둘레를 따라 듬성듬성, 꽃잎은 바닥에 조금. 동굴엔 불턱이 없다
   },
+  // 소리 (sound.js). 파일은 public/audio/ — 원본 팩에서 고르는 표는 tools/make-audio.mjs (npm run audio)
+  // volume = 종류별 전체 음량(0~1). 효과음마다 volume = 그 소리 음량,
+  // gap = 같은 소리를 다시 내기까지 최소 초 (적이 한꺼번에 쓰러질 때 소리가 수십 겹 쌓이지 않게)
+  audio: {
+    volume: { music: 0.4, ambient: 0.2, sfx: 0.7 },
+    fade: 1.2, // 음악을 바꿀 때 줄였다 키우는 초
+    // 장면 → 배경 음악. 시작 화면·만화 / 1챕터 / 보스·용 / 2챕터 동굴 / 승리 엔딩
+    tracks: { start: "start", field: "field", boss: "boss", cave: "cave", ending: "ending" },
+    // 챕터 → 배경 소리 (1챕터 바닷가 파도, 2챕터 동굴 물방울)
+    ambients: { 1: "sea", 2: "cave" },
+    sfx: {
+      click: { volume: 0.6, gap: 0.05 }, // 버튼
+      book: { volume: 0.7, gap: 0.2 }, // 무기 도감 열기
+      pause: { volume: 0.6, gap: 0.1 },
+      stage: { volume: 0.6, gap: 1 }, // 게임·스테이지 시작
+      throw: { volume: 0.2, gap: 0.25 }, // 소라 던지기 (아주 잦아서 작게)
+      kill: { volume: 0.35, gap: 0.07 }, // 적이 쓰러짐
+      clam: { volume: 0.3, gap: 0.06 }, // 조개 줍기
+      levelup: { volume: 0.7, gap: 0.5 },
+      pick: { volume: 0.6, gap: 0.1 }, // 레벨업 카드 고름
+      hurt: { volume: 0.5, gap: 0.3 }, // 해녀가 맞음
+      boss: { volume: 0.8, gap: 1 }, // 보스·용·정예 등장
+      bossdown: { volume: 0.8, gap: 1 }, // 보스 처치
+      heal: { volume: 0.7, gap: 0.3 }, // 군고구마·지슬
+      buff: { volume: 0.7, gap: 0.3 }, // 원혼의 금빛 구슬 (무적·파워)
+      stun: { volume: 0.7, gap: 0.3 }, // 원혼의 금빛 구슬 (모두 얼어붙음)
+      win: { volume: 0.8, gap: 1 },
+      lose: { volume: 0.8, gap: 1 },
+    },
+  },
   // 마지막 보스를 잡은 뒤 엔딩: 해녀를 가까이 비추고 춤 + 폭죽, resultDelay 초 뒤 결과 화면
   ending: {
     resultDelay: 5,

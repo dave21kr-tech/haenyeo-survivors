@@ -24,7 +24,7 @@ async function api(req, res, fn) {
   res.end(Buffer.from(await out.arrayBuffer()));
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".json": "application/json", ".mp3": "audio/mpeg", ".png": "image/png", ".jpg": "image/jpeg" };
 
 createServer(async (req, res) => {
   const route = Object.keys(routes).find((r) => req.url.startsWith(r));

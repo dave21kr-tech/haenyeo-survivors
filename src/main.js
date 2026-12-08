@@ -34,6 +34,8 @@ import { createSpeech } from "./speech.js";
 import { createPause, pauseView } from "./pause.js";
 import { createRanking } from "./ranking.js";
 import { playStory } from "./story.js";
+import { sound } from "./sound.js";
+import { musicFor } from "./sound-rules.js";
 import { mountTestBar, readTestMode } from "./test-mode.js";
 import { createSky } from "./world.js";
 import { createZombieKit } from "./zombie-kit.js";
@@ -208,13 +210,21 @@ if (TEST) {
 }
 const maxWeapons = CHAPTER === 2 ? GAME.chapter2.maxWeapons : GAME.maxWeapons;
 
-storyDone.then(() => (CHAPTER === 2 ? pickChapter2Weapon() : (state.paused = false)));
+// 게임이 움직이기 시작하면 배경 소리(파도·동굴)와 시작 소리. 음악은 그 뒤 매 프레임 장면에 맞춘다 (아래 setAnimationLoop)
+let started = false;
+storyDone.then(() => {
+  started = true;
+  sound.ambient(CHAPTER);
+  sound.play("stage");
+  return CHAPTER === 2 ? pickChapter2Weapon() : (state.paused = false);
+});
 
 // 동굴에 들어오자마자 새 무기를 하나 더 고른다 (2챕터는 무기 4개까지)
 async function pickChapter2Weapon() {
   const choices = newWeaponChoices(state.build);
   if (choices.length) {
     const id = await levelUp.open(choices, state.build, BRAND.chapter2.pickTitle);
+    sound.play("pick");
     state.build = applyChoice(state.build, id, GAME.upgrade, GAME.weaponMaxLevel);
     toast(`${BRAND.choices[id].icon} ${BRAND.choices[id].name}!`);
   }
@@ -258,6 +268,7 @@ function togglePause() {
   }
   if (state.over || state.paused) return;
   state.paused = true;
+  sound.play("pause");
   pause.open(
     pauseView(
       {
@@ -349,6 +360,7 @@ function autoThrow(dt) {
   const hand = { x: state.pos.x - Math.cos(f) * 0.25, y: state.y + GAME.throw.handHeight, z: state.pos.z + Math.sin(f) * 0.25 };
   const a = state.aim && state.aim.dying === 0 ? state.aim : null;
   soras.launch(hand, f, a && { x: a.x, y: a.y + a.height * 0.55, z: a.z });
+  sound.play("throw");
 }
 
 // 무기·소라가 맞힌 적에게 피해를 주고, 쓰러지면 조개를 떨어뜨린다
@@ -356,6 +368,7 @@ function applyHits(hits) {
   for (const { enemy, damage, dir, push } of hits) {
     if (!enemies.hit(enemy, damage, dir, push)) continue;
     state.kills++;
+    sound.play("kill");
     clams.drop(enemy.x, enemy.z, enemy.kind === "boss" ? GAME.clam.boss : 1);
     if (enemy === state.boss) bossDefeated();
   }
@@ -368,11 +381,13 @@ function bossDefeated() {
   state.boss = null;
   state.bossKills++;
   speech.say(BRAND.lines.win, true);
+  sound.play("bossdown");
   const next = afterBossDefeated(state.stage, GAME.stage.count);
   if (next.won) return endGame(true);
   state.stage = next.stage;
   state.stageTime = 0;
   toast(BRAND.stageStart(state.stage));
+  sound.play("stage");
   // 보스를 잡은 상으로 레벨업 카드를 고른다 (레벨 숫자는 그대로, 고르는 기회만 더한다)
   state.pendingLevels += GAME.stage.bossRewardPicks;
   if (!state.paused) openLevelUp();
@@ -381,6 +396,8 @@ function bossDefeated() {
 function endGame(won) {
   state.over = true;
   state.won = won;
+  sound.play(won ? "win" : "lose");
+  if (!won) sound.ambient(null); // 지면 조용히 — 지는 소리만 남긴다
   if (won) return startEnding();
   showFinalResult();
 }
@@ -440,10 +457,12 @@ function gainXp(amount) {
 // 레벨업 화면을 띄우고 고른 것을 바로 빌드에 반영한다. 여러 레벨이 쌓였으면 차례로 하나씩
 async function openLevelUp() {
   state.paused = true;
+  sound.play("levelup");
   while (state.pendingLevels > 0 && !state.over) {
     const max = GAME.weaponMaxLevel;
     const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max, maxWeapons), state.build);
     const before = state.build.maxHp;
+    sound.play("pick");
     const final = isFinalPick(state.build, id, max);
     state.build = applyChoice(state.build, id, GAME.upgrade, max);
     state.hp += state.build.maxHp - before; // 최대 체력이 늘면 그만큼 채워 준다
@@ -484,6 +503,7 @@ function spawn(dt) {
     const due = elitesDue(state.stageTime - dt, state.stageTime, GAME.chapter2);
     for (const index of due) enemies.spawnElite(state.pos, index, GAME.chapter2.elites.hpMul);
     if (due.length) {
+      sound.play("boss");
       toast(BRAND.chapter2.elitesAppear(BRAND.bossNames[due[0]], due.length));
       speech.say(line(BRAND.lines.boss), true);
     }
@@ -501,6 +521,7 @@ function spawn(dt) {
         const dragon = enemies.spawnElite(state.pos, last, d.hpMul);
         if (dragon) state.dragons.push(dragon);
       }
+      sound.play("boss");
       toast(BRAND.chapter2.dragonsAppear(BRAND.bossNames[last], state.dragons.length));
       speech.say(line(BRAND.lines.boss), true);
     }
@@ -509,6 +530,7 @@ function spawn(dt) {
     const index = state.stage - 1;
     state.boss = enemies.spawnBoss(state.pos, index);
     if (state.boss) {
+      sound.play("boss");
       toast(BRAND.bossAppears(BRAND.bossNames[index]));
       speech.say(line(BRAND.lines.boss), true);
     }
@@ -522,6 +544,7 @@ function healAtBulteok(dt) {
   if (eaten <= 0) return;
   state.hp = Math.min(max, state.hp + max * GAME.bulteok.heal.ratio * eaten);
   toast(BRAND.heal);
+  sound.play("heal");
 }
 
 // 원혼의 선물을 먹으면: 지슬은 회복, 금빛 구슬은 버프 하나
@@ -533,15 +556,19 @@ function eatGifts(dt) {
     if (g.kind === "heal") {
       state.hp = healBy(state.hp, state.build.maxHp, c.heal);
       toast(say.heal);
+      sound.play("heal");
     } else if (g.buff === "shield") {
       state.buffs.shield = state.time + c.shield;
       toast(say.shield(c.shield));
+      sound.play("buff");
     } else if (g.buff === "power") {
       state.buffs.power = state.time + c.power.sec;
       toast(say.power(c.power.sec, c.power.mul));
+      sound.play("buff");
     } else {
       enemies.stunAll(c.stun);
       toast(say.stun(c.stun));
+      sound.play("stun");
     }
   }
 }
@@ -562,6 +589,7 @@ function takeDamage(dt) {
   state.hp = Math.max(0, state.hp - dmg);
   if (state.hurtTimer <= 0) {
     player.hurt();
+    sound.play("hurt");
     state.hurtTimer = GAME.player.hurtCooldown;
     if (state.time - state.hurtTalkAt >= GAME.speech.hurtEvery && speech.say(line(BRAND.lines.hurt))) state.hurtTalkAt = state.time;
   }
@@ -616,6 +644,7 @@ renderer.setAnimationLoop(() => {
     applyHits(weapons.update(dt, { pos: state.pos, y: state.y, facing: player.facing, enemies: enemies.alive(), build, blockShots: enemyShots.block }));
     const eaten = clams.update(dt, state.time, state.pos);
     takeDamage(dt);
+    if (eaten > 0) sound.play("clam");
     if (eaten > 0 && !state.over) gainXp(eaten); // 피해 뒤에: 쓰러진 프레임에 레벨업 화면이 뜨지 않게
     updateHud({
       ...state,
@@ -630,6 +659,11 @@ renderer.setAnimationLoop(() => {
     speech.update(dt, { x: state.pos.x, y: state.y + GAME.speech.headHeight, z: state.pos.z });
   }
   if (state.ending) updateEnding(dt);
+  // 장면에 맞는 배경 음악 (보스·용과 싸우는 중이면 보스 음악, 이기면 엔딩). 같은 곡이면 그대로 둔다
+  if (started) {
+    const fighting = !!state.boss || (state.dragons?.length > 0 && dragonsBar(state.dragons).left > 0);
+    sound.music(musicFor({ chapter: CHAPTER, boss: fighting, over: state.over, won: state.won }));
+  }
   if (!state.paused) player.update(dt);
 
   if (state.ending) {

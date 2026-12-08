@@ -8,6 +8,7 @@ export const BRAND = {
   bossAppears: (name) => `보스 ${name} 나타났어요!`,
   heal: "🍠 따끈한 군고구마! 체력 회복",
   retry: "다시 하기",
+  sound: { on: "소리 켜기 (M)", off: "소리 끄기 (M)" }, // 오른쪽 위 🔊 버튼 (sound.js)
   bulteok: "🔥 불턱", // 불턱 위에 뜨는 이름표
   // 시작 화면과 무기 도감 (start.js)
   start: {
@@ -208,6 +209,7 @@ export const BRAND_EN = {
   bossAppears: (name) => `Boss ${name} appeared!`,
   heal: "🍠 Hot roasted sweet potato! HP restored",
   retry: "Play again",
+  sound: { on: "Sound on (M)", off: "Sound off (M)" },
   bulteok: "🔥 Bulteok",
   start: {
     tagline: "A haenyeo grandma's fight to protect Jeju's sea and land",
@@ -374,6 +376,7 @@ export const BRAND_ZH = {
   bossAppears: (name) => `首领 ${name} 出现了！`,
   heal: "🍠 热乎乎的烤红薯！体力恢复",
   retry: "再玩一次",
+  sound: { on: "打开声音 (M)", off: "关闭声音 (M)" },
   bulteok: "🔥 海女石屋",
   start: {
     tagline: "海女奶奶守护济州大海与土地的战斗",

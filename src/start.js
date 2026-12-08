@@ -3,6 +3,7 @@
 // 규칙(순수 함수)은 i18n.js · start-rules.js, 문구는 brand.js 의 BRAND.start 와 BRAND_EN · BRAND_ZH.
 import { BRAND, BRAND_EN, BRAND_ZH } from "./brand.js";
 import { LANGS, LANG_KEY, localize, pickLanguage } from "./i18n.js";
+import { sound } from "./sound.js";
 import { weaponBook } from "./start-rules.js";
 import { WEAPONS } from "./upgrades.js";
 
@@ -55,6 +56,8 @@ export function showStart(root, current) {
       b.onclick = () => {
         lang = setLanguage(l.id);
         save(l.id);
+        sound.play("click");
+        sound.paint(); // 소리 버튼 설명도 고른 언어로
         fill();
       };
       return b;
@@ -87,6 +90,7 @@ export function showStart(root, current) {
   return new Promise((resolve) => {
     const openBook = (open) => {
       book.hidden = !open;
+      sound.play(open ? "book" : "click");
       (open ? $("#book-close") : $("#start-book")).focus();
     };
     const onKey = (e) => {
@@ -101,6 +105,7 @@ export function showStart(root, current) {
       }
     };
     const finish = () => {
+      sound.play("click");
       removeEventListener("keydown", onKey);
       root.hidden = true;
       resolve(lang);
