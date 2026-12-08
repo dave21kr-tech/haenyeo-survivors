@@ -32,6 +32,12 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | 4 | 발표 PPT (표지 + 7장: 한 줄 소개 · 풀려는 문제 · 시연 화면 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획) | [portfolio/해녀서바이벌.pptx](portfolio/해녀서바이벌.pptx) |
 | 5 | 시연 영상 (3분 1초, 타입캐스트 음성 · 자막 — 발표 PPT 3번째 "시연 화면"에서 틀고, PPT 목차를 한 번씩 짚음) | [portfolio/demo/haenyeo_demo.mp4](portfolio/demo/haenyeo_demo.mp4) |
 
+### 시연 영상 바로 보기
+
+https://github.com/user-attachments/assets/844d6b09-7161-497e-881a-f5de026c6ec9
+
+(README 에서는 720p 로 재생됩니다. 1080p 원본은 위 표의 5번 링크에서 받을 수 있습니다.)
+
 <img src="portfolio/qr-vercel.png" alt="웹 게임으로 가는 QR 코드" width="180">
 
 ## 기획 의도 — "가장 제주다운 이야기로 만든 직관적인 액션"
