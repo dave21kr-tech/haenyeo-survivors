@@ -1669,15 +1669,16 @@ body.test-mode #rank-form {
   /* 글자 줄 뒤만 한 번 더 어둡게 (양옆 그림은 그대로 보이게) */
   background: linear-gradient(90deg, transparent, rgba(6, 19, 31, 0.5) 22%, rgba(6, 19, 31, 0.5) 78%, transparent);
 }
-/* 창 바로 아래에서 시작해 마지막 줄까지 창 위로 사라진다 (100% = 줄 목록 자기 높이, --window = 창 높이 — credits.js 가 잰다) */
+/* 창 가운데에서 시작해(열자마자 로고가 보이게) 마지막 줄까지 창 위로 사라진다
+   (100% = 줄 목록 자기 높이, --window = 창 높이 — credits.js 가 잰다) */
 #credits-roll {
   position: absolute;
-  top: 100%;
+  top: 50%;
   width: 100%;
 }
 @keyframes credits-roll {
   to {
-    transform: translateY(calc(-100% - var(--window, 70vh)));
+    transform: translateY(calc(-100% - var(--window, 70vh) * 0.5));
   }
 }
 #credits-roll .head {

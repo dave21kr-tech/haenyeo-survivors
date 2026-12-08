@@ -31,7 +31,7 @@ export function playCredits(root = document.getElementById("credits")) {
   roll.style.animation = "none";
   void roll.offsetHeight; // 다시 열 때 처음부터 올라가게
   root.hidden = false;
-  // 올라갈 거리 = 줄 목록 높이 + 창 높이 (창 높이는 화면마다 달라 보이고 나서 잰다)
+  // 올라갈 거리 = 줄 목록 높이 + 창 높이의 절반 (가운데에서 시작 — 창 높이는 화면마다 달라 보이고 나서 잰다)
   roll.style.setProperty("--window", `${roll.parentElement.clientHeight}px`);
   roll.style.animation = `credits-roll ${rollSeconds(rows)}s linear forwards`;
   close.focus();
