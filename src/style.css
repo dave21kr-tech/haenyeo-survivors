@@ -1,7 +1,9 @@
-/* 글꼴: HS새마을체 (눈누 무료 글꼴, CDN 에서 받는다). 못 받으면 아래 font-family 의 다음 글꼴로 */
+/* 글꼴: 둘기마요 고딕 (눈누 무료 글꼴, CDN 에서 받는다). 못 받으면 아래 font-family 의 다음 글꼴로 */
 @font-face {
-  font-family: "HsSaemaul";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/HSSaemaul-Regular.woff") format("woff");
+  font-family: "DoolgiMayoGothic";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.1/Dovemayo_gothic.woff2") format("woff2");
+  /* 한글에만 쓴다: 이 글꼴의 영어 g 가 줄 아래로 처져 보여서, 영문·숫자는 다음 글꼴로 */
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
   font-weight: normal;
   font-display: swap;
 }
@@ -35,7 +37,7 @@ body {
   overflow: hidden;
   background: #bfe3f0;
   color: var(--ink);
-  font-family: "HsSaemaul", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: "DoolgiMayoGothic", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 /* 버튼·입력칸은 기본으로 시스템 글꼴을 쓰므로 같은 글꼴을 물려받게 한다 */
 button,
@@ -1097,9 +1099,9 @@ body.ending #pause-button {
 #result:not([hidden]) ~ #pause-button {
   display: none;
 }
-/* 일시정지 판이 열리면 소리 버튼(맨 위 층)이 판 위로 겹치지 않게 숨긴다.
-   #sound-button 이 #pause 보다 앞에 있어 ~ 로는 못 고르므로 :has 를 쓴다 */
-body:has(#pause:not([hidden])) #sound-button {
+/* 일시정지·랭킹·무기 도감 판이 열리면 소리 버튼(맨 위 층)이 판 위로 겹치지 않게 숨긴다.
+   #sound-button 이 판들과 떨어져 있어 ~ 로는 못 고르므로 :has 를 쓴다 */
+body:has(#pause:not([hidden]), #ranking:not([hidden]), #book:not([hidden])) #sound-button {
   display: none;
 }
 #rank-submit {
