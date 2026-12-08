@@ -322,7 +322,7 @@ export const BRAND_EN = {
     boss: ["Oh my goodness!", "We're in big trouble!"],
     fight: ["No mercy!", "Charge at 'em all!"],
     hurt: ["I'm all dizzy…", "Now I'm mad!"],
-    win: "Oh, that feels great!",
+    win: "Ayy, I'm vibing!",
   },
   bossNames: ["Mister Fire", "Zombie Chief", "Banana Monster", "Red Hunter", "Hallasan Dragon"],
   stage: (n, count) => `🌊 Stage ${n}/${count}`,

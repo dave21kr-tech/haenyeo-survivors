@@ -11,6 +11,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MUSIC = "public/music/poopie pack/poopie pack";
 const SFX = "public/sfx/400 Sounds Pack";
 const TOM = "public/sfx/Free Fantasy SFX Pack By TomMusic/Free Fantasy SFX Pack By TomMusic/OGG Files";
+const EXTRA = "public/sfx/96 Extra SFX";
 
 // 만들 파일 → 원본
 const TRACKS = {
@@ -34,6 +35,7 @@ const EFFECTS = {
   "sfx/clam.mp3": `${SFX}/Items/gem_collect.wav`,
   "sfx/levelup.mp3": `${SFX}/Musical Effects/steel_drums_chime_positive.wav`,
   "sfx/pick.mp3": `${SFX}/Items/item_equip.wav`,
+  "sfx/cat.mp3": `${EXTRA}/cat_meow_3.wav`, // 레벨업에서 길고양이를 골랐을 때
   "sfx/hurt.mp3": `${SFX}/Combat and Gore/punch_2.wav`,
   "sfx/boss.mp3": `${SFX}/Musical Effects/horror_sting.wav`,
   "sfx/bossdown.mp3": `${SFX}/Musical Effects/steel_drums_positive_long.wav`,

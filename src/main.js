@@ -462,7 +462,7 @@ async function openLevelUp() {
     const max = GAME.weaponMaxLevel;
     const id = await levelUp.open(drawChoices(state.build, Math.random, 3, max, maxWeapons), state.build);
     const before = state.build.maxHp;
-    sound.play("pick");
+    sound.play(id === "cat" ? "cat" : "pick"); // 길고양이를 고르면 카드 소리 대신 야옹
     const final = isFinalPick(state.build, id, max);
     state.build = applyChoice(state.build, id, GAME.upgrade, max);
     state.hp += state.build.maxHp - before; // 최대 체력이 늘면 그만큼 채워 준다

@@ -243,6 +243,7 @@ export const GAME = {
       clam: { volume: 0.3, gap: 0.06 }, // 조개 줍기
       levelup: { volume: 0.7, gap: 0.5 },
       pick: { volume: 0.6, gap: 0.1 }, // 레벨업 카드 고름
+      cat: { volume: 0.8, gap: 0.5 }, // 길고양이 카드를 고르면 야옹
       hurt: { volume: 0.5, gap: 0.3 }, // 해녀가 맞음
       boss: { volume: 0.8, gap: 1 }, // 보스·용·정예 등장
       bossdown: { volume: 0.8, gap: 1 }, // 보스 처치
