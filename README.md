@@ -29,6 +29,8 @@ three.js 로 브라우저에서 돌고, 같은 게임을 Flutter 앱(웹뷰)으�
 | 1 | 기능 소개 영상 (2분 25초, 음성 해설 · 자막) | [portfolio/haenyeo_intro.mp4](portfolio/haenyeo_intro.mp4) |
 | 2 | 포트폴리오 pptx (17장) | [portfolio/haenyeo_portfolio.pptx](portfolio/haenyeo_portfolio.pptx) |
 | 3 | Vercel 배포 주소와 QR 코드 | 웹 게임 <https://haenyeo-survivors.vercel.app> · 랭킹 서버 <https://haenyeo-survivors.vercel.app/api/ranking> · [QR 그림](portfolio/qr-vercel.png) |
+| 4 | 발표 PPT (표지 + 7장: 한 줄 소개 · 풀려는 문제 · 시연 화면 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획) | [portfolio/해녀서바이벌_조성현.pptx](portfolio/해녀서바이벌_조성현.pptx) |
+| 5 | 시연 영상 (3분 1초, 타입캐스트 음성 · 자막 — 발표 PPT 3번째 "시연 화면"에서 틀고, PPT 목차를 한 번씩 짚음) | [portfolio/demo/haenyeo_demo.mp4](portfolio/demo/haenyeo_demo.mp4) |
 
 <img src="portfolio/qr-vercel.png" alt="웹 게임으로 가는 QR 코드" width="180">
 
