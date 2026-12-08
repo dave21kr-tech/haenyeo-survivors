@@ -16,11 +16,13 @@ const EXTRA = "public/sfx/96 Extra SFX";
 // 만들 파일 → 원본
 const TRACKS = {
   // 배경 음악 (스테레오, 되풀이)
-  "music/start.mp3": `${MUSIC}/start.wav`,
+  // 시작 화면 = 제주 민요 「이어도사나」, 2챕터 엔딩·크레딧 = 「서우제소리」 (제주학연구센터 제주학 아카이브, 공공누리 출처표시)
+  "music/start.mp3": "public/music/이어도사나.mp3",
   "music/field.mp3": `${MUSIC}/journey.wav`,
   "music/boss.mp3": `${MUSIC}/boss battle.wav`,
   "music/cave.mp3": `${MUSIC}/regrowth wip.wav`,
   "music/ending.mp3": `${MUSIC}/blossom.wav`,
+  "music/finale.mp3": "public/music/서우제.mp3",
   // 배경 소리 (파도·동굴)
   "ambient/sea.mp3": `${TOM}/BGS Loops/Sea/Sea.ogg`,
   "ambient/cave.mp3": `${TOM}/BGS Loops/Cave/Cave.ogg`,

@@ -3,6 +3,7 @@
 // 규칙(순수 함수)은 i18n.js · start-rules.js, 문구는 brand.js 의 BRAND.start 와 BRAND_EN · BRAND_ZH.
 import { BRAND, BRAND_EN, BRAND_ZH } from "./brand.js";
 import { LANGS, LANG_KEY, localize, pickLanguage } from "./i18n.js";
+import { playCredits } from "./credits.js";
 import { createRanking } from "./ranking.js";
 import { sound } from "./sound.js";
 import { weaponBook } from "./start-rules.js";
@@ -72,6 +73,7 @@ export function showStart(root, current) {
     $("#start-play").textContent = t.play;
     $("#start-book").textContent = t.book;
     $("#start-ranking").textContent = BRAND.ranking.open;
+    $("#start-credits").textContent = BRAND.credits.button;
     langs.setAttribute("aria-label", t.language);
     for (const b of langs.children) b.classList.toggle("on", b.dataset.lang === lang);
     $("#book-title").textContent = t.bookTitle;
@@ -100,7 +102,9 @@ export function showStart(root, current) {
       board.hidden = true;
       $("#start-ranking").focus();
     };
+    const credits = document.getElementById("credits");
     const onKey = (e) => {
+      if (!credits.hidden) return; // 크레딧이 떠 있으면 credits.js 가 키를 맡는다
       if (!board.hidden) {
         if (e.code === "Escape") closeBoard();
         return;
@@ -129,6 +133,14 @@ export function showStart(root, current) {
       sound.play("book");
       createRanking(BRAND.ranking).open();
       document.getElementById("ranking-close").onclick = closeBoard;
+    };
+    // 크레딧: 보는 동안은 엔딩 노래(서우제소리), 닫으면 다시 시작 노래
+    $("#start-credits").onclick = async () => {
+      sound.play("book");
+      sound.music("finale");
+      await playCredits();
+      sound.music("start");
+      $("#start-credits").focus();
     };
     board.onclick = (e) => e.target === board && !root.hidden && closeBoard(); // 바깥을 눌러도 닫는다
     book.onclick = (e) => e.target === book && openBook(false); // 바깥 어두운 곳을 눌러도 닫는다

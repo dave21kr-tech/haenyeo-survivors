@@ -229,8 +229,8 @@ export const GAME = {
   audio: {
     volume: { music: 0.4, ambient: 0.2, sfx: 0.7 },
     fade: 1.2, // 음악을 바꿀 때 줄였다 키우는 초
-    // 장면 → 배경 음악. 시작 화면·만화 / 1챕터 / 보스·용 / 2챕터 동굴 / 승리 엔딩
-    tracks: { start: "start", field: "field", boss: "boss", cave: "cave", ending: "ending" },
+    // 장면 → 배경 음악. 시작 화면·만화(이어도사나) / 1챕터 / 보스·용 / 2챕터 동굴 / 1챕터 승리 / 2챕터 엔딩·크레딧(서우제소리)
+    tracks: { start: "start", field: "field", boss: "boss", cave: "cave", ending: "ending", finale: "finale" },
     // 챕터 → 배경 소리 (1챕터 바닷가 파도, 2챕터 동굴 물방울)
     ambients: { 1: "sea", 2: "cave" },
     sfx: {

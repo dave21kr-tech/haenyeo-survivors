@@ -21,6 +21,75 @@ export const BRAND = {
     close: "닫기",
     language: "언어",
   },
+  // 크레딧 (credits.js): 2챕터 엔딩 만화 뒤에 올라가고, 시작 화면의 크레딧 버튼으로도 본다. 로고 + 한 줄 → 역할 → 기술·AI → 라이선스 → 문의
+  // list 의 section·head 는 heads 의 키, 줄 안의 {이름} 은 labels 의 낱말 — 영어·중국어는 button·title·close·tagline·heads·labels·end 만 번역한다
+  // (노래·모델 이름과 만든 이는 원문 그대로). 출처 표시가 조건인 자료(공공누리·CC BY)는 빼면 안 된다
+  credits: {
+    button: "🎬 크레딧",
+    title: "🎬 크레딧",
+    close: "닫기",
+    logo: "/public/credits-logo.webp", // public/해녀 서바이벌 바다 로고.png 를 크레딧 크기로 줄인 것
+    tagline: "기억은 살아남은 이들의 걸음 위에 남습니다.",
+    // 큰 제목(section)과 작은 제목(head)
+    heads: {
+      roles: "역할", tech: "사용된 기술 및 AI 도구", license: "라이선스", contact: "문의",
+      ending: "엔딩 노래", start: "시작 노래", music: "배경 음악", sfx: "효과음",
+      models: "3D 모델", ui: "화면 그림", font: "글꼴", words: "제주어", stack: "기술", ai: "AI 도구",
+    },
+    labels: {
+      plan: "기획 · 게임 디자인", code: "프로그래밍 · 밸런스 설계", art: "아트 디렉션 · 시나리오",
+      folk: "제주 민요", source: "출처", archive: "제주학연구센터 제주학 아카이브 (jst.re.kr)",
+      kogl: "공공누리 출처표시", own: "이 게임에서 직접 만든 모델", scp: "원작 SCP-939: SCP Foundation (CC BY-SA 3.0)",
+      jejuWords: "제주어 어휘", ranking: "랭킹", deploy: "배포", app: "앱", audio: "소리 변환", coding: "코딩 도우미",
+      insta: "인스타그램",
+    },
+    // { section } = 큰 제목 한 줄, { head, lines, name } = 작은 제목 + 내용 줄 (+ 맡은 사람)
+    list: [
+      { section: "roles" },
+      { lines: ["{plan}", "{code}", "{art}"], name: "미더덕" },
+      { section: "tech" },
+      { head: "stack", lines: ["JavaScript · HTML · CSS", "three.js (MIT License)", "Node.js", "Supabase ({ranking})", "Vercel ({deploy})", "Flutter ({app})", "FFmpeg ({audio})"] },
+      { head: "ai", lines: ["Claude Code — Anthropic ({coding})"] },
+      { section: "license" },
+      { head: "ending", lines: ["「서우제소리」 — {folk}", "{source}: {archive}", "{kogl}"] },
+      { head: "start", lines: ["「이어도사나」 — {folk}", "{source}: {archive}", "{kogl}"] },
+      { head: "music", lines: ["poopie pack"] },
+      { head: "sfx", lines: ["400 Sounds Pack", "96 Extra SFX", "Free Fantasy SFX Pack — TomMusic (tommusic.itch.io)"] },
+      {
+        head: "models",
+        lines: [
+          "Haenyeo — {own}",
+          "Polyart Zombies with Animations Free Pack — Denys Almaral (Sketchfab Standard)",
+          "Low Poly People Free Sample Pack — Denys Almaral (Sketchfab Standard)",
+          "MR.BULL — OldTurkish34 (Sketchfab Standard)",
+          "FAMOUS STANDING CAT XD — OldTÜRK34 (Sketchfab Standard)",
+          "Boss Low Poly — boggie_265 (Sketchfab Standard)",
+          "Low-poly Banana-monster — Lyana (Sketchfab Standard)",
+          "Low Poly SCP-939 — NECROMON (Sketchfab Standard)",
+          "{scp}",
+          "Low-poly Dragon — flightblaze (Sketchfab Standard)",
+          "Low Poly Fantasy Owl — ThornSquiggles (Sketchfab Standard)",
+          "Low Poly Animated Simple Golem — Leonardo Carvalho (Sketchfab Standard)",
+          "Reptisect — EmileV (Sketchfab Standard)",
+          "Gorillish - animated — nolanfa (Sketchfab Standard)",
+          "Low-Poly Stylized Fruits Collection — Dimitri Matcharashvili (Sketchfab Standard)",
+          "Low-poly Veges — Chellew (Sketchfab Standard)",
+          "Origami animals pack — assetfactory (Sketchfab Standard)",
+          "Horse Run — NewGameDeveloper (CC BY 4.0)",
+          "[FREE] Lowpoly Volcanic Rocks — SimplePolygon (CC BY 4.0)",
+          "Organics: Flowers — ZoeChuiYan (CC BY 4.0)",
+          "Low Poly Nature Biomes — Free Sample",
+          "sketchfab.com",
+        ],
+      },
+      { head: "ui", lines: ["Cozy UI Pack (Demo) — dobo_ui (dobo-ui.itch.io)"] },
+      { head: "font", lines: ["둘기마요 고딕 Dovemayo Gothic — noonnu.cc"] },
+      { head: "words", lines: ["{source}: {archive} — {jejuWords}", "{kogl}"] },
+      { section: "contact" },
+      { lines: ["{insta} @duodeoji"] },
+    ],
+    end: "플레이해 주셔서 고맙수다!",
+  },
   // 첫 화면 4컷 만화 (story.js). images[i] 그림에 cuts[i] 나레이션 — 두 목록은 칸 수가 같아야 한다.
   // 관리자 모드(#admin)에서 컷을 더하고 빼거나 그림을 올리면 그 값이 이 자리를 덮어쓴다
   story: {
@@ -217,6 +286,25 @@ export const BRAND_EN = {
   retry: "Play again",
   sound: { on: "Sound on (M)", off: "Sound off (M)" },
   bulteok: "🔥 Bulteok",
+  credits: {
+    button: "🎬 Credits",
+    title: "🎬 Credits",
+    close: "Close",
+    tagline: "Memory remains upon the steps of those who survived.",
+    heads: {
+      roles: "Roles", tech: "Technology & AI Tools", license: "Licenses", contact: "Contact",
+      ending: "Ending Song", start: "Title Song", music: "Music", sfx: "Sound Effects",
+      models: "3D Models", ui: "UI Art", font: "Font", words: "Jeju Language", stack: "Technology", ai: "AI Tools",
+    },
+    labels: {
+      plan: "Planning · Game Design", code: "Programming · Balance Design", art: "Art Direction · Scenario",
+      folk: "Jeju folk song", source: "Source", archive: "Jeju Studies Center, Jeju Studies Archive (jst.re.kr)",
+      kogl: "KOGL Type 1 (attribution)", own: "original model made for this game", scp: "Based on SCP-939: SCP Foundation (CC BY-SA 3.0)",
+      jejuWords: "Jeju vocabulary", ranking: "rankings", deploy: "hosting", app: "app", audio: "audio conversion", coding: "coding assistant",
+      insta: "Instagram",
+    },
+    end: "Thanks for playing!",
+  },
   start: {
     tagline: "A haenyeo grandma's fight to protect Jeju's sea and land",
     play: "Start Game",
@@ -399,6 +487,25 @@ export const BRAND_ZH = {
   retry: "再玩一次",
   sound: { on: "打开声音 (M)", off: "关闭声音 (M)" },
   bulteok: "🔥 海女石屋",
+  credits: {
+    button: "🎬 制作名单",
+    title: "🎬 制作名单",
+    close: "关闭",
+    tagline: "记忆留存在幸存者的脚步之上。",
+    heads: {
+      roles: "职责", tech: "使用的技术与 AI 工具", license: "许可", contact: "联系",
+      ending: "片尾曲", start: "主题曲", music: "背景音乐", sfx: "音效",
+      models: "3D 模型", ui: "界面美术", font: "字体", words: "济州语", stack: "技术", ai: "AI 工具",
+    },
+    labels: {
+      plan: "策划 · 游戏设计", code: "程序 · 平衡设计", art: "美术指导 · 剧本",
+      folk: "济州民谣", source: "出处", archive: "济州学研究中心 济州学档案 (jst.re.kr)",
+      kogl: "韩国公共许可 KOGL 第1类（署名）", own: "本游戏原创模型", scp: "原作 SCP-939：SCP Foundation (CC BY-SA 3.0)",
+      jejuWords: "济州语词汇", ranking: "排行榜", deploy: "部署", app: "应用", audio: "音频转换", coding: "编程助手",
+      insta: "Instagram",
+    },
+    end: "感谢游玩！",
+  },
   start: {
     tagline: "海女奶奶守护济州大海与土地的战斗",
     play: "开始游戏",

@@ -1444,7 +1444,8 @@ body.test-mode #rank-form {
   z-index: 42;
 }
 #start-book,
-#start-ranking {
+#start-ranking,
+#start-credits {
   /* 흰 알약 버튼 그림 (주황 시작 버튼과 짝) */
   padding: 4px 14px 8px;
   border: 22px solid transparent;
@@ -1458,6 +1459,7 @@ body.test-mode #rank-form {
 }
 #start-book:active,
 #start-ranking:active,
+#start-credits:active,
 #book-close:active {
   transform: translateY(2px);
 }
@@ -1624,4 +1626,108 @@ body.test-mode #rank-form {
     width: 40px;
     height: 40px;
   }
+}
+
+/* 크레딧 (credits.js): 움직이는 폭포 그림 위로 출처가 천천히 올라간다. 시작 화면(40~42) 위, 🔊 버튼(45) 아래.
+   배경은 가로 화면 public/credit.gif, 세로(폰) 화면 public/credit_mobile.gif — 밝은 그림이라 어둡게 덮어 글자가 보이게 */
+#credits {
+  --credits-art: url("/public/credit.gif");
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 12px 20px;
+  background:
+    linear-gradient(rgba(6, 19, 31, 0.62), rgba(6, 19, 31, 0.5)),
+    var(--credits-art) center / cover no-repeat,
+    linear-gradient(#06131f, #0b2a3d);
+  color: #f3efe2;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+@media (orientation: portrait) {
+  #credits {
+    --credits-art: url("/public/credit_mobile.gif");
+  }
+}
+#credits[hidden] {
+  display: none;
+}
+#credits-title {
+  margin: 0;
+  color: #ffd27a;
+}
+/* 창 안에서만 보이고, 위·아래 끝은 흐리게 */
+.credits-window {
+  position: relative;
+  width: min(100%, 640px);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  /* 글자 줄 뒤만 한 번 더 어둡게 (양옆 그림은 그대로 보이게) */
+  background: linear-gradient(90deg, transparent, rgba(6, 19, 31, 0.5) 22%, rgba(6, 19, 31, 0.5) 78%, transparent);
+}
+/* 창 바로 아래에서 시작해 마지막 줄까지 창 위로 사라진다 (100% = 줄 목록 자기 높이, --window = 창 높이 — credits.js 가 잰다) */
+#credits-roll {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+}
+@keyframes credits-roll {
+  to {
+    transform: translateY(calc(-100% - var(--window, 70vh)));
+  }
+}
+#credits-roll .head {
+  margin: 28px 0 8px;
+  color: #ffd27a;
+  font-size: 20px;
+}
+#credits-roll .line {
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#credits-roll .end {
+  margin: 48px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+#credits-close {
+  text-shadow: none;
+  padding: 0 18px 4px;
+  border: 22px solid transparent;
+  border-image: var(--ui-pill-white) 70 fill / 22px stretch;
+  background: none;
+  color: var(--wood-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* 크레딧 맨 위 로고 (배경이 투명한 "해녀 서바이벌 바다 로고.png" 를 줄인 것) */
+#credits-roll .logo {
+  display: block;
+  width: min(90%, 480px);
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+#credits-roll .tagline {
+  margin: 14px 0 0;
+  font-size: 18px;
+  font-style: italic;
+  opacity: 0.9;
+}
+/* 큰 제목: 역할 · 기술 · 라이선스 · 문의 */
+#credits-roll .section {
+  margin: 64px 0 4px;
+  color: #ffd27a;
+  font-size: 26px;
+}
+#credits-roll .name {
+  margin: 14px 0 0;
+  font-size: 24px;
+  font-weight: 800;
 }

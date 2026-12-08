@@ -42,6 +42,7 @@ import { createZombieKit } from "./zombie-kit.js";
 import { createGhosts } from "./ghosts.js";
 import { createGhostKit } from "./ghost-kit.js";
 import { ghostKind, ghostTick, healBy, pickBuff, poweredBuild } from "./ghost-rules.js";
+import { playCredits } from "./credits.js";
 import { createGifts } from "./gifts.js";
 
 const $ = (id) => document.getElementById(id);
@@ -423,7 +424,8 @@ function updateEnding(dt) {
   if (!end.shown && end.t >= GAME.ending.resultDelay) {
     end.shown = true;
     // 2챕터는 엔딩 만화를 보고 나서 결과 화면
-    if (CHAPTER === 2) playStory($("story"), BRAND.chapter2.ending, BRAND.howto).then(showFinalResult);
+    // 2챕터는 엔딩 만화 → 크레딧 → 결과 화면. 만화가 시작되면서 서우제소리가 크레딧까지 이어진다 (musicFor 의 finale)
+    if (CHAPTER === 2) playStory($("story"), BRAND.chapter2.ending, BRAND.howto).then(() => playCredits()).then(showFinalResult);
     else showFinalResult();
   }
 }
@@ -663,7 +665,7 @@ renderer.setAnimationLoop(() => {
   // 장면에 맞는 배경 음악 (보스·용과 싸우는 중이면 보스 음악, 이기면 엔딩). 같은 곡이면 그대로 둔다
   if (started) {
     const fighting = !!state.boss || (state.dragons?.length > 0 && dragonsBar(state.dragons).left > 0);
-    sound.music(musicFor({ chapter: CHAPTER, boss: fighting, over: state.over, won: state.won }));
+    sound.music(musicFor({ chapter: CHAPTER, boss: fighting, over: state.over, won: state.won, finale: !!state.ending?.shown }));
   }
   if (!state.paused) player.update(dt);
 

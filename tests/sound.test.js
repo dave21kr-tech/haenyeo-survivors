@@ -15,6 +15,10 @@ test("장면 음악: 1챕터 들판 → 보스 → 이기면 엔딩, 지면 없�
 test("장면 음악: 2챕터는 동굴, 용과 싸우면 보스", () => {
   assert.equal(musicFor({ chapter: 2 }), "cave");
   assert.equal(musicFor({ chapter: 2, boss: true }), "boss");
+  // 이긴 뒤 춤·폭죽 동안은 승리 음악, 엔딩 만화가 시작되면 서우제소리
+  assert.equal(musicFor({ chapter: 2, boss: true, over: true, won: true }), "ending");
+  assert.equal(musicFor({ chapter: 2, over: true, won: true, finale: true }), "finale");
+  assert.equal(musicFor({ chapter: 1, over: true, won: true, finale: true }), "ending");
 });
 
 test("같은 효과음은 gap 초가 지나야 다시 난다", () => {
@@ -38,5 +42,5 @@ test("config 에 적힌 소리 파일이 모두 public/audio 에 있다", () => 
   ];
   for (const f of files) assert.ok(existsSync(new URL(`../public/audio/${f}`, import.meta.url)), f);
   // musicFor 가 돌려주는 장면 이름은 모두 tracks 에 있다
-  for (const scene of ["field", "boss", "cave", "ending"]) assert.ok(a.tracks[scene], scene);
+  for (const scene of ["field", "boss", "cave", "ending", "finale"]) assert.ok(a.tracks[scene], scene);
 });
