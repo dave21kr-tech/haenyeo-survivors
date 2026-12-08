@@ -17,7 +17,8 @@ export function createLevelUp(root) {
     b.className = final ? "card final" : "card";
     const tagText = WEAPONS.includes(id) ? BRAND.weaponTag(build.weapons[id], GAME.weaponMaxLevel) : id === "moveSpeed" ? BRAND.statTag(build.moveLevel, MOVE_MAX) : "";
     const tag = tagText ? `<span class="tag">${tagText}</span>` : "";
-    b.innerHTML = `<span class="key">${n}</span><span class="icon">${info.icon}</span><strong>${info.name}</strong><small>${info.desc}</small>${tag}`;
+    // 이름은 카드 그림의 위쪽 띠에, 아이콘·설명은 그 아래 밝은 칸에 (style.css .card)
+    b.innerHTML = `<span class="key">${n}</span><strong>${info.name}</strong><span class="icon">${info.icon}</span><small>${info.desc}</small>${tag}`;
     return b;
   }
 

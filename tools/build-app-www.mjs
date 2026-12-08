@@ -21,8 +21,12 @@ const copy = (rel) => {
 copy("index.html");
 copy("src");
 copy("public/story"); // 첫 화면 4컷 만화 그림
-copy("public/start.png"); // 시작 화면 그림
+copy("public/start.webp"); // 시작 화면 그림 (가로 화면)
+copy("public/start-mobile.webp"); // 시작 화면 그림 (세로 화면)
 copy("public/audio"); // 음악·효과음 (npm run audio 로 만든 mp3. 원본 팩 public/music·sfx 는 넣지 않는다)
+// 버튼·판 그림: style.css 가 쓰는 public/ui 그림만 (팩의 나머지 아이콘·화살표는 넣지 않는다)
+const css = readFileSync(join(root, "src", "style.css"), "utf8");
+[...new Set([...css.matchAll(/"\/(public\/ui\/[^"]+\.png)"/g)].map((m) => m[1]))].forEach(copy);
 
 // 2) 게임이 불러오는 모델만 (assets.js 의 주소 목록에서 찾는다)
 const assetList = readFileSync(join(root, "src", "assets.js"), "utf8");

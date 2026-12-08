@@ -67,6 +67,14 @@ flutter:
     - assets/www/public/models/boss/
     - assets/www/public/models/monster/
     - assets/www/public/story/
+    - assets/www/public/
+    - assets/www/public/audio/music/
+    - assets/www/public/audio/ambient/
+    - assets/www/public/audio/sfx/
+    - assets/www/public/ui/Buttons/Square/
+    - assets/www/public/ui/Buttons/Round/
+    - assets/www/public/ui/Cards/CardRegular/
+    - assets/www/public/ui/Containers/Containers/
     - assets/www/node_modules/three/build/
     - assets/www/node_modules/three/examples/jsm/loaders/
     - assets/www/node_modules/three/examples/jsm/utils/

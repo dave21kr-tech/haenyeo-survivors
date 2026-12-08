@@ -1,7 +1,7 @@
 // 게임 규칙 테스트. 실행: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextCut } from "../src/story.js";
+import { nextCut, prevCut } from "../src/story.js";
 import { burstDirections } from "../src/fireworks.js";
 import { pauseView } from "../src/pause.js";
 import {
@@ -172,6 +172,12 @@ test("nextCut: 한 컷씩 넘기고 마지막 다음이면 끝", () => {
   assert.deepEqual(nextCut(0, 4), { index: 1, done: false });
   assert.deepEqual(nextCut(2, 4), { index: 3, done: false });
   assert.deepEqual(nextCut(3, 4), { index: 3, done: true });
+});
+
+test("prevCut: 한 컷씩 되돌아가고 첫 컷에서는 멈춤", () => {
+  assert.equal(prevCut(3), 2);
+  assert.equal(prevCut(1), 0);
+  assert.equal(prevCut(0), 0);
 });
 
 test("endingCamera: 처음엔 해녀 바로 앞, 좌우로 orbit 안에서만 돈다", () => {

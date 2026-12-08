@@ -441,6 +441,7 @@ function showFinalResult() {
     build: buildSummary(state.build, BRAND.choices, GAME.player.maxHp, GAME.weaponMaxLevel),
   });
   $("next-chapter").hidden = !state.won || CHAPTER === 2; // 1챕터를 이겼을 때만 다음 이야기로
+  $("retry").hidden = state.won && CHAPTER === 1; // 1챕터를 이기면 다음 이야기로만 가게 한다
   // 이름만 적으면 랭킹에 올릴 수 있게 이번 판 기록을 넘긴다 (랭킹의 스테이지는 1~5 — 동굴은 5로 적는다)
   const stage = Math.min(state.stage, GAME.stage.count);
   ranking.ready({ score, stage, time: Math.floor(state.time), kills: state.kills, won: state.won });

@@ -79,3 +79,12 @@ test("시작 화면은 테스트 판·2챕터에서 건너뛴다", () => {
   assert.equal(shouldShowStart("?stage=3", "#test"), false);
   assert.equal(shouldShowStart("?chapter=2", ""), false);
 });
+
+test("시작 화면·버튼 그림: style.css 가 부르는 그림 파일이 모두 있다", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  const files = [...css.matchAll(/url\("\/(public\/[^"]+)"\)/g)].map((m) => m[1]);
+  assert.ok(files.includes("public/start.webp") && files.includes("public/start-mobile.webp"));
+  assert.ok(files.some((f) => f.startsWith("public/ui/")));
+  for (const f of files) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
+});

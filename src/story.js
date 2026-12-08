@@ -7,6 +7,11 @@ export function nextCut(index, count) {
   return index + 1 >= count ? { index, done: true } : { index: index + 1, done: false };
 }
 
+// 이전 컷 번호 (순수 함수). 첫 컷에서는 더 뒤로 가지 않는다
+export function prevCut(index) {
+  return Math.max(0, index - 1);
+}
+
 // object-fit: contain 으로 줄어든 그림이 상자(boxW×boxH) 안 어디에 그려지는가 (순수 함수 — 테스트용).
 // 말풍선 자리(그림 기준 %)를 그림이 실제로 보이는 곳에 맞추려고 쓴다
 export function containRect(boxW, boxH, natW, natH) {
@@ -37,12 +42,14 @@ export function playStory(root, story, howto) {
   const dots = root.querySelector("#story-dots");
   const next = root.querySelector("#story-next");
   const skip = root.querySelector("#story-skip");
+  const prev = root.querySelector("#story-prev");
   const howtoButton = root.querySelector("#story-howto");
   const howtoBox = root.querySelector("#howto");
   const count = story.cuts.length;
   let index = 0;
 
   skip.textContent = story.skip;
+  prev.textContent = story.prev ?? "◀";
   howtoButton.textContent = story.howto;
   howtoButton.hidden = !story.howto; // 2챕터 만화처럼 게임 방법이 필요 없으면 숨긴다
   fillHowto(root, howto, story.start);
@@ -83,6 +90,7 @@ export function playStory(root, story, howto) {
     [...dots.children].forEach((d, i) => d.classList.toggle("on", i === index));
     const last = index === count - 1;
     next.textContent = last ? story.start : story.next;
+    prev.hidden = index === 0; // 첫 컷에는 돌아갈 곳이 없다
     root.classList.toggle("last", last); // 마지막 컷: 시작 버튼을 크게, 건너뛰기는 숨김
   }
 
@@ -99,9 +107,13 @@ export function playStory(root, story, howto) {
       index = step.index;
       show();
     };
+    const back = () => {
+      index = prevCut(index);
+      show();
+    };
     const onKey = (e) => {
       // 만화가 쓴 키는 표시해 둔다 — 같은 Esc 로 게임의 일시정지가 바로 열리지 않게 (main.js)
-      if (["Enter", "Space", "ArrowRight", "Escape"].includes(e.code)) e.preventDefault();
+      if (["Enter", "Space", "ArrowRight", "ArrowLeft", "Escape"].includes(e.code)) e.preventDefault();
       if (!howtoBox.hidden) {
         // 게임 방법을 보는 중: Enter·Space 는 게임 시작, Esc 는 마지막 컷으로
         if (["Enter", "Space"].includes(e.code)) finish();
@@ -109,12 +121,14 @@ export function playStory(root, story, howto) {
         return;
       }
       if (["Enter", "Space", "ArrowRight"].includes(e.code)) forward();
+      if (e.code === "ArrowLeft") back();
       if (e.code === "Escape") finish();
     };
     // 그림을 눌러도 다음 컷 (폰에서 버튼을 찾지 않아도 되게)
     // 마지막 컷에서는 그림을 눌러도 시작하지 않는다 — 시작·게임 방법 중 버튼으로 고르게
     root.querySelector("#story-panel").onclick = () => index < count - 1 && forward();
     next.onclick = forward;
+    prev.onclick = back;
     skip.onclick = finish;
     howtoButton.onclick = () => (howtoBox.hidden = false);
     root.querySelector("#howto-start").onclick = finish;

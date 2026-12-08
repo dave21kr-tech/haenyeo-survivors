@@ -1,7 +1,7 @@
 // 게임 이름과 화면 문구는 여기 한 곳에 모은다.
 export const BRAND = {
-  name: "할망 해녀 서바이벌",
-  version: "v0.1.0 (2026.12.07)", // 제목 옆 작은 글씨. 배포할 때 package.json 의 version 과 함께 올린다
+  name: "해녀 서바이벌",
+  version: "v0.1.0 (2026.12.08)", // 제목 옆 작은 글씨. 배포할 때 package.json 의 version 과 함께 올린다
   loading: "해녀 할망을 부르는 중…",
   loadError: "해녀 모델을 불러오지 못했어요. 프로젝트 폴더에서 npm start 로 열었는지 확인해 주세요.",
   help: "WASD · 방향키 · 화면 끌기: 걷기  /  무기는 저절로 써요  /  좀비가 떨군 조개를 모으면 레벨 업  /  B: 보스 부르기(시험용)",
@@ -32,6 +32,7 @@ export const BRAND = {
       "이제 제주의 숨을 지키기 위한 싸움이 시작된다!",
     ],
     next: "다음 ▶",
+    prev: "◀ 이전",
     skip: "건너뛰기",
     start: "게임 시작",
     howto: "게임 방법",
@@ -53,6 +54,7 @@ export const BRAND = {
       // 컷마다 말풍선 목록 (x·y: 그림 안 %, tail: 꼬리 방향 — story.js)
       bubbles: [[], [{ text: "저디로구나", x: 72, y: 34, tail: "left" }]],
       next: "다음 ▶",
+      prev: "◀ 이전",
       skip: "건너뛰기",
       start: "동굴로 들어가기",
       howto: "", // 비우면 게임 방법 버튼을 숨긴다
@@ -62,6 +64,7 @@ export const BRAND = {
       cuts: ["어둠이 걷히고 빛이 스며들자, 그림자 속에 머물던 넋들이 조심스레 모습을 드러낸다.", "", ""],
       bubbles: [[], [{ text: "잘도 아꼬운것..\n이제랑 펜안히 쉬라", x: 17, y: 30, tail: "right" }], []],
       next: "다음 ▶",
+      prev: "◀ 이전",
       skip: "건너뛰기",
       start: "결과 보기",
       howto: "",
@@ -205,7 +208,7 @@ export const BRAND = {
 // 해녀가 하는 말(lines, 만화 속 bubbles)은 한국어 화면에서는 제주어 그대로 두고, 영어·중국어는 표준어 뜻(docs/jeju-words.md)을 옮긴다.
 // 만화 말풍선은 목록째 바뀌므로 자리(x·y·tail)를 한국어와 똑같이 적는다 — 관리자 모드에서 자리를 옮기면 여기도 맞춘다.
 export const BRAND_EN = {
-  name: "Halmang Haenyeo Survival",
+  name: "Haenyeo Survival",
   loading: "Calling the haenyeo grandma…",
   loadError: "Couldn't load the haenyeo model. Please make sure you opened it with npm start in the project folder.",
   help: "WASD · arrow keys · drag: walk  /  Weapons fire on their own  /  Collect the clams zombies drop to level up  /  B: call the boss (test)",
@@ -232,6 +235,7 @@ export const BRAND_EN = {
       "Now the fight to protect Jeju's breath begins!",
     ],
     next: "Next ▶",
+    prev: "◀ Back",
     skip: "Skip",
     start: "Start Game",
     howto: "How to Play",
@@ -247,6 +251,7 @@ export const BRAND_EN = {
     story: {
       cuts: ["Where the fighting stopped, a faint light seeps out from behind the waterfall.", ""],
       next: "Next ▶",
+      prev: "◀ Back",
       skip: "Skip",
       start: "Enter the cave",
       bubbles: [[], [{ text: "So it's over there", x: 72, y: 34, tail: "left" }]], // 저디로구나 = 저기로구나
@@ -254,6 +259,7 @@ export const BRAND_EN = {
     ending: {
       cuts: ["As the darkness lifts and light seeps in, the souls lingering in the shadows carefully show themselves.", "", ""],
       next: "Next ▶",
+      prev: "◀ Back",
       skip: "Skip",
       start: "See results",
       // 잘도 아꼬운것.. 이제랑 펜안히 쉬라 = 아이고 참 귀한(사랑스러운) 것들.. 이제는 편안히 쉬어라
@@ -384,7 +390,7 @@ export const BRAND_EN = {
 };
 
 export const BRAND_ZH = {
-  name: "海女奶奶求生记",
+  name: "海女求生记",
   loading: "正在召唤海女奶奶…",
   loadError: "无法加载海女模型。请确认是在项目文件夹中用 npm start 打开的。",
   help: "WASD · 方向键 · 拖动画面：行走  /  武器会自动攻击  /  收集僵尸掉落的贝壳即可升级  /  B：召唤首领（测试用）",
@@ -411,6 +417,7 @@ export const BRAND_ZH = {
       "守护济州气息的战斗，现在开始！",
     ],
     next: "下一页 ▶",
+    prev: "◀ 上一页",
     skip: "跳过",
     start: "开始游戏",
     howto: "游戏玩法",
@@ -426,6 +433,7 @@ export const BRAND_ZH = {
     story: {
       cuts: ["战斗停息之处，瀑布后面透出微弱的光。", ""],
       next: "下一页 ▶",
+      prev: "◀ 上一页",
       skip: "跳过",
       start: "进入洞窟",
       bubbles: [[], [{ text: "原来在那边啊", x: 72, y: 34, tail: "left" }]],
@@ -433,6 +441,7 @@ export const BRAND_ZH = {
     ending: {
       cuts: ["黑暗散去、光芒渗入，停留在阴影中的魂灵们小心翼翼地现出身影。", "", ""],
       next: "下一页 ▶",
+      prev: "◀ 上一页",
       skip: "跳过",
       start: "查看结果",
       bubbles: [[], [{ text: "哎呀，可爱的孩子们..\n现在安心休息吧", x: 17, y: 30, tail: "right" }], []],
