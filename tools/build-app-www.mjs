@@ -23,6 +23,9 @@ copy("src");
 copy("public/story"); // 첫 화면 4컷 만화 그림
 copy("public/start.webp"); // 시작 화면 그림 (가로 화면)
 copy("public/start-mobile.webp"); // 시작 화면 그림 (세로 화면)
+copy("public/credits-logo.webp"); // 크레딧 맨 위 로고
+copy("public/credit.gif"); // 크레딧 배경 (가로 화면)
+copy("public/credit_mobile.gif"); // 크레딧 배경 (세로 화면)
 copy("public/audio"); // 음악·효과음 (npm run audio 로 만든 mp3. 원본 팩 public/music·sfx 는 넣지 않는다)
 // 버튼·판 그림: style.css 가 쓰는 public/ui 그림만 (팩의 나머지 아이콘·화살표는 넣지 않는다)
 const css = readFileSync(join(root, "src", "style.css"), "utf8");
