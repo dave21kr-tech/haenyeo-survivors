@@ -47,6 +47,7 @@ document.title = BRAND.name;
 $("title").textContent = BRAND.name;
 $("title").append(Object.assign(document.createElement("small"), { className: "version", textContent: BRAND.version }));
 $("help").textContent = BRAND.help;
+$("retry").textContent = BRAND.retry;
 const say = (text, isError = false) => {
   $("status").hidden = !text;
   $("status").textContent = text;

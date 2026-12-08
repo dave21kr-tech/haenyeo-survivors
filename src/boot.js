@@ -12,5 +12,10 @@ if (admin) {
   const { openAdmin } = await import("./admin.js");
   openAdmin(balance);
 } else {
+  // 고른 언어로 문구를 바꾼 뒤 시작 화면 → 게임(main.js: 첫 만화 → 게임). 테스트 판·2챕터는 시작 화면을 건너뛴다
+  const { applySavedLanguage, showStart } = await import("./start.js");
+  const { shouldShowStart } = await import("./start-rules.js");
+  const lang = applySavedLanguage();
+  if (shouldShowStart(location.search, location.hash)) await showStart(document.getElementById("start"), lang);
   await import("./main.js");
 }

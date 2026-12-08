@@ -2,6 +2,7 @@
 // 모닥불 곁에 군고구마(감저)가 주기적으로 구워지고, 먹으면 체력이 회복된다.
 // 담·입구 규칙은 bulteok-rules.js, 숫자는 config.js 의 GAME.bulteok.
 import * as THREE from "three";
+import { BRAND } from "./brand.js";
 import { carveHut } from "./bulteok-rules.js";
 import { COLORS, flat, scatter } from "./jeju-props.js";
 import { seededRandom } from "./logic.js";
@@ -20,7 +21,7 @@ function makeLabel(text) {
   g.font = "bold 46px sans-serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillText(text, 128, 50);
+  g.fillText(text, 128, 50, 224); // 영어처럼 긴 이름은 판 너비에 맞게 줄인다
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false }));
@@ -77,7 +78,7 @@ export function createBulteoks(scene, grid, cfg) {
     const fire = makeFire();
     fire.object.position.set(hut.x, 0, hut.z);
     scene.add(fire.object);
-    const label = makeLabel("🔥 불턱");
+    const label = makeLabel(BRAND.bulteok);
     label.position.set(hut.x, 2.6, hut.z);
     scene.add(label);
     // 고구마는 모닥불에서 입구 쪽으로 조금 — 먹으려면 안까지 들어와야 한다
