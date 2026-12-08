@@ -4,6 +4,16 @@
 export const NAME_MAX = 12;
 export const RANKING_LIMIT = 50; // 랭킹 화면에 보여 줄 수
 
+// 등수에 따른 해녀 칭호 (물질 솜씨로 나누는 상군·중군 등급에서 땄다). 문구는 brand.js 의 BRAND.ranking.titles
+// 1위 전설의해녀 · 2~3위 대상군 · 4~6위 상군 · 7~10위 중군 · 11위부터 똥군
+export function rankTitle(rank) {
+  if (rank <= 1) return "legend";
+  if (rank <= 3) return "daesang";
+  if (rank <= 6) return "sang";
+  if (rank <= 10) return "jung";
+  return "ttong";
+}
+
 const intIn = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
 // 보낸 기록을 검사하고 다듬는다 → { ok: true, entry } 또는 { ok: false, error }

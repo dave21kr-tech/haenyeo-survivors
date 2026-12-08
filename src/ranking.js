@@ -1,7 +1,7 @@
 // 랭킹: 결과 화면에서 이름을 적어 등록하고, 랭킹 화면(점수 높은 순 50명)을 본다.
 // 서버 주소는 /api/ranking (api/ranking.js). 화면에서 Supabase 를 직접 부르지 않는다.
 import { formatTime } from "./logic.js";
-import { NAME_MAX } from "./ranking-rules.js";
+import { NAME_MAX, rankTitle } from "./ranking-rules.js";
 
 // 웹(Vercel·로컬 미리보기)은 같은 주소의 /api, 앱(app/)은 앱 안의 작은 서버라 배포된 주소로 보낸다
 const DEPLOYED = "https://haenyeo-survivors.vercel.app/api/ranking";
@@ -107,10 +107,16 @@ export function createRanking(text) {
       span.textContent = c;
       li.append(span);
     }
+    // 이름 앞에 등수 칭호 (전설의해녀 · 대상군 · 상군 · 중군 · 똥군)
+    const title = document.createElement("small");
+    title.className = `rank-title ${rankTitle(rank)}`;
+    title.textContent = text.titles[rankTitle(rank)];
+    li.children[1].prepend(title);
     return li;
   }
 
   return {
+    open: openBoard, // 시작 화면의 랭킹 버튼 (start.js)
     // 게임이 끝났을 때 부른다: 이번 판 기록으로 등록 칸을 준비
     ready(result) {
       entry = result;

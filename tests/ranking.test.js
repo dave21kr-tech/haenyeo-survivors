@@ -1,7 +1,15 @@
 // 랭킹 규칙과 서버 함수 테스트. Supabase 는 가짜 fetch 로 바꿔 끼운다 (진짜 서버에 보내지 않는다)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanEntry } from "../src/ranking-rules.js";
+import { cleanEntry, rankTitle } from "../src/ranking-rules.js";
+import { BRAND, BRAND_EN, BRAND_ZH } from "../src/brand.js";
+
+test("등수 칭호: 1위 전설의해녀 · 2~3 대상군 · 4~6 상군 · 7~10 중군 · 11~ 똥군", () => {
+  const titles = [1, 2, 3, 4, 6, 7, 10, 11, 50].map((r) => BRAND.ranking.titles[rankTitle(r)]);
+  assert.deepEqual(titles, ["전설의해녀", "대상군", "대상군", "상군", "상군", "중군", "중군", "똥군", "똥군"]);
+  // 영어·중국어에도 칭호 다섯 개가 모두 있다
+  for (const b of [BRAND_EN, BRAND_ZH]) assert.deepEqual(Object.keys(b.ranking.titles).sort(), Object.keys(BRAND.ranking.titles).sort());
+});
 import { GET, POST } from "../api/ranking.js";
 
 const GOOD = { name: "  할망​  해녀 ", score: 1200, stage: 3, time: 400, kills: 120, won: false };

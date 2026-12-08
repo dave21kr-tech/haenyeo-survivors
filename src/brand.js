@@ -92,6 +92,8 @@ export const BRAND = {
     loadFailed: "랭킹을 불러오지 못했어요.",
     clear: "🌊 클리어",
     stage: (n) => `스테이지 ${n}`,
+    // 랭킹 판에서 이름 앞에 붙는 칭호 (등수 나누기는 ranking-rules.js 의 rankTitle)
+    titles: { legend: "전설의해녀", daesang: "대상군", sang: "상군", jung: "중군", ttong: "똥군" },
   },
   // 일시정지 상태창 (pause.js)
   pause: {
@@ -200,7 +202,8 @@ export const BRAND = {
 
 // ── 다른 언어 문구 ──
 // 시작 화면에서 고른 언어(i18n.js)가 BRAND 의 같은 이름 자리를 덮어쓴다. 여기 없는 문구는 한국어 그대로.
-// 해녀 말풍선(lines)과 만화 속 말풍선(bubbles)은 제주어 맛을 살리려고 번역하지 않는다.
+// 해녀가 하는 말(lines, 만화 속 bubbles)은 한국어 화면에서는 제주어 그대로 두고, 영어·중국어는 표준어 뜻(docs/jeju-words.md)을 옮긴다.
+// 만화 말풍선은 목록째 바뀌므로 자리(x·y·tail)를 한국어와 똑같이 적는다 — 관리자 모드에서 자리를 옮기면 여기도 맞춘다.
 export const BRAND_EN = {
   name: "Halmang Haenyeo Survival",
   loading: "Calling the haenyeo grandma…",
@@ -246,12 +249,15 @@ export const BRAND_EN = {
       next: "Next ▶",
       skip: "Skip",
       start: "Enter the cave",
+      bubbles: [[], [{ text: "So it's over there", x: 72, y: 34, tail: "left" }]], // 저디로구나 = 저기로구나
     },
     ending: {
       cuts: ["As the darkness lifts and light seeps in, the souls lingering in the shadows carefully show themselves.", "", ""],
       next: "Next ▶",
       skip: "Skip",
       start: "See results",
+      // 잘도 아꼬운것.. 이제랑 펜안히 쉬라 = 아이고 참 귀한(사랑스러운) 것들.. 이제는 편안히 쉬어라
+      bubbles: [[], [{ text: "Oh, you precious souls..\nNow rest in peace", x: 17, y: 30, tail: "right" }], []],
     },
     place: "Waterfall Cave",
     hudPlace: "🕳 Waterfall Cave",
@@ -278,6 +284,7 @@ export const BRAND_EN = {
     loadFailed: "Couldn't load the rankings.",
     clear: "🌊 Clear",
     stage: (n) => `Stage ${n}`,
+    titles: { legend: "Legendary Haenyeo", daesang: "Grand Diver", sang: "Master Diver", jung: "Middle Diver", ttong: "Rookie Diver" },
   },
   pause: {
     button: "Pause",
@@ -308,6 +315,14 @@ export const BRAND_EN = {
       ["🔍", "View", "Use the mouse wheel or two fingers to see a wider area."],
       ["🌊", "Goal", "Defeat the bosses of all 5 stages and protect Jeju!"],
     ],
+  },
+  // 해녀 말풍선: 제주어의 표준어 뜻 (아이고 메께라 = 어머나 / 큰일 낫저 = 큰일 났다 / 봐주는 거 엇져 = 봐주는 거 없어 /
+  // 다 댁이라 = 다 부딪혀라 / 히여뜩 햄쪄 = 어질어질하다 / 부에 남쪄 = 화가 난다 / 아이구 지꺼지다 = 아이고 기분 좋다)
+  lines: {
+    boss: ["Oh my goodness!", "We're in big trouble!"],
+    fight: ["No mercy!", "Charge at 'em all!"],
+    hurt: ["I'm all dizzy…", "Now I'm mad!"],
+    win: "Oh, that feels great!",
   },
   bossNames: ["Mister Fire", "Zombie Chief", "Banana Monster", "Red Hunter", "Hallasan Dragon"],
   stage: (n, count) => `🌊 Stage ${n}/${count}`,
@@ -413,12 +428,14 @@ export const BRAND_ZH = {
       next: "下一页 ▶",
       skip: "跳过",
       start: "进入洞窟",
+      bubbles: [[], [{ text: "原来在那边啊", x: 72, y: 34, tail: "left" }]],
     },
     ending: {
       cuts: ["黑暗散去、光芒渗入，停留在阴影中的魂灵们小心翼翼地现出身影。", "", ""],
       next: "下一页 ▶",
       skip: "跳过",
       start: "查看结果",
+      bubbles: [[], [{ text: "哎呀，可爱的孩子们..\n现在安心休息吧", x: 17, y: 30, tail: "right" }], []],
     },
     place: "瀑布洞窟",
     hudPlace: "🕳 瀑布洞窟",
@@ -445,6 +462,7 @@ export const BRAND_ZH = {
     loadFailed: "无法加载排名。",
     clear: "🌊 通关",
     stage: (n) => `第${n}关`,
+    titles: { legend: "传奇海女", daesang: "大上军", sang: "上军", jung: "中军", ttong: "菜鸟" },
   },
   pause: {
     button: "暂停",
@@ -475,6 +493,12 @@ export const BRAND_ZH = {
       ["🔍", "视野", "用鼠标滚轮或两根手指可以看得更广。"],
       ["🌊", "目标", "打倒全部5关的首领，守护济州！"],
     ],
+  },
+  lines: {
+    boss: ["哎呀妈呀！", "大事不好了！"],
+    fight: ["绝不手下留情！", "统统给我撞飞！"],
+    hurt: ["头晕眼花…", "气死我了！"],
+    win: "哎呀，太痛快了！",
   },
   bossNames: ["火焰先生", "僵尸队长", "香蕉怪物", "红色猎人", "汉拿山之龙"],
   stage: (n, count) => `🌊 第${n}/${count}关`,

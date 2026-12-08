@@ -914,6 +914,30 @@ body.ending #pause-button {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 이름 앞 등수 칭호 (ranking.js). 높은 등급일수록 진한 색 */
+.rank-title {
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(31, 52, 64, 0.12);
+  font-size: 11px;
+  font-weight: bold;
+}
+.rank-title.legend {
+  background: var(--ink); /* 1위 줄이 금빛이라, 칭호는 진한 바탕에 금색 글씨로 */
+  color: var(--gold);
+}
+.rank-title.daesang {
+  background: var(--accent);
+  color: #fff;
+}
+.rank-title.sang {
+  background: var(--xp);
+  color: #fff;
+}
+.rank-title.jung {
+  background: rgba(63, 182, 217, 0.25);
+}
 #ranking-list li span:nth-child(3) {
   font-weight: bold;
 }
@@ -1274,7 +1298,19 @@ body.test-mode #rank-form {
     transform: scale(1.04);
   }
 }
-#start-book {
+/* 도감·랭킹: 시작 버튼 아래 나란히, 시작 버튼보다 작게 */
+.start-subs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+/* 시작 화면에서 연 랭킹 판은 시작 화면 위에 */
+#start:not([hidden]) ~ #ranking {
+  z-index: 42;
+}
+#start-book,
+#start-ranking {
   padding: 12px 24px;
   border: 2px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius);

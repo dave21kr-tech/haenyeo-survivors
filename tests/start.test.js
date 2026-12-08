@@ -61,6 +61,19 @@ test("도감: WEAPONS 순서대로, 능력 카드는 빼고", () => {
   assert.equal(book[0].final.name, "파치 미깡");
 });
 
+test("해녀 말: 영어·중국어도 말풍선 수가 같고, 만화 말풍선 자리는 한국어와 같다", () => {
+  for (const over of [BRAND_EN, BRAND_ZH]) {
+    for (const key of ["boss", "fight", "hurt"]) assert.equal(over.lines[key].length, BRAND.lines[key].length, key);
+    assert.ok(over.lines.win);
+    for (const part of ["story", "ending"]) {
+      const ko = BRAND.chapter2[part].bubbles;
+      const tr = over.chapter2[part].bubbles;
+      const spot = (list) => list.map((cut) => cut.map(({ x, y, tail }) => ({ x, y, tail })));
+      assert.deepEqual(spot(tr), spot(ko), part);
+    }
+  }
+});
+
 test("시작 화면은 테스트 판·2챕터에서 건너뛴다", () => {
   assert.equal(shouldShowStart("", ""), true);
   assert.equal(shouldShowStart("?stage=3", "#test"), false);

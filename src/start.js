@@ -1,8 +1,9 @@
-// 시작 화면: 큰 "게임 시작" 버튼 · 무기 도감 · 언어(한국어/English/中文).
+// 시작 화면: 큰 "게임 시작" 버튼 · 무기 도감 · 랭킹 보기 · 언어(한국어/English/中文).
 // 고른 언어는 이 기기에 저장하고, BRAND 의 문구를 그 언어로 바꿔 둔다 — 그 뒤에 여는 만화·게임도 같은 언어로 나온다.
 // 규칙(순수 함수)은 i18n.js · start-rules.js, 문구는 brand.js 의 BRAND.start 와 BRAND_EN · BRAND_ZH.
 import { BRAND, BRAND_EN, BRAND_ZH } from "./brand.js";
 import { LANGS, LANG_KEY, localize, pickLanguage } from "./i18n.js";
+import { createRanking } from "./ranking.js";
 import { sound } from "./sound.js";
 import { weaponBook } from "./start-rules.js";
 import { WEAPONS } from "./upgrades.js";
@@ -70,6 +71,7 @@ export function showStart(root, current) {
     $("#start-tagline").textContent = t.tagline;
     $("#start-play").textContent = t.play;
     $("#start-book").textContent = t.book;
+    $("#start-ranking").textContent = BRAND.ranking.open;
     langs.setAttribute("aria-label", t.language);
     for (const b of langs.children) b.classList.toggle("on", b.dataset.lang === lang);
     $("#book-title").textContent = t.bookTitle;
@@ -93,7 +95,16 @@ export function showStart(root, current) {
       sound.play(open ? "book" : "click");
       (open ? $("#book-close") : $("#start-book")).focus();
     };
+    const board = document.getElementById("ranking"); // 랭킹 판은 결과 화면과 같이 쓴다 (ranking.js)
+    const closeBoard = () => {
+      board.hidden = true;
+      $("#start-ranking").focus();
+    };
     const onKey = (e) => {
+      if (!board.hidden) {
+        if (e.code === "Escape") closeBoard();
+        return;
+      }
       if (!book.hidden) {
         if (e.code === "Escape") openBook(false);
         return;
@@ -113,6 +124,13 @@ export function showStart(root, current) {
     $("#start-play").onclick = finish;
     $("#start-book").onclick = () => openBook(true);
     $("#book-close").onclick = () => openBook(false);
+    // 지금 고른 언어 문구로 랭킹 판을 연다 (언어를 바꿨을 수 있어 누를 때마다 새로 맞춘다)
+    $("#start-ranking").onclick = () => {
+      sound.play("book");
+      createRanking(BRAND.ranking).open();
+      document.getElementById("ranking-close").onclick = closeBoard;
+    };
+    board.onclick = (e) => e.target === board && !root.hidden && closeBoard(); // 바깥을 눌러도 닫는다
     book.onclick = (e) => e.target === book && openBook(false); // 바깥 어두운 곳을 눌러도 닫는다
     addEventListener("keydown", onKey);
     fill();
