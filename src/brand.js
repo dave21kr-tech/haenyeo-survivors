@@ -59,6 +59,7 @@ export const BRAND = {
         head: "models",
         lines: [
           "Haenyeo — {own}",
+          "Dol Hareubang — {own}",
           "Polyart Zombies with Animations Free Pack — Denys Almaral (Sketchfab Standard)",
           "Low Poly People Free Sample Pack — Denys Almaral (Sketchfab Standard)",
           "MR.BULL — OldTurkish34 (Sketchfab Standard)",
