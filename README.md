@@ -88,6 +88,8 @@ https://github.com/user-attachments/assets/844d6b09-7161-497e-881a-f5de026c6ec9
 | [랭킹](docs/ranking.md) | 랭킹 서버 함수, Supabase 표 만들기, 환경 변수 넣기 |
 | [제주어 어휘](docs/jeju-words.md) | 게임 문구에 쓸 제주어 (출처: 제주학연구센터) |
 | [앱](app/README.md) | Flutter 앱 껍데기 |
+| [체크리스트](docs/CHECKLIST.md) | 기능별 테스트·미리보기 확인 표 (✅ 확인 / ⏳ 아직) |
+| [인수인계 2026-12-09](docs/handover-2026-12-09.md) | 2챕터 원혼·크레딧·민요 작업 내역과 남은 일 |
 
 ## 지키는 규칙
 
